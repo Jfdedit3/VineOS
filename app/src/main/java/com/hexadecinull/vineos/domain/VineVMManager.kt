@@ -54,13 +54,14 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
     fun getHandle(instanceId: String): Long? = handles[instanceId]
 
     fun startInstance(instance: VMInstance) {
+        if (statusFlow(instance.id).value in listOf(VMStatus.BOOTING, VMStatus.RUNNING)) return
         if (File(instance.storagePath, "vda.qcow2").isFile) {
             startQemu(instance)
             return
         }
+        val flow = statusFlows.getOrPut(instance.id) { MutableStateFlow(VMStatus.STOPPED) }
+        flow.value = VMStatus.BOOTING
         scope.launch {
-            val flow = statusFlows.getOrPut(instance.id) { MutableStateFlow(VMStatus.STOPPED) }
-            flow.value = VMStatus.BOOTING
 
             ContextCompat.startForegroundService(
                 context,
@@ -148,6 +149,8 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
         val handle = handles[instanceId] ?: return "Instance not running"
         return VineRuntime.getDiagnostics(handle)
     }
+
+    fun qemuStage(id: String): String? = qemu[id]?.stage
 
     fun attachQemuSurface(id: String, surface: Surface?): Boolean {
         val session = qemu[id] ?: return false

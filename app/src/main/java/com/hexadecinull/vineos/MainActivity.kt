@@ -104,7 +104,6 @@ fun VineOSApp(settings: AppSettings, onSettingsChange: (AppSettings) -> Unit) {
                 HomeScreen(
                     instances = uiState.instances,
                     onLaunchInstance = { instance ->
-                        vm.launchInstance(instance)
                         navController.navigate(Screen.VMDisplay.createRoute(instance.id))
                     },
                     onStopInstance = vm::stopInstance,

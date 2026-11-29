@@ -23,7 +23,7 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
 
     private var bitmap: Bitmap? = null
 
-    fun run(onReady: () -> Unit) {
+    fun run(onReady: () -> Unit, onStage: (String) -> Unit) {
         try {
             val version = ByteArray(12)
             input.readFully(version)
@@ -52,7 +52,9 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
             output.writeInt(0)
             output.writeInt(-223)
             output.flush()
+            onStage("Display connected; waiting for first frame")
             onReady()
+            var rendered = false
             while (true) {
                 sendEvents()
                 requestFrame()
@@ -67,7 +69,10 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
                     }
                     else -> error("Unsupported RFB message")
                 }
-                draw()
+                if (draw() && !rendered) {
+                    rendered = true
+                    onStage("Guest display active: ${width}x$height. Android may still be booting.")
+                }
                 Thread.sleep((1000 / fps().coerceIn(1, 30)).toLong())
             }
         } finally {
@@ -122,13 +127,13 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
         }
     }
 
-    private fun draw() {
-        val target = surface()?.takeIf { it.isValid } ?: return
-        val frame = bitmap ?: return
+    private fun draw(): Boolean {
+        val target = surface()?.takeIf { it.isValid } ?: return false
+        val frame = bitmap ?: return false
         val canvas = try {
             target.lockCanvas(null)
         } catch (_: Exception) {
-            return
+            return false
         }
         try {
             canvas.drawColor(Color.BLACK)
@@ -136,6 +141,7 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
         } finally {
             target.unlockCanvasAndPost(canvas)
         }
+        return true
     }
 
     fun touch(coordinates: FloatArray) {

@@ -15,8 +15,11 @@ import com.hexadecinull.vineos.domain.VineVMManager
 import com.hexadecinull.vineos.native.VineRuntime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManager, private val instanceRepo: InstanceRepository) :
@@ -25,7 +28,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     var isBooting by mutableStateOf(false)
         private set
 
-    var displayFps by mutableIntStateOf(60)
+    var displayFps by mutableIntStateOf(30)
         private set
 
     var displayError by mutableStateOf<String?>(null)
@@ -35,24 +38,79 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     private var instanceId: String? = null
     private var instanceHandle by mutableLongStateOf(0L)
     private var statusJob: Job? = null
+    private var stageJob: Job? = null
+
+    var statusText by mutableStateOf("Opening instance…")
+        private set
+
+    var diagnostics by mutableStateOf("")
+        private set
+
+    var isQemu by mutableStateOf(false)
+        private set
 
     fun attach(id: String) {
         instanceId = id
         statusJob?.cancel()
+        stageJob?.cancel()
         displayError = null
+        statusText = "Opening instance…"
         statusJob = viewModelScope.launch {
+            val instance = instanceRepo.getById(id)
+            if (instance == null) {
+                displayError = "Instance not found"
+                return@launch
+            }
+            isQemu = java.io.File(instance.storagePath, "vda.qcow2").isFile
+            if (vmManager.statusFlow(id).value == VMStatus.STOPPED) {
+                instanceRepo.updateStatus(id, VMStatus.BOOTING)
+                instanceRepo.touchLastUsed(id)
+                vmManager.startInstance(instance)
+            }
             vmManager.statusFlow(id).collect { status ->
                 isBooting = status == VMStatus.BOOTING
-                if (status == VMStatus.ERROR) displayError = vmManager.getDiagnostics(id).take(1800)
-                if (status == VMStatus.RUNNING) attachAvailableSurface()
+                statusText = status.name
+                when (status) {
+                    VMStatus.ERROR -> displayError = withContext(Dispatchers.IO) { vmManager.getDiagnostics(id).take(1800) }
+                    VMStatus.STOPPED -> displayError = "Instance stopped. Use Retry to start again."
+                    VMStatus.RUNNING, VMStatus.BOOTING -> attachAvailableSurface()
+                    else -> Unit
+                }
             }
         }
+        stageJob = viewModelScope.launch {
+            while (true) {
+                vmManager.qemuStage(id)?.let { statusText = it }
+                delay(1000)
+            }
+        }
+    }
+
+    fun retry() {
+        val id = instanceId ?: return
+        viewModelScope.launch {
+            val instance = instanceRepo.getById(id) ?: return@launch
+            displayError = null
+            vmManager.startInstance(instance)
+        }
+    }
+
+    fun stop() {
+        val id = instanceId ?: return
+        viewModelScope.launch { instanceRepo.getById(id)?.let(vmManager::stopInstance) }
+    }
+
+    fun refreshLogs() {
+        val id = instanceId ?: return
+        viewModelScope.launch { diagnostics = withContext(Dispatchers.IO) { vmManager.getDiagnostics(id) } }
     }
 
     fun detach() {
         onSurfaceDestroyed()
         statusJob?.cancel()
         statusJob = null
+        stageJob?.cancel()
+        stageJob = null
         instanceId = null
         instanceHandle = 0L
     }
@@ -89,7 +147,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     }
 
     fun setFps(fps: Int) {
-        if (fps !in listOf(30, 60, 120)) return
+        if (fps !in listOf(30, 60, 120) || (isQemu && fps != 30)) return
         displayFps = fps
         instanceId?.let { vmManager.setQemuFps(it, fps) }
         instanceId?.let(vmManager::getHandle)?.let { VineRuntime.setDisplayFps(it, fps) }

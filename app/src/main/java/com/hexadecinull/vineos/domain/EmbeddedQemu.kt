@@ -24,8 +24,12 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
 
     @Volatile var fps = 30
 
+    @Volatile var stage = "Preparing QEMU"
+        private set
+
     fun run(onReady: () -> Unit) {
         check(!stopping) { "Instance stopped" }
+        stage = "Checking native engine and firmware"
         val libraries = File(context.applicationInfo.nativeLibraryDir)
         val binary = File(libraries, "libqemu_system_aarch64.so")
         check(binary.isFile && binary.canExecute()) { "ARM64 QEMU is missing from this APK" }
@@ -56,8 +60,11 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         builder.environment()["LD_LIBRARY_PATH"] = libraries.absolutePath
         builder.environment()["HOME"] = directory.absolutePath
         builder.environment()["TMPDIR"] = context.cacheDir.absolutePath
+        stage = "Starting QEMU process"
+        check(!stopping) { "Instance stopped" }
         val running = builder.start()
         process = running
+        stage = "Waiting for display socket"
         try {
             var connection: LocalSocket? = null
             repeat(300) {
@@ -78,13 +85,14 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
             socket.soTimeout = 15000
             val display = QemuRfb(socket, { surface }, { fps })
             client = display
-            display.run(onReady)
+            stage = "Connecting guest display"
+            display.run(onReady) { stage = it }
             if (!stopping) {
                 if (!running.isAlive && running.exitValue() == 0) return
                 error("QEMU display disconnected")
             }
         } finally {
-            stop()
+            releaseProcess()
             socketFile.delete()
         }
     }
@@ -105,6 +113,10 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
 
     fun stop() {
         stopping = true
+        releaseProcess()
+    }
+
+    private fun releaseProcess() {
         client?.close()
         process?.let {
             if (it.isAlive) it.destroy()
@@ -112,11 +124,27 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
     }
 
     fun diagnostics(): String {
-        if (!log.isFile) return "QEMU log not yet available"
-        return log.inputStream().use {
-            it.skip((log.length() - 8192).coerceAtLeast(0))
-            it.bufferedReader().readText()
+        return buildString {
+            appendLine("Stage: $stage")
+            appendLine("QEMU process alive: ${process?.isAlive == true}")
+            appendLine("QEMU output:")
+            appendLine(tail(log))
+            appendLine("Guest serial output:")
+            append(tail(File(directory, "serial.log")))
         }
+    }
+
+    private fun tail(file: File): String {
+        if (!file.isFile) return "(not available)"
+        return runCatching {
+            java.io.RandomAccessFile(file, "r").use { input ->
+                val size = input.length().coerceAtMost(8192).toInt()
+                input.seek(input.length() - size)
+                val bytes = ByteArray(size)
+                input.readFully(bytes)
+                String(bytes, Charsets.UTF_8)
+            }
+        }.getOrDefault("(log unavailable)")
     }
 
     private companion object {

@@ -141,7 +141,6 @@ fun InstanceDetailScreen(
                 if (instance.status == VMStatus.STOPPED || instance.status == VMStatus.ERROR) {
                     Button(
                         onClick = {
-                            vm.launch(instance)
                             onLaunch(instance.id)
                         },
                         modifier = Modifier.weight(1f),
