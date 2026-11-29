@@ -1,5 +1,7 @@
 package com.hexadecinull.vineos.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -15,9 +17,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -27,6 +31,10 @@ import com.hexadecinull.vineos.data.models.VMStatus
 import com.hexadecinull.vineos.ui.viewmodel.InstanceDetailViewModel
 import java.text.DateFormat
 import java.util.Date
+import com.hexadecinull.vineos.domain.Maintenance
+import com.hexadecinull.vineos.domain.DiskSnapshot
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +49,40 @@ fun InstanceDetailScreen(
     val uiState by vm.uiState.collectAsStateWithLifecycle()
     var showDiagnostics by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var exporting by remember { mutableStateOf(false) }
+    var exportMessage by remember { mutableStateOf("") }
+    val exportLogs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) scope.launch {
+            exporting = true
+            try {
+                Maintenance.exportDiagnostics(context, uri, vm.currentDiagnostics())
+                exportMessage = "Diagnostic ZIP exported"
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                exportMessage = e.message ?: "Export failed"
+            } finally {
+                exporting = false
+            }
+        }
+    }
+    val exportDisk = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        val target = uiState.instance
+        if (uri != null && target != null) scope.launch {
+            exporting = true
+            try {
+                check(vm.canSnapshot(target.id)) { "Stop the VM before exporting" }
+                DiskSnapshot.export(context, target, uri) { vm.canSnapshot(target.id) }
+                exportMessage = "Disk snapshot exported. Import it as a VROM to create a new instance."
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                exportMessage = e.message ?: "Snapshot failed"
+            } finally {
+                exporting = false
+            }
+        }
+    }
 
     LaunchedEffect(instanceId) { vm.load(instanceId) }
 
@@ -99,6 +141,7 @@ fun InstanceDetailScreen(
                             onLaunch(instance.id)
                         },
                         modifier = Modifier.weight(1f),
+                        enabled = !exporting,
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -113,12 +156,25 @@ fun InstanceDetailScreen(
                 }
                 OutlinedButton(
                     onClick = { showDeleteConfirm = true },
-                    enabled = instance.status == VMStatus.STOPPED,
+                    enabled = !exporting && instance.status == VMStatus.STOPPED,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = "Delete")
                 }
             }
+
+            OutlinedButton(onClick = { exportLogs.launch("vineos-instance-logs.zip") }, enabled = !exporting) {
+                Text("Export diagnostic ZIP")
+            }
+            OutlinedButton(
+                onClick = { exportDisk.launch("vineos-disk-snapshot.vrom") },
+                enabled = !exporting && instance.status == VMStatus.STOPPED,
+            ) {
+                Text("Export disk snapshot (VROM)")
+            }
+            Text("Disk snapshots include the root filesystem only, not running memory or a separate data partition.")
+            if (exporting) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            if (exportMessage.isNotBlank()) Text(exportMessage)
 
             TextButton(onClick = {
                 showDiagnostics = !showDiagnostics

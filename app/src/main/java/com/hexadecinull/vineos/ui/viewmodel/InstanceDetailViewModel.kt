@@ -58,6 +58,11 @@ class InstanceDetailViewModel @Inject constructor(private val instanceRepo: Inst
         }
     }
 
+    fun currentDiagnostics(): String = vmManager.getDiagnostics(instanceIdFlow.value)
+
+    fun canSnapshot(id: String): Boolean =
+        vmManager.getHandle(id) == null && vmManager.statusFlow(id).value == VMStatus.STOPPED
+
     fun refreshDiagnostics() {
         diagnosticsFlow.value = vmManager.getDiagnostics(instanceIdFlow.value)
     }
