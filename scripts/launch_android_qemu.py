@@ -31,7 +31,7 @@ def prepare(args, directory):
     if all((directory / name).is_file() for name in FILES):
         return
     archive = args.archive or directory / "lineage-arm64.zip"
-    if not archive.exists() and not args.archive:
+    if not args.archive and (not archive.exists() or archive.stat().st_size < SIZE):
         subprocess.run(["curl", "--fail", "--location", "--retry", "3", "--continue-at", "-",
                         "--output", str(archive), URL], check=True)
     if not verified(archive):
