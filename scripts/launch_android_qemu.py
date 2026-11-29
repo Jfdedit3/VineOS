@@ -86,10 +86,21 @@ def main():
     if not firmware.is_file():
         raise SystemExit("ARM64 UEFI firmware is missing")
     os.chdir(directory)
+    efi_path = directory / "efi_vars.fd"
+    with efi_path.open("rb") as efi:
+        header = efi.read(32)
+    if header[:4] == b"QFI\xfb":
+        efi_format = "qcow2"
+        virtual_size = int.from_bytes(header[24:32], "big")
+    else:
+        efi_format = "raw"
+        virtual_size = efi_path.stat().st_size
+    if virtual_size != 64 * 1024 * 1024:
+        raise SystemExit(f"Invalid EFI {efi_format} virtual size: {virtual_size}")
     command = [qemu, "-machine", "virt", "-cpu", "max,pauth-impdef=on",
                "-accel", "tcg,thread=multi", "-m", str(args.ram), "-smp", str(args.cores),
                "-drive", f"if=pflash,unit=0,file={firmware},format=raw,readonly=on",
-               "-drive", "if=pflash,unit=1,file=efi_vars.fd,format=raw",
+               "-drive", f"if=pflash,unit=1,file=efi_vars.fd,format={efi_format}",
                "-device", "virtio-blk-pci,drive=vda,bootindex=0",
                "-drive", "file=vda.qcow2,if=none,id=vda,format=qcow2",
                "-device", "virtio-blk-pci,drive=vdb,bootindex=1",

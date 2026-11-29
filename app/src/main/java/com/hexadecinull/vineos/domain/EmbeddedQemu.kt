@@ -37,6 +37,8 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         synchronized(firmwareLock) { copyAssets("qemu", firmwareDir) }
         val firmware = firmwareDir.walkTopDown().firstOrNull { it.name == "edk2-aarch64-code.fd" && it.isFile }
         checkNotNull(firmware) { "ARM64 UEFI firmware is missing" }
+        stage = "Checking EFI variable disk format"
+        val efiFormat = QemuEfi.flashFormat(File(directory, "efi_vars.fd"))
         socketFile.delete()
         val command = listOf(
             binary.absolutePath, "-L", firmware.parentFile!!.absolutePath,
@@ -44,7 +46,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
             "-m", instance.ramMb.coerceIn(1024, 4096).toString(),
             "-smp", instance.cpuCores.takeIf { it > 0 }?.coerceAtMost(8)?.toString() ?: "2",
             "-drive", "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
-            "-drive", "if=pflash,unit=1,file=efi_vars.fd,format=raw",
+            "-drive", "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
             "-device", "virtio-blk-pci,drive=vda,bootindex=0",
             "-drive", "file=vda.qcow2,if=none,id=vda,format=qcow2",
             "-device", "virtio-blk-pci,drive=vdb,bootindex=1",
