@@ -10,7 +10,12 @@ import com.hexadecinull.vineos.data.repository.InstanceRepository
 import com.hexadecinull.vineos.data.repository.ROMRepository
 import com.hexadecinull.vineos.native.VineRuntime
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.hexadecinull.vineos.domain.RomInstaller
 import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -84,20 +89,27 @@ class CreateInstanceViewModel @Inject constructor(
             val cpuCores = selectedCpuCores.value
             val isRooted = allowRootInstances.value && selectedRoot.value
 
-            val instancePath = VineRuntime.createInstance(
-                instanceId = "",
-                romImagePath = selectedRom.localPath ?: "",
-                storageMb = storage,
-            )
-
-            if (instancePath == null) {
-                stateFlow.value = CreateInstanceState.Error(
-                    "Failed to create instance storage. Check available disk space.",
-                )
+            val instanceId = UUID.randomUUID().toString()
+            var createdPath: String? = null
+            val instancePath = try {
+                withContext(Dispatchers.IO) {
+                    val romPath = requireNotNull(selectedRom.localPath) { "Download a ROM first" }
+                    val path = requireNotNull(VineRuntime.createInstance(instanceId, romPath, storage)) {
+                        "Could not create instance storage"
+                    }
+                    createdPath = path
+                    RomInstaller.prepare(File(romPath), File(path))
+                    path
+                }
+            } catch (e: Exception) {
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                    createdPath?.let { File(it).deleteRecursively() }
+                }
+                if (e is CancellationException) throw e
+                stateFlow.value = CreateInstanceState.Error(e.message ?: "Could not prepare ROM")
                 return@launch
             }
 
-            val instanceId = File(instancePath).name
             val instance = VMInstance(
                 id = instanceId,
                 name = name,

@@ -251,6 +251,9 @@ make -j$(nproc) 2>&1 | tee build.log
 
 ### ROM image format (.vrom)
 
+**Container backend:** a VROM must contain `manifest.json` and `rootfs.img`, a complete compatible ext4 or squashfs root filesystem with its own `/init`. The ranchu format below is intended for a future full-system VM backend. No bootable ROM is supplied by this change.
+
+
 A `.vrom` file is a zip archive:
 
 ```

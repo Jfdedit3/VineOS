@@ -7,6 +7,12 @@ import com.hexadecinull.vineos.data.models.ROMDownloadState
 import com.hexadecinull.vineos.data.models.ROMImage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.FileOutputStream
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.zip.ZipFile
@@ -27,6 +33,7 @@ import okhttp3.Request
 class ROMRepository @Inject constructor(@ApplicationContext private val context: Context, private val httpClient: OkHttpClient) {
     private val romsDir = File(context.filesDir, "roms").also { it.mkdirs() }
     private val localRomsFile = File(romsDir, "local_roms.json")
+    private val downloadLock = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
 
     private val _manifestRoms = MutableStateFlow<List<ROMImage>>(emptyList())
@@ -44,13 +51,14 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                 response.body.string()
             }
             val manifest = json.decodeFromString<ROMManifest>(body)
-            val enriched = manifest.roms.map { rom ->
+            val enriched = manifest.roms.filter { isSafeRomId(it.id) }.map { rom ->
                 val localFile = File(romsDir, "${rom.id}.vrom")
+                val verified = localFile.exists() && verifyFile(localFile, rom.sha256)
                 rom.copy(
-                    localPath = if (localFile.exists()) localFile.absolutePath else null,
-                    isDownloaded = localFile.exists() && verifyFile(localFile, rom.sha256),
+                    localPath = if (verified) localFile.absolutePath else null,
+                    isDownloaded = verified,
                     downloadState = when {
-                        localFile.exists() && verifyFile(localFile, rom.sha256) -> ROMDownloadState.READY
+                        verified -> ROMDownloadState.READY
                         localFile.exists() -> ROMDownloadState.CORRUPTED
                         else -> ROMDownloadState.NOT_DOWNLOADED
                     },
@@ -62,42 +70,74 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
     }
 
     suspend fun download(rom: ROMImage, onProgress: (DownloadProgress) -> Unit): Result<File> = withContext(Dispatchers.IO) {
-        runCatching {
-            val dest = File(romsDir, "${rom.id}.vrom")
-            updateProgress(rom.id, 0L, rom.sizeBytes, ROMDownloadState.DOWNLOADING)
-
-            val request = Request.Builder().url(rom.downloadUrl).build()
-            httpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) error("HTTP ${response.code}")
-                val body = response.body
-                val totalBytes = body.contentLength().takeIf { it > 0 } ?: rom.sizeBytes
-
-                dest.outputStream().buffered(BUFFER_SIZE).use { out ->
-                    body.byteStream().buffered(BUFFER_SIZE).use { input ->
-                        var downloaded = 0L
-                        val buf = ByteArray(BUFFER_SIZE)
-                        var read: Int
-                        while (input.read(buf).also { read = it } != -1) {
-                            out.write(buf, 0, read)
-                            downloaded += read
-                            val progress = DownloadProgress(rom.id, downloaded, totalBytes, ROMDownloadState.DOWNLOADING)
-                            updateProgress(rom.id, downloaded, totalBytes, ROMDownloadState.DOWNLOADING)
-                            onProgress(progress)
+        downloadLock.withLock {
+            try {
+                require(isSafeRomId(rom.id)) { "Invalid ROM ID" }
+                require(rom.downloadUrl.startsWith("https://") && rom.sha256.matches(Regex("[a-fA-F0-9]{64}"))) {
+                    "ROM requires HTTPS and a valid SHA-256"
+                }
+                val dest = File(romsDir, "${rom.id}.vrom")
+                val partial = File(romsDir, "${rom.id}.${rom.sha256.lowercase()}.part")
+                if (dest.exists() && verifyFile(dest, rom.sha256)) {
+                    refreshROM(rom.id, dest)
+                    updateProgress(rom.id, dest.length(), dest.length(), ROMDownloadState.READY)
+                    return@withLock Result.success(dest)
+                }
+                if (rom.sizeBytes > 0 && partial.length() > rom.sizeBytes) partial.delete()
+                val offset = partial.length()
+                updateProgress(rom.id, offset, rom.sizeBytes, ROMDownloadState.DOWNLOADING)
+                if (offset == 0L || offset != rom.sizeBytes) {
+                    val request = Request.Builder().url(rom.downloadUrl).header("Accept-Encoding", "identity").apply {
+                        if (offset > 0) header("Range", "bytes=$offset-")
+                    }.build()
+                    httpClient.newCall(request).execute().use { response ->
+                        check(response.isSuccessful) { "HTTP ${response.code}" }
+                        val append = response.code == 206
+                        if (append) {
+                            val range = response.header("Content-Range").orEmpty()
+                            check(range.startsWith("bytes $offset-")) { "Invalid partial response" }
+                        } else {
+                            check(response.code == 200) { "Unexpected HTTP ${response.code}" }
+                        }
+                        val body = response.body
+                        var downloaded = if (append) offset else 0L
+                        val totalBytes = rom.sizeBytes.takeIf { it > 0 }
+                            ?: body.contentLength().takeIf { it >= 0 }?.plus(downloaded) ?: 0L
+                        FileOutputStream(partial, append).buffered(BUFFER_SIZE).use { out ->
+                            body.byteStream().buffered(BUFFER_SIZE).use { input ->
+                                val buf = ByteArray(BUFFER_SIZE)
+                                var read: Int
+                                while (input.read(buf).also { read = it } != -1) {
+                                    currentCoroutineContext().ensureActive()
+                                    downloaded += read
+                                    check(totalBytes <= 0 || downloaded <= totalBytes) { "ROM exceeds declared size" }
+                                    out.write(buf, 0, read)
+                                    val progress = DownloadProgress(rom.id, downloaded, totalBytes, ROMDownloadState.DOWNLOADING)
+                                    updateProgress(rom.id, downloaded, totalBytes, ROMDownloadState.DOWNLOADING)
+                                    onProgress(progress)
+                                }
+                            }
                         }
                     }
                 }
+                if (rom.sizeBytes > 0) check(partial.length() == rom.sizeBytes) { "Incomplete download; retry to resume" }
+                updateProgress(rom.id, partial.length(), partial.length(), ROMDownloadState.VERIFYING)
+                if (!verifyFile(partial, rom.sha256)) {
+                    partial.delete()
+                    updateProgress(rom.id, 0L, rom.sizeBytes, ROMDownloadState.CORRUPTED)
+                    error("SHA-256 verification failed for ${rom.id}")
+                }
+                check(partial.renameTo(dest)) { "Could not finalize ROM file" }
+                updateProgress(rom.id, dest.length(), dest.length(), ROMDownloadState.READY)
+                refreshROM(rom.id, dest)
+                Result.success(dest)
+            } catch (e: Exception) {
+                if (_downloadProgress.value[rom.id]?.state != ROMDownloadState.CORRUPTED) {
+                    updateProgress(rom.id, 0L, rom.sizeBytes, ROMDownloadState.NOT_DOWNLOADED)
+                }
+                if (e is CancellationException) throw e
+                Result.failure(e)
             }
-
-            updateProgress(rom.id, rom.sizeBytes, rom.sizeBytes, ROMDownloadState.VERIFYING)
-            if (!verifyFile(dest, rom.sha256)) {
-                dest.delete()
-                updateProgress(rom.id, 0L, rom.sizeBytes, ROMDownloadState.CORRUPTED)
-                error("SHA-256 verification failed for ${rom.id}")
-            }
-
-            updateProgress(rom.id, rom.sizeBytes, rom.sizeBytes, ROMDownloadState.READY)
-            refreshROM(rom.id, dest)
-            dest
         }
     }
 
@@ -170,11 +210,14 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
     }
 
     fun getROMFile(romId: String): File? {
+        if (!isSafeRomId(romId)) return null
         val f = File(romsDir, "$romId.vrom")
         return if (f.exists()) f else null
     }
 
     fun getRom(romId: String): ROMImage? = (_manifestRoms.value + _localRoms.value).find { it.id == romId }
+
+    private fun isSafeRomId(id: String): Boolean = id.matches(Regex("[A-Za-z0-9_-]{1,128}"))
 
     private fun hashFile(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -221,6 +264,6 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
 
     companion object {
         private const val MANIFEST_URL = "https://vineos.hexadecinull.dpdns.org/roms/manifest.json"
-        private const val BUFFER_SIZE = 64 * 1024
+        private const val BUFFER_SIZE = 256 * 1024
     }
 }

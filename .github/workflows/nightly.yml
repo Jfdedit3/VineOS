@@ -17,7 +17,7 @@ jobs:
       contents: read
       issues: write
     if: |
-      github.repository == 'Hexadecinull/VineOS' &&
+      github.repository == 'Jfdedit3/VineOS' &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
 
     steps:
