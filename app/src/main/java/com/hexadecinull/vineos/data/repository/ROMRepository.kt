@@ -52,8 +52,10 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
             }
             val manifest = json.decodeFromString<ROMManifest>(body)
             val enriched = manifest.roms.filter { rom ->
-                isSafeRomId(rom.id) && rom.downloadUrl.startsWith("https://") &&
-                    rom.sha256.matches(Regex("[a-fA-F0-9]{64}")) && rom.sizeBytes > 0
+                isSafeRomId(rom.id) &&
+                    rom.downloadUrl.startsWith("https://") &&
+                    rom.sha256.matches(Regex("[a-fA-F0-9]{64}")) &&
+                    rom.sizeBytes > 0
             }.distinctBy { it.id }.map { rom ->
                 val localFile = File(romsDir, "${rom.id}.vrom")
                 val verified = localFile.exists() && verifyFile(localFile, rom.sha256)

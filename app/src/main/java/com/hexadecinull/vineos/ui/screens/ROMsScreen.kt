@@ -344,7 +344,7 @@ private fun ROMsEmptyState(modifier: Modifier = Modifier, error: String?, onRefr
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            error ?: "No compatible bootable Android image has been published for this backend. Import a compatible VROM or refresh after a ROM release.",
+            error ?: "No bootable ROM published yet. Import a compatible VROM or refresh after a ROM release.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
