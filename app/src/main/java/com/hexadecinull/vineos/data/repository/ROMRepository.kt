@@ -55,7 +55,8 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                 isSafeRomId(rom.id) &&
                     rom.downloadUrl.startsWith("https://") &&
                     rom.sha256.matches(Regex("[a-fA-F0-9]{64}")) &&
-                    rom.sizeBytes > 0
+                    rom.sizeBytes > 0 &&
+                    rom.backend in listOf("container", "qemu-termux")
             }.distinctBy { it.id }.map { rom ->
                 val localFile = File(romsDir, "${rom.id}.vrom")
                 val verified = localFile.exists() && verifyFile(localFile, rom.sha256)

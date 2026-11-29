@@ -79,6 +79,10 @@ class CreateInstanceViewModel @Inject constructor(
 
     fun createInstance() {
         val selectedRom = romFlow.value ?: return
+        if (selectedRom.backend != "container") {
+            stateFlow.value = CreateInstanceState.Error("This image requires a separate QEMU backend")
+            return
+        }
         if (stateFlow.value is CreateInstanceState.Creating) return
         stateFlow.value = CreateInstanceState.Creating
 

@@ -1,4 +1,21 @@
 {
   "version": 1,
-  "roms": []
+  "roms": [
+    {
+      "id": "lineage-24-arm64-qemu-20261129",
+      "displayName": "LineageOS 24 ARM64 (QEMU)",
+      "androidVersion": "17",
+      "apiLevel": 37,
+      "description": "Upstream QEMU/UTM full-machine image. Experimental Termux launch only; not compatible with the VineOS container engine.",
+      "downloadUrl": "https://github.com/jqssun/android-lineage-qemu/releases/download/v2026.11.29/UTM-VM-lineage-24.0-20261129-jqssun-virtio_arm64only.zip",
+      "sha256": "a3f70a6fb2b354fe15a18daeaaeae55617d0436c5e4a1e40b710adf51fcc2480",
+      "sizeBytes": 1122574226,
+      "supportedAbis": [
+        "arm64-v8a"
+      ],
+      "has32BitSupport": false,
+      "releaseDate": "2026-11-29",
+      "backend": "qemu-termux"
+    }
+  ]
 }
