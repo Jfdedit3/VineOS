@@ -21,25 +21,60 @@ assets="$root/app/src/main/assets/qemu"
 mkdir -p "$lib" "$assets"
 test -f "$prefix/bin/qemu-system-aarch64"
 cp "$prefix/bin/qemu-system-aarch64" "$lib/libqemu_system_aarch64.so"
-# Recursively bundle only ELF libraries referenced by QEMU, not shells or package managers.
+# APK native library filenames must end in .so. Rewrite versioned SONAMEs
+# and all corresponding DT_NEEDED entries, rather than silently dropping them.
+if ! command -v patchelf >/dev/null; then
+  sudo apt-get update -qq
+  sudo apt-get install -y patchelf
+fi
 python3 - "$prefix" "$lib" <<'PY'
 import pathlib, re, shutil, subprocess, sys
 prefix, dest = map(pathlib.Path, sys.argv[1:])
-system = {"libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so", "libz.so", "libpthread.so"}
+system = {"libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so", "libpthread.so"}
 queue = [dest / "libqemu_system_aarch64.so"]
-seen = set()
+mapped = {}
+owners = {}
+def run(*args):
+    subprocess.run(args, check=True)
+def source(name):
+    src = prefix / "lib" / pathlib.PurePosixPath(name).name
+    if src.is_symlink() and str(src.readlink()).startswith("/data/data/com.termux/files/usr/"):
+        src = prefix / str(src.readlink()).removeprefix("/data/data/com.termux/files/usr/")
+    return src
 while queue:
     file = queue.pop()
     output = subprocess.check_output(["readelf", "-d", str(file)], text=True)
     for name in re.findall(r"\(NEEDED\).*?\[(.*?)\]", output):
-        if name in seen or name in system:
+        if name in system:
             continue
-        seen.add(name)
-        src = prefix / "lib" / name
-        if not src.is_file() or not name.startswith("lib") or not name.endswith(".so"):
-            raise SystemExit("Unpackaged Android library: " + name)
-        shutil.copyfile(src, dest / name)
-        queue.append(dest / name)
+        if name not in mapped:
+            src = source(name)
+            if not src.is_file():
+                if name == "libz.so":
+                    continue
+                raise SystemExit("Missing Android library: " + name)
+            base = pathlib.PurePosixPath(name).name
+            if not re.fullmatch(r"lib[A-Za-z0-9_.+-]+", base):
+                raise SystemExit("Invalid library name: " + name)
+            # Use private names to avoid collisions with VineOS's own C++ runtime.
+            apk_name = "libvine_qemu_" + base[3:] + ("" if base.endswith(".so") else ".so")
+            if apk_name in owners and owners[apk_name] != name:
+                raise SystemExit("Library filename collision: " + name)
+            owners[apk_name] = name
+            mapped[name] = apk_name
+            target = dest / apk_name
+            shutil.copyfile(src, target)
+            run("patchelf", "--page-size", "16384", "--set-soname", apk_name, str(target))
+            queue.append(target)
+        run("patchelf", "--page-size", "16384", "--replace-needed", name, mapped[name], str(file))
+    run("patchelf", "--page-size", "16384", "--set-rpath", "$ORIGIN", str(file))
+# Confirm every dependency resolves to an APK library or an Android system library.
+for file in [dest / "libqemu_system_aarch64.so", *(dest / n for n in mapped.values())]:
+    output = subprocess.check_output(["readelf", "-d", str(file)], text=True)
+    for name in re.findall(r"\(NEEDED\).*?\[(.*?)\]", output):
+        if name not in system | {"libz.so"} and not (dest / name).is_file():
+            raise SystemExit(f"{file.name}: unresolved {name}")
+print("Bundled", len(mapped), "Android ELF dependencies")
 PY
 test -d "$prefix/share/qemu"
 cp -RL "$prefix/share/qemu/." "$assets/"
