@@ -123,15 +123,13 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         }
     }
 
-    fun diagnostics(): String {
-        return buildString {
-            appendLine("Stage: $stage")
-            appendLine("QEMU process alive: ${process?.isAlive == true}")
-            appendLine("QEMU output:")
-            appendLine(tail(log))
-            appendLine("Guest serial output:")
-            append(tail(File(directory, "serial.log")))
-        }
+    fun diagnostics(): String = buildString {
+        appendLine("Stage: $stage")
+        appendLine("QEMU process alive: ${process?.isAlive == true}")
+        appendLine("QEMU output:")
+        appendLine(tail(log))
+        appendLine("Guest serial output:")
+        append(tail(File(directory, "serial.log")))
     }
 
     private fun tail(file: File): String {

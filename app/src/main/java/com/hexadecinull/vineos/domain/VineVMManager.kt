@@ -62,7 +62,6 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
         val flow = statusFlows.getOrPut(instance.id) { MutableStateFlow(VMStatus.STOPPED) }
         flow.value = VMStatus.BOOTING
         scope.launch {
-
             ContextCompat.startForegroundService(
                 context,
                 Intent(context, VineService::class.java).apply { action = VineService.ACTION_START },
