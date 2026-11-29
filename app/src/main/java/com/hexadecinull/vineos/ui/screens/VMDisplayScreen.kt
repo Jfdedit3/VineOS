@@ -82,7 +82,7 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Starting instance…",
+                    text = "Starting instance… First boot may take several minutes.",
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White,
                 )

@@ -122,19 +122,23 @@ fun CreateInstanceScreen(
                 label = "RAM",
                 value = ram,
                 valueLabel = "$ram MB",
-                range = 512f..4096f,
+                range = if (currentRom.backend == "qemu-termux") 1024f..4096f else 512f..4096f,
                 step = 512,
                 onChange = { vm.selectedRamMb.value = it },
             )
 
-            SliderSetting(
-                label = "Storage",
-                value = storage,
-                valueLabel = "$storage MB",
-                range = 2048f..16384f,
-                step = 1024,
-                onChange = { vm.selectedStorageMb.value = it },
-            )
+            if (currentRom.backend == "qemu-termux") {
+                Text("QEMU uses the original virtual disks. RAM and CPU are configurable.")
+            } else {
+                SliderSetting(
+                    label = "Storage",
+                    value = storage,
+                    valueLabel = "$storage MB",
+                    range = 2048f..16384f,
+                    step = 1024,
+                    onChange = { vm.selectedStorageMb.value = it },
+                )
+            }
 
             SliderSetting(
                 label = "CPU Cores",
@@ -145,7 +149,7 @@ fun CreateInstanceScreen(
                 onChange = { vm.selectedCpuCores.value = it },
             )
 
-            if (allowRoot) {
+            if (allowRoot && currentRom.backend == "container") {
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

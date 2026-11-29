@@ -214,11 +214,11 @@ fun VineOSApp(settings: AppSettings, onSettingsChange: (AppSettings) -> Unit) {
                 CreateInstanceScreen(
                     romId = id,
                     onBack = { navController.popBackStack() },
-                    onCreated = { instanceId ->
+                    onCreated = { _ ->
                         navController.navigate(Screen.Home.route) {
                             popUpTo(Screen.Home.route) { inclusive = true }
                         }
-                        navController.navigate(Screen.VMDisplay.createRoute(instanceId))
+                        // New instances are launched explicitly from Home.
                     },
                     modifier = Modifier.fillMaxSize(),
                 )

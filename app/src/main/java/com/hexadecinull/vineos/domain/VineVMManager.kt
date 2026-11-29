@@ -3,14 +3,18 @@ package com.hexadecinull.vineos.domain
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.view.Surface
 import androidx.core.content.ContextCompat
 import com.hexadecinull.vineos.data.models.AbiCompat
 import com.hexadecinull.vineos.data.models.ROMImage
 import com.hexadecinull.vineos.data.models.VMInstance
 import com.hexadecinull.vineos.data.models.VMStatus
+import com.hexadecinull.vineos.data.repository.InstanceRepository
 import com.hexadecinull.vineos.native.VineRuntime
 import com.hexadecinull.vineos.service.VineService
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -24,11 +28,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 @Singleton
-class VineVMManager @Inject constructor(@ApplicationContext private val context: Context) {
+class VineVMManager @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val instances: InstanceRepository,
+) {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    private val handles = mutableMapOf<String, Long>()
-    private val statusFlows = mutableMapOf<String, MutableStateFlow<VMStatus>>()
+    private val handles = ConcurrentHashMap<String, Long>()
+    private val statusFlows = ConcurrentHashMap<String, MutableStateFlow<VMStatus>>()
+    private val qemu = ConcurrentHashMap<String, EmbeddedQemu>()
+    private val qemuErrors = ConcurrentHashMap<String, String>()
 
     val hostAbis: List<String> = Build.SUPPORTED_ABIS.toList()
     val hostSupports32bit: Boolean by lazy { VineRuntime.hostSupportsAArch32() }
@@ -48,6 +57,10 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
     fun getHandle(instanceId: String): Long? = handles[instanceId]
 
     fun startInstance(instance: VMInstance) {
+        if (File(instance.storagePath, "vda.qcow2").isFile) {
+            startQemu(instance)
+            return
+        }
         scope.launch {
             val flow = statusFlows.getOrPut(instance.id) { MutableStateFlow(VMStatus.STOPPED) }
             flow.value = VMStatus.BOOTING
@@ -77,6 +90,10 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
     }
 
     fun stopInstance(instance: VMInstance) {
+        qemu[instance.id]?.let {
+            it.stop()
+            return
+        }
         scope.launch {
             val handle = handles[instance.id] ?: return@launch
             VineRuntime.stopInstance(handle)
@@ -87,6 +104,10 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
     }
 
     fun killInstance(instanceId: String) {
+        qemu[instanceId]?.let {
+            it.stop()
+            return
+        }
         scope.launch {
             val handle = handles[instanceId] ?: return@launch
             VineRuntime.killInstance(handle)
@@ -107,18 +128,71 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
     }
 
     fun sendMultitouch(instanceId: String, coordinates: FloatArray) {
+        qemu[instanceId]?.let {
+            it.touch(coordinates)
+            return
+        }
         val handle = handles[instanceId] ?: return
         VineRuntime.sendMultitouchEvent(handle, coordinates)
     }
 
     fun sendKey(instanceId: String, keycode: Int, down: Boolean) {
+        qemu[instanceId]?.let {
+            it.key(keycode, down)
+            return
+        }
         val handle = handles[instanceId] ?: return
         VineRuntime.sendKeyEvent(handle, keycode, down)
     }
 
     fun getDiagnostics(instanceId: String): String {
+        qemu[instanceId]?.let { return it.diagnostics() }
+        qemuErrors[instanceId]?.let { return it }
         val handle = handles[instanceId] ?: return "Instance not running"
         return VineRuntime.getDiagnostics(handle)
+    }
+
+    fun attachQemuSurface(id: String, surface: Surface?): Boolean {
+        val session = qemu[id] ?: return false
+        session.surface = surface
+        return true
+    }
+
+    fun setQemuFps(id: String, fps: Int) {
+        qemu[id]?.fps = fps.coerceIn(1, 30)
+    }
+
+    private fun startQemu(instance: VMInstance) {
+        val session = EmbeddedQemu(context, instance)
+        if (qemu.putIfAbsent(instance.id, session) != null) return
+        val flow = statusFlows.getOrPut(instance.id) { MutableStateFlow(VMStatus.STOPPED) }
+        flow.value = VMStatus.BOOTING
+        qemuErrors.remove(instance.id)
+        scope.launch {
+            try {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, VineService::class.java).apply { action = VineService.ACTION_START },
+                )
+                session.run {
+                    flow.value = VMStatus.RUNNING
+                    scope.launch { instances.updateStatus(instance.id, VMStatus.RUNNING) }
+                }
+                flow.value = VMStatus.STOPPED
+            } catch (e: Exception) {
+                if (session.stopping) {
+                    flow.value = VMStatus.STOPPED
+                } else {
+                    qemuErrors[instance.id] = (e.message ?: "QEMU failed") + "\n" + session.diagnostics()
+                    flow.value = VMStatus.ERROR
+                }
+            } finally {
+                session.stop()
+                qemu.remove(instance.id, session)
+                instances.updateStatus(instance.id, flow.value)
+                stopServiceIfIdle()
+            }
+        }
     }
 
     private fun monitorInstance(instanceId: String, handle: Long, flow: MutableStateFlow<VMStatus>) = scope.launch {
@@ -140,10 +214,11 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
     }
 
     private fun stopServiceIfIdle() {
-        if (handles.isEmpty()) context.stopService(Intent(context, VineService::class.java))
+        if (handles.isEmpty() && qemu.isEmpty()) context.stopService(Intent(context, VineService::class.java))
     }
 
     fun cleanup() {
+        qemu.values.forEach { it.stop() }
         scope.cancel()
         VineRuntime.shutdown()
     }

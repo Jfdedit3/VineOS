@@ -8,6 +8,7 @@ import com.hexadecinull.vineos.data.models.VMStatus
 import com.hexadecinull.vineos.data.repository.AppPreferences
 import com.hexadecinull.vineos.data.repository.InstanceRepository
 import com.hexadecinull.vineos.data.repository.ROMRepository
+import com.hexadecinull.vineos.domain.QemuDisks
 import com.hexadecinull.vineos.domain.RomInstaller
 import com.hexadecinull.vineos.native.VineRuntime
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -79,10 +80,6 @@ class CreateInstanceViewModel @Inject constructor(
 
     fun createInstance() {
         val selectedRom = romFlow.value ?: return
-        if (selectedRom.backend != "container") {
-            stateFlow.value = CreateInstanceState.Error("This image requires a separate QEMU backend")
-            return
-        }
         if (stateFlow.value is CreateInstanceState.Creating) return
         stateFlow.value = CreateInstanceState.Creating
 
@@ -91,7 +88,7 @@ class CreateInstanceViewModel @Inject constructor(
             val ram = selectedRamMb.value
             val storage = selectedStorageMb.value
             val cpuCores = selectedCpuCores.value
-            val isRooted = allowRootInstances.value && selectedRoot.value
+            val isRooted = selectedRom.backend == "container" && allowRootInstances.value && selectedRoot.value
 
             val instanceId = UUID.randomUUID().toString()
             var createdPath: String? = null
@@ -102,7 +99,11 @@ class CreateInstanceViewModel @Inject constructor(
                         "Could not create instance storage"
                     }
                     createdPath = path
-                    RomInstaller.prepare(File(romPath), File(path))
+                    if (selectedRom.backend == "qemu-termux") {
+                        QemuDisks.prepare(File(romPath), File(path))
+                    } else {
+                        RomInstaller.prepare(File(romPath), File(path))
+                    }
                     path
                 }
             } catch (e: Exception) {

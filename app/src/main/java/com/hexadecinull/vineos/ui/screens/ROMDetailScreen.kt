@@ -110,10 +110,15 @@ fun ROMDetailScreen(
             DetailRow("32-bit app support", if (rom.has32BitSupport) "Yes" else "No")
             DetailRow("Released", rom.releaseDate)
             if (rom.backend == "qemu-termux") {
-                Text("Experimental ARM64 QEMU image. Requires Termux; cannot boot inside VineOS yet.")
+                Text("Experimental embedded ARM64 QEMU. First boot may be slow.")
                 OutlinedButton(onClick = {
                     uriHandler.openUri("https://github.com/Jfdedit3/VineOS/blob/main/docs/ANDROID_QEMU.md")
-                }) { Text("Rootless QEMU launch guide") }
+                }) { Text("Optional external QEMU guide") }
+                if (rom.isDownloaded) {
+                    OutlinedButton(onClick = { export.launch("lineage-arm64.zip") }, enabled = !exporting) {
+                        Text("Export ZIP")
+                    }
+                }
                 if (exportStatus.isNotBlank()) Text(exportStatus)
                 if (exporting) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
@@ -129,7 +134,7 @@ fun ROMDetailScreen(
                     ) {
                         Text(abi, style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            runMode.name.lowercase().replaceFirstChar { it.uppercase() },
+                            if (rom.backend == "qemu-termux") "QEMU TCG" else runMode.name.lowercase().replaceFirstChar { it.uppercase() },
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = when (runMode) {
@@ -144,7 +149,8 @@ fun ROMDetailScreen(
 
             Spacer(Modifier.weight(1f))
 
-            val unavailable = uiState.runMode == AbiCompat.RunMode.UNAVAILABLE
+            val unavailable = uiState.runMode == AbiCompat.RunMode.UNAVAILABLE ||
+                (rom.backend == "qemu-termux" && "arm64-v8a" !in hostAbis)
             when {
                 unavailable -> Text(
                     "This ROM isn't compatible with your device's CPU architecture.",
@@ -156,16 +162,8 @@ fun ROMDetailScreen(
                         Spacer(Modifier.width(8.dp))
                         Text("Delete")
                     }
-                    if (rom.backend == "qemu-termux") {
-                        Button(
-                            onClick = { export.launch("lineage-arm64.zip") },
-                            modifier = Modifier.weight(1f),
-                            enabled = !exporting,
-                        ) { Text("Export ZIP") }
-                    } else {
-                        Button(onClick = { onCreateInstance(rom.id) }, modifier = Modifier.weight(1f)) {
-                            Text("Create Instance")
-                        }
+                    Button(onClick = { onCreateInstance(rom.id) }, modifier = Modifier.weight(1f)) {
+                        Text("Create Instance")
                     }
                 }
                 uiState.progress?.state == ROMDownloadState.DOWNLOADING -> {

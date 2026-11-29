@@ -186,7 +186,7 @@ private fun ROMCard(
                         rom.supportedAbis.forEach { abi -> ROMFeatureChip(label = abi) }
                         ROMSizeChip(bytes = rom.sizeBytes)
                         if (rom.isLocal) ROMLocalChip()
-                        if (rom.backend == "qemu-termux") ROMFeatureChip(label = "Termux QEMU")
+                        if (rom.backend == "qemu-termux") ROMFeatureChip(label = "QEMU TCG")
                         when (runMode) {
                             AbiCompat.RunMode.QEMU        -> ROMQemuChip()
                             AbiCompat.RunMode.UNAVAILABLE -> ROMUnavailableChip()

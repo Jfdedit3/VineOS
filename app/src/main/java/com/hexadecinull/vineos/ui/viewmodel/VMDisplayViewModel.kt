@@ -43,7 +43,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
         statusJob = viewModelScope.launch {
             vmManager.statusFlow(id).collect { status ->
                 isBooting = status == VMStatus.BOOTING
-                if (status == VMStatus.ERROR) displayError = "Guest failed to start. See diagnostics."
+                if (status == VMStatus.ERROR) displayError = vmManager.getDiagnostics(id).take(1800)
                 if (status == VMStatus.RUNNING) attachAvailableSurface()
             }
         }
@@ -64,6 +64,12 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
 
     private fun attachAvailableSurface() {
         val target = surface?.takeIf { it.isValid } ?: return
+        val id = instanceId ?: return
+        if (vmManager.attachQemuSurface(id, target)) {
+            vmManager.setQemuFps(id, displayFps)
+            displayError = null
+            return
+        }
         val handle = resolveHandle() ?: return
         VineRuntime.stopRendering(handle)
         VineRuntime.attachSurface(handle, target)
@@ -74,7 +80,9 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     fun onSurfaceDestroyed() {
         sendMultitouch(FloatArray(20) { -1f })
         surface = null
-        val handle = instanceId?.let(vmManager::getHandle) ?: return
+        val id = instanceId ?: return
+        if (vmManager.attachQemuSurface(id, null)) return
+        val handle = vmManager.getHandle(id) ?: return
         VineRuntime.stopRendering(handle)
         VineRuntime.detachSurface(handle)
         instanceHandle = 0L
@@ -83,6 +91,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     fun setFps(fps: Int) {
         if (fps !in listOf(30, 60, 120)) return
         displayFps = fps
+        instanceId?.let { vmManager.setQemuFps(it, fps) }
         instanceId?.let(vmManager::getHandle)?.let { VineRuntime.setDisplayFps(it, fps) }
     }
 
