@@ -1,0 +1,29 @@
+name: Publish existing debug APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-debug-apk.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Jfdedit3/VineOS
+    steps:
+      - name: Retrieve previously successful build
+        run: |
+          gh run download 46317864527 --name vineos-debug-f461ae2acf83a6f387cb14a24a8301c131dfdfd6 --dir apk
+          test -s apk/app-debug.apk
+          unzip -tq apk/app-debug.apk
+          mv apk/app-debug.apk apk/VineOS-0.2.2-alpha-debug.apk
+      - name: Publish direct APK download
+        run: |
+          tag=v0.2.2-alpha-debug-f461ae2
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target f461ae2acf83a6f387cb14a24a8301c131dfdfd6 --prerelease --title "VineOS 0.2.2-alpha debug" --notes "Original debug APK from successful CI run 46317864527. Experimental build."
+          fi
+          gh release upload "$tag" apk/VineOS-0.2.2-alpha-debug.apk --clobber
