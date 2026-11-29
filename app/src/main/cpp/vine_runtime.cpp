@@ -11,6 +11,7 @@
 #include "qemu_bridge/qemu_launcher.h"
 #include "display/framebuffer_bridge.h"
 #include "input/uinput_bridge.h"
+#include "diagnostics/namespace_probe.h"
 
 struct InstanceRuntime {
     int64_t container_handle = 0;
@@ -259,6 +260,21 @@ Java_com_hexadecinull_vineos_native_VineRuntime_sendKeyEvent(
     }
     int linux_key = vine::input::UInputBridge::android_to_linux_keycode((int)android_keycode);
     if (linux_key >= 0) inp->send_key(linux_key, down == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL
+Java_com_hexadecinull_vineos_native_VineRuntime_setDisplayFps(
+        JNIEnv*, jobject, jlong handle, jint fps) {
+    auto it = g_runtimes.find((int64_t)handle);
+    if (it != g_runtimes.end() && it->second.fb) it->second.fb->set_fps_limit((int)fps);
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_hexadecinull_vineos_native_VineRuntime_probeHostNamespaces(JNIEnv* env, jobject) {
+    const auto r = vine::diagnostics::probe_namespace_support();
+    return s2j(env, "app uid=" + std::to_string(r.caller_uid) +
+        "; unshare=" + (r.unshare_ok ? std::string("OK") : std::to_string(r.unshare_errno)) +
+        "; private mount=" + (r.mount_ok ? std::string("OK") : std::to_string(r.mount_errno)));
 }
 
 JNIEXPORT jstring JNICALL

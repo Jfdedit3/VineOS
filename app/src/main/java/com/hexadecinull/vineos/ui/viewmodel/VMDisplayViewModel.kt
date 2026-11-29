@@ -3,6 +3,7 @@ package com.hexadecinull.vineos.ui.viewmodel
 import android.view.KeyEvent
 import android.view.Surface
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,21 +25,32 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     var isBooting by mutableStateOf(false)
         private set
 
+    var displayFps by mutableIntStateOf(60)
+        private set
+
+    var displayError by mutableStateOf<String?>(null)
+        private set
+
+    private var surface: Surface? = null
     private var instanceId: String? = null
     private var instanceHandle by mutableLongStateOf(0L)
     private var statusJob: Job? = null
 
     fun attach(id: String) {
         instanceId = id
+        statusJob?.cancel()
+        displayError = null
         statusJob = viewModelScope.launch {
             vmManager.statusFlow(id).collect { status ->
                 isBooting = status == VMStatus.BOOTING
+                if (status == VMStatus.ERROR) displayError = "Guest failed to start. See diagnostics."
+                if (status == VMStatus.RUNNING) attachAvailableSurface()
             }
         }
     }
 
     fun detach() {
-        sendMultitouch(FloatArray(20) { -1f })
+        onSurfaceDestroyed()
         statusJob?.cancel()
         statusJob = null
         instanceId = null
@@ -46,16 +58,32 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     }
 
     fun onSurfaceReady(surface: Surface) {
+        this.surface = surface
+        attachAvailableSurface()
+    }
+
+    private fun attachAvailableSurface() {
+        val target = surface?.takeIf { it.isValid } ?: return
         val handle = resolveHandle() ?: return
-        VineRuntime.attachSurface(handle, surface)
-        VineRuntime.startRendering(handle)
+        VineRuntime.stopRendering(handle)
+        VineRuntime.attachSurface(handle, target)
+        VineRuntime.setDisplayFps(handle, displayFps)
+        displayError = if (VineRuntime.startRendering(handle)) null else "Guest framebuffer is unavailable."
     }
 
     fun onSurfaceDestroyed() {
         sendMultitouch(FloatArray(20) { -1f })
-        val handle = resolveHandle() ?: return
+        surface = null
+        val handle = instanceId?.let(vmManager::getHandle) ?: return
         VineRuntime.stopRendering(handle)
         VineRuntime.detachSurface(handle)
+        instanceHandle = 0L
+    }
+
+    fun setFps(fps: Int) {
+        if (fps !in listOf(30, 60, 120)) return
+        displayFps = fps
+        instanceId?.let(vmManager::getHandle)?.let { VineRuntime.setDisplayFps(it, fps) }
     }
 
     fun sendTouch(action: Int, x: Float, y: Float) {

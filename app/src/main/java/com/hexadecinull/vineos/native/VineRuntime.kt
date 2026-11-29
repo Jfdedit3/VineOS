@@ -45,6 +45,10 @@ object VineRuntime {
 
     external fun sendKeyEvent(instanceHandle: Long, keycode: Int, down: Boolean)
 
+    external fun setDisplayFps(instanceHandle: Long, fps: Int)
+
+    external fun probeHostNamespaces(): String
+
     external fun getDiagnostics(instanceHandle: Long): String
 
     external fun getRuntimeVersion(): String

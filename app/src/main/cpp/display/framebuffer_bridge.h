@@ -4,6 +4,7 @@
 #include <memory>
 #include <functional>
 #include <atomic>
+#include <chrono>
 #include <thread>
 #include <android/choreographer.h>
 #include <android/native_window.h>
@@ -36,6 +37,7 @@ public:
     bool start_render_loop();
     void stop_render_loop();
     bool render_frame();
+    void set_fps_limit(int fps) { if (fps == 30 || fps == 60 || fps == 120) fps_limit_.store(fps); }
 
     // Info
     int guest_width() const { return guest_width_; }
@@ -66,6 +68,9 @@ private:
     void* fb_mmap_ = nullptr;
 
     std::atomic<bool> rendering_{false};
+    std::atomic<int> fps_limit_{60};
+    int last_fps_limit_ = 0;
+    std::chrono::steady_clock::time_point next_frame_{};
     std::thread render_thread_;
 
     ResizeCallback resize_cb_;

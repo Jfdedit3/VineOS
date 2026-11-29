@@ -15,6 +15,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Square
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +45,23 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
             onTouch = vm::sendMultitouch,
             modifier = Modifier.fillMaxSize(),
         )
+
+        Row(
+            modifier = Modifier.align(Alignment.TopCenter).background(Color.Black.copy(alpha = 0.7f))
+                .padding(horizontal = 8.dp),
+        ) {
+            TextButton(onClick = onBack) { Text("Exit", color = Color.White) }
+            for (fps in listOf(30, 60, 120)) {
+                FilterChip(
+                    selected = vm.displayFps == fps,
+                    onClick = { vm.setFps(fps) },
+                    label = { Text("$fps FPS cap") },
+                )
+            }
+        }
+        vm.displayError?.let { message ->
+            Text(message, color = Color.White, modifier = Modifier.align(Alignment.Center).padding(16.dp))
+        }
 
         // Navigation bar overlay: back, home, recents
         NavBar(

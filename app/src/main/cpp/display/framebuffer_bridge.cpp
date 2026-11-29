@@ -200,6 +200,8 @@ bool FramebufferBridge::start_render_loop() {
         VINE_LOGE("start_render_loop: framebuffer not open");
         return false;
     }
+    next_frame_ = {};
+    last_fps_limit_ = 0;
     rendering_.store(true);
 
     render_thread_ = std::thread([this]() {
@@ -231,8 +233,19 @@ void FramebufferBridge::on_vsync(long /*frame_time_nanos*/, void* data) {
     auto* self = static_cast<FramebufferBridge*>(data);
     if (!self->rendering_.load()) return; // Don't re-arm past shutdown.
 
-    if (self->window_ && self->fb_mmap_) {
-        self->blit_to_window();
+    const auto now = std::chrono::steady_clock::now();
+    const int fps = self->fps_limit_.load();
+    const auto period = std::chrono::nanoseconds(1000000000LL / fps);
+    if (fps != self->last_fps_limit_) {
+        self->last_fps_limit_ = fps;
+        self->next_frame_ = now;
+    }
+    // Vsync timestamps have small jitter. Keep the deadline stable instead of
+    // accumulating the jitter and accidentally halving the frame rate.
+    if (now + std::chrono::microseconds(300) >= self->next_frame_) {
+        if (self->window_ && self->fb_mmap_) self->blit_to_window();
+        self->next_frame_ += period;
+        if (self->next_frame_ < now) self->next_frame_ = now + period;
     }
 
     AChoreographer_postFrameCallback(

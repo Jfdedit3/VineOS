@@ -10,6 +10,7 @@ import android.os.Process
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.hexadecinull.vineos.BuildConfig
+import com.hexadecinull.vineos.native.VineRuntime
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -56,7 +57,7 @@ internal object Maintenance {
     @Suppress("DEPRECATION")
     suspend fun downloadUpdate(context: Context, release: Release, progress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "updates").also { it.mkdirs() }
-        val partial = File(dir, "update.apk.part")
+        val partial = File(dir, "update.part.apk")
         val apk = File(dir, "update.apk")
         try {
             val request = Request.Builder().url(release.url).build()
@@ -141,7 +142,8 @@ internal object Maintenance {
     }
 
     suspend fun exportDiagnostics(context: Context, uri: Uri, extra: String = "") = withContext(Dispatchers.IO) {
-        val report = hostReport(context) + "\n" + extra
+        val namespace = runCatching { VineRuntime.probeHostNamespaces() }.getOrElse { "Probe unavailable: ${it.message}" }
+        val report = hostReport(context) + "\nNamespace probe: $namespace\n" + extra
         val logs = runCatching {
             val process = ProcessBuilder("logcat", "-d", "--pid=${Process.myPid()}", "-t", "500")
                 .redirectErrorStream(true).start()
