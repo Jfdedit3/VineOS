@@ -132,6 +132,8 @@ fun SettingsScreen(
                 )
             }
 
+            MaintenanceSettings()
+
             SettingsSection(title = "About") {
                 NavigateSettingsItem(
                     icon = Icons.Outlined.Info,
