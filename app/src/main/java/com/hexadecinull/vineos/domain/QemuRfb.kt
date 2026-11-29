@@ -160,7 +160,14 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     fun key(symbol: Int, down: Boolean) {
         events.add(
             byteArrayOf(
-                4, if (down) 1 else 0, 0, 0, (symbol shr 24).toByte(), (symbol shr 16).toByte(), (symbol shr 8).toByte(), symbol.toByte(),
+                4,
+                if (down) 1 else 0,
+                0,
+                0,
+                (symbol shr 24).toByte(),
+                (symbol shr 16).toByte(),
+                (symbol shr 8).toByte(),
+                symbol.toByte(),
             ),
         )
     }
