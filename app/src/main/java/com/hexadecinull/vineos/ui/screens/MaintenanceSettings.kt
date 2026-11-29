@@ -47,14 +47,16 @@ internal fun MaintenanceSettings() {
     }
     LaunchedEffect(Unit) { check() }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) scope.launch {
-            diagnosticStatus = "Exporting…"
-            try {
-                Maintenance.exportDiagnostics(context, uri)
-                diagnosticStatus = "Diagnostics exported"
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                diagnosticStatus = e.message ?: "Export failed"
+        if (uri != null) {
+            scope.launch {
+                diagnosticStatus = "Exporting…"
+                try {
+                    Maintenance.exportDiagnostics(context, uri)
+                    diagnosticStatus = "Diagnostics exported"
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    diagnosticStatus = e.message ?: "Export failed"
+                }
             }
         }
     }

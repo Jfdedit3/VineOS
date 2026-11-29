@@ -28,11 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hexadecinull.vineos.data.models.VMStatus
+import com.hexadecinull.vineos.domain.DiskSnapshot
+import com.hexadecinull.vineos.domain.Maintenance
 import com.hexadecinull.vineos.ui.viewmodel.InstanceDetailViewModel
 import java.text.DateFormat
 import java.util.Date
-import com.hexadecinull.vineos.domain.Maintenance
-import com.hexadecinull.vineos.domain.DiskSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -54,32 +54,36 @@ fun InstanceDetailScreen(
     var exporting by remember { mutableStateOf(false) }
     var exportMessage by remember { mutableStateOf("") }
     val exportLogs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) scope.launch {
-            exporting = true
-            try {
-                Maintenance.exportDiagnostics(context, uri, vm.currentDiagnostics())
-                exportMessage = "Diagnostic ZIP exported"
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                exportMessage = e.message ?: "Export failed"
-            } finally {
-                exporting = false
+        if (uri != null) {
+            scope.launch {
+                exporting = true
+                try {
+                    Maintenance.exportDiagnostics(context, uri, vm.currentDiagnostics())
+                    exportMessage = "Diagnostic ZIP exported"
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    exportMessage = e.message ?: "Export failed"
+                } finally {
+                    exporting = false
+                }
             }
         }
     }
     val exportDisk = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         val target = uiState.instance
-        if (uri != null && target != null) scope.launch {
-            exporting = true
-            try {
-                check(vm.canSnapshot(target.id)) { "Stop the VM before exporting" }
-                DiskSnapshot.export(context, target, uri) { vm.canSnapshot(target.id) }
-                exportMessage = "Disk snapshot exported. Import it as a VROM to create a new instance."
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                exportMessage = e.message ?: "Snapshot failed"
-            } finally {
-                exporting = false
+        if (uri != null && target != null) {
+            scope.launch {
+                exporting = true
+                try {
+                    check(vm.canSnapshot(target.id)) { "Stop the VM before exporting" }
+                    DiskSnapshot.export(context, target, uri) { vm.canSnapshot(target.id) }
+                    exportMessage = "Disk snapshot exported. Import it as a VROM to create a new instance."
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    exportMessage = e.message ?: "Snapshot failed"
+                } finally {
+                    exporting = false
+                }
             }
         }
     }
