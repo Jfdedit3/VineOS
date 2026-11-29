@@ -12,11 +12,16 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
     private val directory = File(instance.storagePath)
     private val socketFile = File(context.cacheDir, "q-${instance.id.take(12)}")
     private val log = File(directory, "qemu.log")
+
     @Volatile private var process: Process? = null
+
     @Volatile private var client: QemuRfb? = null
+
     @Volatile var stopping = false
         private set
+
     @Volatile var surface: Surface? = null
+
     @Volatile var fps = 30
 
     fun run(onReady: () -> Unit) {

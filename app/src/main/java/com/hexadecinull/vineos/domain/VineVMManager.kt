@@ -28,10 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 @Singleton
-class VineVMManager @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val instances: InstanceRepository,
-) {
+class VineVMManager @Inject constructor(@ApplicationContext private val context: Context, private val instances: InstanceRepository) {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private val handles = ConcurrentHashMap<String, Long>()

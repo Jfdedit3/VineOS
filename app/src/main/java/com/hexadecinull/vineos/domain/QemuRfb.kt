@@ -10,11 +10,7 @@ import java.io.DataOutputStream
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /** Minimal RFB 3.8 client over an app-private UNIX socket. Only raw rectangles are requested. */
-internal class QemuRfb(
-    private val socket: LocalSocket,
-    private val surface: () -> Surface?,
-    private val fps: () -> Int,
-) {
+internal class QemuRfb(private val socket: LocalSocket, private val surface: () -> Surface?, private val fps: () -> Int) {
     private val input = DataInputStream(socket.inputStream.buffered())
     private val output = DataOutputStream(socket.outputStream.buffered())
     private val events = ConcurrentLinkedQueue<ByteArray>()
@@ -22,7 +18,9 @@ internal class QemuRfb(
     private var height = 0
     private var lastX = 0
     private var lastY = 0
+
     @Volatile private var pointer = floatArrayOf(-1f, -1f)
+
     private var bitmap: Bitmap? = null
 
     fun run(onReady: () -> Unit) {
@@ -156,13 +154,13 @@ internal class QemuRfb(
         }
     }
 
-    private fun pointerMessage(down: Boolean, x: Int, y: Int): ByteArray = byteArrayOf(5, if (down) 1 else 0, (x shr 8).toByte(), x.toByte(), (y shr 8).toByte(), y.toByte())
+    private fun pointerMessage(down: Boolean, x: Int, y: Int): ByteArray =
+        byteArrayOf(5, if (down) 1 else 0, (x shr 8).toByte(), x.toByte(), (y shr 8).toByte(), y.toByte())
 
     fun key(symbol: Int, down: Boolean) {
         events.add(
             byteArrayOf(
-                4, if (down) 1 else 0, 0, 0, (symbol shr 24).toByte(), (symbol shr 16).toByte(),
-                (symbol shr 8).toByte(), symbol.toByte(),
+                4, if (down) 1 else 0, 0, 0, (symbol shr 24).toByte(), (symbol shr 16).toByte(), (symbol shr 8).toByte(), symbol.toByte(),
             ),
         )
     }
