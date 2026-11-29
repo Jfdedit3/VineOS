@@ -47,6 +47,7 @@ public:
 
     // Up to kMaxSlots concurrent contacts; each point's slot must stay consistent across calls for a given finger (DOWN, then MOVE.., then inactive to lift), matching Android's own MT protocol
     void send_multitouch(const TouchPoint* points, int count);
+    void send_normalized_multitouch(const TouchPoint* points, int count);
 
     // linux_keycode is a Linux KEY_* code from linux/input-event-codes.h.
     void send_key(int linux_keycode, bool down);

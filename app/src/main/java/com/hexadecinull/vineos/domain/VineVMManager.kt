@@ -106,6 +106,11 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
         VineRuntime.sendTouchEvent(handle, action, x, y)
     }
 
+    fun sendMultitouch(instanceId: String, coordinates: FloatArray) {
+        val handle = handles[instanceId] ?: return
+        VineRuntime.sendMultitouchEvent(handle, coordinates)
+    }
+
     fun sendKey(instanceId: String, keycode: Int, down: Boolean) {
         val handle = handles[instanceId] ?: return
         VineRuntime.sendKeyEvent(handle, keycode, down)

@@ -1,4 +1,5 @@
 #include <jni.h>
+#include <cmath>
 #include <string>
 #include <unordered_map>
 #include <android/native_window.h>
@@ -219,6 +220,31 @@ Java_com_hexadecinull_vineos_native_VineRuntime_sendTouchEvent(
         inp->setup();
     }
     inp->send_touch((int)action, (float)x, (float)y);
+}
+
+JNIEXPORT void JNICALL
+Java_com_hexadecinull_vineos_native_VineRuntime_sendMultitouchEvent(
+        JNIEnv* env, jobject, jlong handle, jfloatArray coordinates) {
+    constexpr int count = vine::input::UInputBridge::kMaxSlots;
+    if (!coordinates || env->GetArrayLength(coordinates) != count * 2) return;
+    auto it = g_runtimes.find((int64_t)handle);
+    if (it == g_runtimes.end() || !it->second.input) return;
+    auto& rt = it->second;
+    if (!rt.input->is_ready()) {
+        if (!rt.fb || !rt.fb->is_open()) return;
+        sync_screen_size(rt);
+        if (!rt.input->setup()) return;
+    }
+    jfloat values[count * 2];
+    env->GetFloatArrayRegion(coordinates, 0, count * 2, values);
+    if (env->ExceptionCheck()) return;
+    vine::input::TouchPoint points[count];
+    for (int i = 0; i < count; ++i) {
+        const float x = values[i * 2], y = values[i * 2 + 1];
+        const bool active = std::isfinite(x) && std::isfinite(y) && x >= 0 && y >= 0;
+        points[i] = {i, x, y, active};
+    }
+    rt.input->send_normalized_multitouch(points, count);
 }
 
 JNIEXPORT void JNICALL

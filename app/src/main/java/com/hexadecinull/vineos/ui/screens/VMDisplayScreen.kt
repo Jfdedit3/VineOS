@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.hexadecinull.vineos.ui.input.TouchSlots
 import com.hexadecinull.vineos.ui.viewmodel.VMDisplayViewModel
 
 @Composable
@@ -39,7 +40,7 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
         GuestSurface(
             onSurfaceReady = { surface -> vm.onSurfaceReady(surface) },
             onSurfaceDestroyed = { vm.onSurfaceDestroyed() },
-            onTouch = { action, x, y -> vm.sendTouch(action, x, y) },
+            onTouch = vm::sendMultitouch,
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -75,27 +76,46 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
 private fun GuestSurface(
     onSurfaceReady: (android.view.Surface) -> Unit,
     onSurfaceDestroyed: () -> Unit,
-    onTouch: (action: Int, x: Float, y: Float) -> Unit,
+    onTouch: (FloatArray) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AndroidView(
         factory = { context ->
             SurfaceView(context).apply {
+                val touchSlots = TouchSlots()
                 holder.addCallback(object : SurfaceHolder.Callback {
                     override fun surfaceCreated(holder: SurfaceHolder) {
                         onSurfaceReady(holder.surface)
                     }
                     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
                     override fun surfaceDestroyed(holder: SurfaceHolder) {
+                        onTouch(touchSlots.update(emptyList()))
                         onSurfaceDestroyed()
                     }
                 })
-                setOnTouchListener { _, event ->
-                    when (event.actionMasked) {
-                        MotionEvent.ACTION_DOWN -> onTouch(0, event.x, event.y)
-                        MotionEvent.ACTION_MOVE -> onTouch(1, event.x, event.y)
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> onTouch(2, event.x, event.y)
+                setOnTouchListener { view, event ->
+                    val contacts = when (event.actionMasked) {
+                        MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP -> emptyList()
+                        MotionEvent.ACTION_DOWN,
+                        MotionEvent.ACTION_POINTER_DOWN,
+                        MotionEvent.ACTION_MOVE,
+                        MotionEvent.ACTION_POINTER_UP,
+                        -> {
+                            val lifted = if (event.actionMasked == MotionEvent.ACTION_POINTER_UP) event.actionIndex else -1
+                            (0 until event.pointerCount).filter { it != lifted }.map { index ->
+                                TouchSlots.Contact(
+                                    event.getPointerId(index),
+                                    event.getX(index) / view.width.coerceAtLeast(1),
+                                    event.getY(index) / view.height.coerceAtLeast(1),
+                                )
+                            }
+                        }
+                        else -> return@setOnTouchListener true
                     }
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        onTouch(touchSlots.update(emptyList()))
+                    }
+                    onTouch(touchSlots.update(contacts))
                     true
                 }
             }

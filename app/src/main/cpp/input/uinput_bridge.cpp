@@ -1,6 +1,7 @@
 #include "uinput_bridge.h"
 #include "../utils/vine_log.h"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <unistd.h>
@@ -36,6 +37,10 @@ bool UInputBridge::setup() {
     if (ioctl(uinput_fd_, UI_SET_EVBIT, EV_KEY) < 0 ||
         ioctl(uinput_fd_, UI_SET_EVBIT, EV_ABS) < 0) {
         VINE_LOGE_ERRNO("uinput EV setup"); teardown(); return false;
+    }
+
+    if (ioctl(uinput_fd_, UI_SET_PROPBIT, INPUT_PROP_DIRECT) < 0) {
+        VINE_LOGE_ERRNO("UI_SET_PROPBIT"); teardown(); return false;
     }
 
     // Every key android_to_linux_keycode() can produce, plus BTN_TOUCH for the touchscreen; uinput silently drops events for codes not declared here first
@@ -87,7 +92,9 @@ bool UInputBridge::setup() {
         abs.code = a.code;
         abs.absinfo.minimum = a.min;
         abs.absinfo.maximum = a.max;
-        ioctl(uinput_fd_, UI_ABS_SETUP, &abs);
+        if (ioctl(uinput_fd_, UI_ABS_SETUP, &abs) < 0) {
+            VINE_LOGE_ERRNO("UI_ABS_SETUP"); teardown(); return false;
+        }
     }
 
     if (ioctl(uinput_fd_, UI_DEV_CREATE) < 0) {
@@ -155,12 +162,17 @@ void UInputBridge::send_multitouch(const TouchPoint* points, int count) {
 
         if (p.active) {
             if (slot_tracking_ids_[p.slot] < 0) {
-                slot_tracking_ids_[p.slot] = next_tracking_id_++;
+                do {
+                    next_tracking_id_ = next_tracking_id_ % 65535 + 1;
+                } while (std::find(slot_tracking_ids_, slot_tracking_ids_ + kMaxSlots,
+                                   next_tracking_id_) != slot_tracking_ids_ + kMaxSlots);
+                slot_tracking_ids_[p.slot] = next_tracking_id_;
                 write_event(EV_ABS, ABS_MT_TRACKING_ID, slot_tracking_ids_[p.slot]);
             }
             write_event(EV_ABS, ABS_MT_POSITION_X, (int)p.x);
             write_event(EV_ABS, ABS_MT_POSITION_Y, (int)p.y);
             write_event(EV_ABS, ABS_MT_PRESSURE, 128);
+            write_event(EV_ABS, ABS_MT_TOUCH_MAJOR, 8);
         } else if (slot_tracking_ids_[p.slot] >= 0) {
             write_event(EV_ABS, ABS_MT_TRACKING_ID, -1);
             slot_tracking_ids_[p.slot] = -1;
@@ -172,7 +184,26 @@ void UInputBridge::send_multitouch(const TouchPoint* points, int count) {
         if (id >= 0) { any_active = true; break; }
     }
     write_event(EV_KEY, BTN_TOUCH, any_active ? 1 : 0);
+    for (int i = 0; i < count; ++i) {
+        if (!points[i].active || points[i].slot < 0 || points[i].slot >= kMaxSlots) continue;
+        write_event(EV_ABS, ABS_X, (int)points[i].x);
+        write_event(EV_ABS, ABS_Y, (int)points[i].y);
+        break;
+    }
     sync();
+}
+
+void UInputBridge::send_normalized_multitouch(const TouchPoint* points, int count) {
+    if (!points || count <= 0 || count > kMaxSlots) return;
+    TouchPoint scaled[kMaxSlots];
+    for (int i = 0; i < count; ++i) {
+        scaled[i] = points[i];
+        if (scaled[i].active) {
+            scaled[i].x = std::clamp(scaled[i].x, 0.0f, 1.0f) * (screen_width_ - 1);
+            scaled[i].y = std::clamp(scaled[i].y, 0.0f, 1.0f) * (screen_height_ - 1);
+        }
+    }
+    send_multitouch(scaled, count);
 }
 
 void UInputBridge::send_key(int linux_keycode, bool down) {

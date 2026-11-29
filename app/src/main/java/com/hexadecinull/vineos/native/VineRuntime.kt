@@ -41,6 +41,8 @@ object VineRuntime {
 
     external fun sendTouchEvent(instanceHandle: Long, action: Int, x: Float, y: Float)
 
+    external fun sendMultitouchEvent(instanceHandle: Long, coordinates: FloatArray)
+
     external fun sendKeyEvent(instanceHandle: Long, keycode: Int, down: Boolean)
 
     external fun getDiagnostics(instanceHandle: Long): String

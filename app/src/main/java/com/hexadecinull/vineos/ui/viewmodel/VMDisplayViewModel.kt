@@ -38,6 +38,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     }
 
     fun detach() {
+        sendMultitouch(FloatArray(20) { -1f })
         statusJob?.cancel()
         statusJob = null
         instanceId = null
@@ -51,6 +52,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     }
 
     fun onSurfaceDestroyed() {
+        sendMultitouch(FloatArray(20) { -1f })
         val handle = resolveHandle() ?: return
         VineRuntime.stopRendering(handle)
         VineRuntime.detachSurface(handle)
@@ -59,6 +61,11 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     fun sendTouch(action: Int, x: Float, y: Float) {
         val id = instanceId ?: return
         vmManager.sendTouch(id, action, x, y)
+    }
+
+    fun sendMultitouch(coordinates: FloatArray) {
+        val id = instanceId ?: return
+        vmManager.sendMultitouch(id, coordinates)
     }
 
     fun sendBack() = sendAndroidKey(KeyEvent.KEYCODE_BACK)
