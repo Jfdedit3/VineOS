@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,6 +38,8 @@ fun ROMsScreen(
     onImportErrorShown: () -> Unit,
     isLoading: Boolean,
     modifier: Modifier = Modifier,
+    catalogError: String? = null,
+    onRefresh: () -> Unit = {},
 ) {
     val hostAbis = remember { Build.SUPPORTED_ABIS.toList() }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -56,6 +59,9 @@ fun ROMsScreen(
             LargeTopAppBar(
                 title = { Text("ROMs") },
                 actions = {
+                    IconButton(onClick = onRefresh, enabled = !isLoading) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = "Refresh ROM catalog")
+                    }
                     IconButton(onClick = { pickRomLauncher.launch(arrayOf("*/*")) }) {
                         Icon(Icons.Outlined.FileOpen, contentDescription = "Import a .vrom file from storage")
                     }
@@ -76,7 +82,12 @@ fun ROMsScreen(
         }
 
         if (roms.isEmpty()) {
-            ROMsEmptyState(modifier = Modifier.fillMaxSize().padding(innerPadding))
+            ROMsEmptyState(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                error = catalogError,
+                onRefresh = onRefresh,
+                onImport = { pickRomLauncher.launch(arrayOf("*/*")) },
+            )
             return@Scaffold
         }
 
@@ -86,6 +97,7 @@ fun ROMsScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {
+                if (catalogError != null) Text("Catalog error: $catalogError", color = MaterialTheme.colorScheme.error)
                 Text(
                     text = "Available ROMs",
                     style = MaterialTheme.typography.titleSmall,
@@ -312,7 +324,7 @@ private fun ROMUnavailableChip() {
 }
 
 @Composable
-private fun ROMsEmptyState(modifier: Modifier = Modifier) {
+private fun ROMsEmptyState(modifier: Modifier = Modifier, error: String?, onRefresh: () -> Unit, onImport: () -> Unit) {
     Column(
         modifier = modifier.padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -326,15 +338,18 @@ private fun ROMsEmptyState(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(20.dp))
         Text(
-            "No ROMs available",
+            if (error == null) "No published ROMs yet" else "Unable to load ROM catalog",
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Check your internet connection, or import a .vrom file from storage using the button above.",
+            error ?: "No compatible bootable Android image has been published for this backend. Import a compatible VROM or refresh after a ROM release.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onRefresh) { Text("Refresh catalog") }
+        OutlinedButton(onClick = onImport) { Text("Import VROM") }
     }
 }

@@ -129,6 +129,8 @@ fun VineOSApp(settings: AppSettings, onSettingsChange: (AppSettings) -> Unit) {
                     importError = importError,
                     onImportErrorShown = vm::clearImportError,
                     isLoading = uiState.isLoading,
+                    catalogError = uiState.error,
+                    onRefresh = vm::fetchManifest,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

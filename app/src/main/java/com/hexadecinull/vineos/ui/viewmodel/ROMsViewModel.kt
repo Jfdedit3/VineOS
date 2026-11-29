@@ -8,6 +8,8 @@ import com.hexadecinull.vineos.data.models.ROMImage
 import com.hexadecinull.vineos.data.repository.ROMRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,12 +30,18 @@ class ROMsViewModel @Inject constructor(private val romRepo: ROMRepository) : Vi
     private val _importError = MutableStateFlow<String?>(null)
     val importError: StateFlow<String?> = _importError.asStateFlow()
 
+    private val loading = MutableStateFlow(true)
+    private val catalogError = MutableStateFlow<String?>(null)
+    private var refreshJob: Job? = null
+
     // No grace period on uiState: sources are already-cached hot flows, so a rebuild on resubscribe is cheap
     val uiState: StateFlow<ROMsUiState> = combine(
         romRepo.roms,
         romRepo.downloadProgress,
-    ) { roms, progress ->
-        ROMsUiState(roms = roms, downloadProgress = progress, isLoading = false)
+        loading,
+        catalogError,
+    ) { roms, progress, isLoading, error ->
+        ROMsUiState(roms = roms, downloadProgress = progress, isLoading = isLoading, error = error)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(),
@@ -45,14 +53,28 @@ class ROMsViewModel @Inject constructor(private val romRepo: ROMRepository) : Vi
     }
 
     fun fetchManifest() {
-        viewModelScope.launch {
-            romRepo.fetchManifest()
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
+            loading.value = true
+            catalogError.value = null
+            try {
+                romRepo.fetchManifest().getOrThrow()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                catalogError.value = e.message ?: "Could not load ROM catalog"
+            } finally {
+                loading.value = false
+            }
         }
     }
 
     fun download(rom: ROMImage) {
         viewModelScope.launch {
-            romRepo.download(rom, onProgress = {})
+            romRepo.download(rom, onProgress = {}).onFailure { e ->
+                if (e is CancellationException) throw e
+                _importError.value = e.message ?: "ROM download failed"
+            }
         }
     }
 

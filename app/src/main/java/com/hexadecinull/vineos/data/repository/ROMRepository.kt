@@ -45,13 +45,16 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
 
     suspend fun fetchManifest(): Result<List<ROMImage>> = withContext(Dispatchers.IO) {
         runCatching {
-            val request = Request.Builder().url(MANIFEST_URL).build()
+            val request = Request.Builder().url(MANIFEST_URL).header("Cache-Control", "no-cache").build()
             val body = httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) error("HTTP ${response.code}")
                 response.body.string()
             }
             val manifest = json.decodeFromString<ROMManifest>(body)
-            val enriched = manifest.roms.filter { isSafeRomId(it.id) }.map { rom ->
+            val enriched = manifest.roms.filter { rom ->
+                isSafeRomId(rom.id) && rom.downloadUrl.startsWith("https://") &&
+                    rom.sha256.matches(Regex("[a-fA-F0-9]{64}")) && rom.sizeBytes > 0
+            }.distinctBy { it.id }.map { rom ->
                 val localFile = File(romsDir, "${rom.id}.vrom")
                 val verified = localFile.exists() && verifyFile(localFile, rom.sha256)
                 rom.copy(
@@ -263,7 +266,7 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
     )
 
     companion object {
-        private const val MANIFEST_URL = "https://vineos.hexadecinull.dpdns.org/roms/manifest.json"
+        private const val MANIFEST_URL = "https://raw.githubusercontent.com/Jfdedit3/VineOS/main/roms/manifest.json"
         private const val BUFFER_SIZE = 256 * 1024
     }
 }
