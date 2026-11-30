@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.13-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.14-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 14")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 15")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -864,3 +864,108 @@ replace(display_screen, """            onClose = onBack,
         }
     }
 }""")
+
+# Android Q's HIDL transport may be separate from libhidlbase. Resolve the
+# same ABI from both libraries, and expose exact failures in guest logcat.
+hal_cpp = "app/src/main/cpp/rootless/hal_service.cpp"
+replace(hal_cpp, "#include <cstddef>", "#include <android/log.h>\n#include <cstddef>")
+replace("app/src/main/cpp/CMakeLists.txt",
+        "target_link_libraries(vine_hal_service PRIVATE dl)",
+        "target_link_libraries(vine_hal_service PRIVATE dl log)")
+replace(hal_cpp, """    void* hidl = dlopen("libhidlbase.so", RTLD_NOW);
+    auto reg = hidl ? reinterpret_cast<RegisterFn>(dlsym(hidl, kRegister)) : nullptr;
+    auto configure = hidl ? reinterpret_cast<ConfigureFn>(dlsym(hidl, kConfigure)) : nullptr;
+    auto join = hidl ? reinterpret_cast<JoinFn>(dlsym(hidl, kJoin)) : nullptr;
+    if (!reg || !configure || !join) {
+        fprintf(stderr, "vine_hal_service: libhidlbase: %s\\n", dlerror());
+        return 1;
+    }""",
+        """    void* hidl = dlopen("libhidlbase.so", RTLD_NOW);
+    if (!hidl) {
+        const char* e = dlerror();
+        __android_log_print(ANDROID_LOG_ERROR, "VineAudioHAL", "libhidlbase: %s", e ? e : "unknown");
+    }
+    void* transport = nullptr;
+    auto resolve = [&](const char* symbol) -> void* {
+        void* result = hidl ? dlsym(hidl, symbol) : nullptr;
+        if (result) return result;
+        if (!transport) transport = dlopen("libhidltransport.so", RTLD_NOW);
+        if (transport) result = dlsym(transport, symbol);
+        if (!result) {
+            const char* e = dlerror();
+            __android_log_print(ANDROID_LOG_ERROR, "VineAudioHAL", "Missing HIDL symbol %s: %s", symbol, e ? e : "unknown");
+        }
+        return result;
+    };
+    auto reg = reinterpret_cast<RegisterFn>(resolve(kRegister));
+    auto configure = reinterpret_cast<ConfigureFn>(resolve(kConfigure));
+    auto join = reinterpret_cast<JoinFn>(resolve(kJoin));
+    if (!reg || !configure || !join) return 1;
+    __android_log_print(ANDROID_LOG_INFO, "VineAudioHAL", "HIDL symbols resolved; legacy transport=%d", transport != nullptr);""")
+replace(hal_cpp, """        if (reg(iface, iface, "default") == 0) {
+            ++registered;
+        } else {
+            fprintf(stderr, "vine_hal_service: cannot register %s\\n", argv[i]);
+        }""",
+        """        __android_log_print(ANDROID_LOG_INFO, "VineAudioHAL", "Registering %s/default", argv[i]);
+        const int status = reg(iface, iface, "default");
+        if (status == 0) {
+            ++registered;
+            __android_log_print(ANDROID_LOG_INFO, "VineAudioHAL", "Registered %s/default", argv[i]);
+        } else {
+            __android_log_print(ANDROID_LOG_ERROR, "VineAudioHAL", "Registration failed %s/default status=%d", argv[i], status);
+        }""")
+# Recover the two actual audio declarations on older cached rootfs trees.
+# The implementations were checked by q_audio before any declaration is
+# restored. No host configuration or guest userdata is modified.
+replace(prep, 'bool drop_vendor_hals(const std::string& R, const std::vector<std::string>& hals, std::string* error);',
+        """bool drop_vendor_hals(const std::string& R, const std::vector<std::string>& hals, std::string* error);
+
+bool restore_q_audio_manifest(const std::string& R, std::string* error) {
+    const std::string base = R + "/vendor/etc/vintf";
+    std::vector<std::string> files = {base + "/manifest.xml", R + "/vendor/manifest.xml"};
+    if (DIR* d = opendir((base + "/manifest").c_str())) {
+        while (dirent* e = readdir(d))
+            if (e->d_name[0] != '.') files.push_back(base + "/manifest/" + e->d_name);
+        closedir(d);
+    }
+    std::string all;
+    std::string target;
+    for (const auto& file : files) {
+        const auto xml = read_file(file);
+        if (!xml) continue;
+        all += *xml;
+        if (target.empty() && xml->find("</manifest>") != std::string::npos) target = file;
+    }
+    if (target.empty()) {
+        fprintf(stderr, "Android Q audio: no vendor manifest found\\n");
+        return true;
+    }
+    auto xml = read_file(target).value_or("");
+    for (const auto& pair : {std::pair<const char*, const char*>{"android.hardware.audio", "IDevicesFactory"},
+                             std::pair<const char*, const char*>{"android.hardware.audio.effect", "IEffectsFactory"}}) {
+        const std::string name = pair.first;
+        if (all.find("<name>" + name + "</name>") != std::string::npos) continue;
+        const size_t at = xml.rfind("</manifest>");
+        if (at == std::string::npos) return fail(error, "Invalid vendor audio manifest");
+        const std::string entry = "    <hal format=\\"hidl\\">\\n"
+            "        <name>" + name + "</name>\\n"
+            "        <transport>hwbinder</transport>\\n"
+            "        <version>4.0</version>\\n"
+            "        <interface><name>" + pair.second + "</name><instance>default</instance></interface>\\n"
+            "    </hal>\\n";
+        xml.insert(at, entry);
+        fprintf(stderr, "Android Q audio: restored %s@4.0 declaration\\n", pair.first);
+    }
+    return write_mode(target, xml, 0644, error);
+}""")
+replace(prep, '        if (!drop_32bit_services(R, own_audio_hal ? "android.hardware.audio.service" : "", error, q_audio && own_audio_hal)) return false;',
+        """        if (!drop_32bit_services(R, own_audio_hal ? "android.hardware.audio.service" : "", error, q_audio && own_audio_hal)) return false;
+        if (q_audio && own_audio_hal && !restore_q_audio_manifest(R, error)) return false;""")
+# The legacy HAL's repeated failure must not cause endless audioserver
+# restarts while the framework is already waiting for the interface.
+replace(prep, '        const size_t group = generated_rc.find(" wakelock context_hub\\n");',
+        """        const size_t restart = generated_rc.find("    onrestart restart audioserver\\n");
+        if (restart != std::string::npos)
+            generated_rc.erase(restart, strlen("    onrestart restart audioserver\\n"));
+        const size_t group = generated_rc.find(" wakelock context_hub\\n");""")
