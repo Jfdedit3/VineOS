@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.18-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.19-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 19")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 20")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -1110,3 +1110,44 @@ replace(native_test, '    check("service vine_bootlog" in read(os.path.join(rq, 
           "on property:sys.boot_completed=1\\n    write /run/user/1000/boot-status.log sys.boot_completed=1" in qrc,
           "Q camera diagnostics and actual boot property trigger")
     check("service vine_bootlog" in read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc")),""")
+
+
+# Q's cameraserver is ELF32 and removed on the forced ARM64 path.
+# Report the actual capabilities via Android's SystemConfig, without
+# inventing a binder service, removing apps, or changing host policy.
+replace(prep, '        const bool camera_rc = is_regular_file(R + "/system/etc/init/cameraserver.rc");',
+        """        const bool camera_rc = is_regular_file(R + "/system/etc/init/cameraserver.rc");
+        const std::string no_camera = R + "/system/etc/permissions/vine-rootless-no-camera.xml";
+        if (!camera_rc && is_elf32(R + "/system/bin/cameraserver")) {
+            std::string xml = "<?xml version=\\"1.0\\" encoding=\\"utf-8\\"?>\\n<permissions>\\n";
+            for (const char* feature : {"android.hardware.camera", "android.hardware.camera.any",
+                "android.hardware.camera.front", "android.hardware.camera.external",
+                "android.hardware.camera.autofocus", "android.hardware.camera.flash",
+                "android.hardware.camera.level.full", "android.hardware.camera.capability.manual_sensor",
+                "android.hardware.camera.capability.manual_post_processing",
+                "android.hardware.camera.capability.raw", "android.hardware.camera.ar"}) {
+                xml += std::string("    <unavailable-feature name=\\"") + feature + "\\" />\\n";
+            }
+            xml += "</permissions>\\n";
+            if (!mkdirs(R + "/system/etc/permissions") || !write_mode(no_camera, xml, 0644, error)) {
+                fprintf(stderr, "Android Q: unable to declare unavailable camera features\\n");
+                if (error) error->clear();
+            } else {
+                fprintf(stderr, "Android Q: unavailable camera features declared (ELF32 server)\\n");
+            }
+        } else if (unlink(no_camera.c_str()) != 0 && errno != ENOENT) {
+            fprintf(stderr, "Android Q: unable to remove previous camera feature override\\n");
+        }""")
+replace(native_test, '        with open(os.path.join(sysd, "system/bin/app_process32"), "wb") as f:',
+        """        with open(os.path.join(sysd, "system/bin/cameraserver"), "wb") as f:
+            f.write(elf(1))
+        with open(os.path.join(sysd, "system/etc/init/cameraserver.rc"), "w") as f:
+            f.write("service cameraserver /system/bin/cameraserver\\n    class main\\n")
+        with open(os.path.join(sysd, "system/bin/app_process32"), "wb") as f:""")
+replace(native_test, '    qrc = read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc"))',
+        """    camera_features = read(os.path.join(rq, "system/etc/permissions/vine-rootless-no-camera.xml"))
+    check('<unavailable-feature name="android.hardware.camera.any" />' in camera_features,
+          "Q absent camera is not advertised")
+    check(not os.path.exists(os.path.join(rq, "system/etc/init/cameraserver.rc")),
+          "Q ELF32 camera service not launched")
+    qrc = read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc"))""")
