@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.9-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.10-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 10")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 11")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -196,7 +196,8 @@ replace(prep, """    const bool own_audio_hal = !o.host_has_32bit && is_regular_
         """    // The ARM64-only tawcroot loader cannot run this ELF32 program even
     // when the physical phone advertises AArch32. Detect mixed legacy images
     // directly as well as respecting the caller's requested ABI mode.
-    const bool legacy_mixed = is_elf32(R + "/system/bin/boringssl_self_test32");
+    const bool legacy_mixed = is_elf32(R + "/system/bin/boringssl_self_test32") ||
+                              is_elf32(R + "/system/bin/app_process32");
     const bool guest_64_only = !o.host_has_32bit || legacy_mixed;
     const bool own_audio_hal = guest_64_only && is_regular_file(hal_service) &&
                                is_elf32(R + "/vendor/bin/hw/android.hardware.audio.service");
@@ -510,3 +511,95 @@ replace(native_test, '  echo "init PATH=$guest_path" >> "$run/../init-env.txt"',
         '  echo "init PATH=$guest_path" >> "$run/../init-env.txt"\n  echo "INIT_STARTED_AT=$INIT_STARTED_AT INIT_SELINUX_TOOK=$INIT_SELINUX_TOOK" >> "$run/../init-env.txt"\n  [ -n "$INIT_STARTED_AT" ] && [ -n "$INIT_SELINUX_TOOK" ] || exit 4')
 replace(native_test, '    check("/system/bin" in read(os.path.join(W, "init-env.txt")), "init gets the guest PATH")',
         '    check("/system/bin" in read(os.path.join(W, "init-env.txt")), "init gets the guest PATH")\n    check("INIT_SELINUX_TOOK=0" in read(os.path.join(W, "init-env.txt")), "legacy init receives first-stage timing metadata")')
+
+# Android Q imports /init.zygote*.rc rather than /system/etc/init/hw/...
+# Normalize both layouts, and only remove the incompatible secondary zygote.
+replace(prep, """        const std::string z = R + "/system/etc/init/hw";
+        if (!is_regular_file(z + "/init.zygote64.rc")) {
+            const auto z6432 = read_file(z + "/init.zygote64_32.rc");
+            if (!z6432) return fail(error, "the image has neither init.zygote64.rc nor init.zygote64_32.rc");
+            if (!write_mode(z + "/init.zygote64.rc", zygote64_rc(*z6432), 0644, error)) return false;
+        }""", """        const std::string modern = R + "/system/etc/init/hw";
+        bool found_zygote = false;
+        for (const std::string& z : {R, modern}) {
+            const auto mixed = read_file(z + "/init.zygote64_32.rc");
+            const auto only = read_file(z + "/init.zygote64.rc");
+            if (!mixed && !only) continue;
+            const std::string single = only ? *only : zygote64_rc(*mixed);
+            if (single.find("service zygote /system/bin/app_process64") == std::string::npos)
+                return fail(error, "no ARM64 primary zygote in " + z);
+            if (!only && !write_mode(z + "/init.zygote64.rc", single, 0644, error)) return false;
+            // Keep the legacy import name functional even when a vendor
+            // property or hardcoded init.rc selects the mixed configuration.
+            if (mixed && *mixed != single &&
+                !write_mode(z + "/init.zygote64_32.rc", single, 0644, error)) return false;
+            found_zygote = true;
+            fprintf(stderr, "Prepared ARM64 primary zygote: %s\\n", z.c_str());
+        }
+        if (!found_zygote) return fail(error, "the image has no supported ARM64 zygote rc");""")
+# Q vendor images can still use the pre-Treble-directory manifest location.
+replace(prep, 'std::vector<std::string> manifests = {vintf + "/manifest.xml"};',
+        'std::vector<std::string> manifests = {vintf + "/manifest.xml", R + "/vendor/manifest.xml"};')
+# Q does not understand the task_profiles service option. Only omit this
+# option from our generated service, not from the source ROM's other files.
+replace(prep, """    if (!mkdirs_or_fail(product_init, error) || !write_mode(product_init + "/vine-rootless.rc", rootless_rc(own_audio_hal, o.gpu, o.ram_mb), 0644, error)) return false;""",
+        """    std::string generated_rc = rootless_rc(own_audio_hal, o.gpu, o.ram_mb);
+    const auto system_props = read_file(R + "/system/build.prop").value_or("");
+    if (system_props.find("ro.build.version.sdk=29\\n") != std::string::npos ||
+        system_props.find("ro.system.build.version.sdk=29\\n") != std::string::npos) {
+        const std::string option = "    task_profiles ServiceCapacityLow\\n";
+        const size_t at = generated_rc.find(option);
+        if (at != std::string::npos) generated_rc.erase(at, option.size());
+    }
+    if (!mkdirs_or_fail(product_init, error) || !write_mode(product_init + "/vine-rootless.rc", generated_rc, 0644, error)) return false;""")
+# Save guest crash-buffer output before the user stops a stalled boot.
+# Keep this bounded and never send the logs outside the application.
+replace(instance_cpp, '    const std::string log_path = layout_.logs + "/prepare.log";',
+        '    unlink((layout_.logs + "/boot-logcat.log").c_str());\n    const std::string log_path = layout_.logs + "/prepare.log";')
+replace(instance_cpp, 'void Instance::stop() {\n    teardown();',
+        """void Instance::stop() {
+    if (phase_ == Phase::Booting) {
+        const auto r = exec({"logcat", "-b", "crash", "-d", "-t", "100", "-v", "brief"}, 2000);
+        const size_t from = r.output.size() > 16384 ? r.output.size() - 16384 : 0;
+        write_file(layout_.logs + "/boot-logcat.log", r.output.substr(from));
+    }
+    teardown();""")
+replace(instance_cpp, '            fail("Android did not finish booting in " + std::to_string(cfg_.boot_timeout_s) + " s");',
+        """            const auto r = exec({"logcat", "-b", "crash", "-d", "-t", "100", "-v", "brief"}, 2000);
+            const size_t from = r.output.size() > 16384 ? r.output.size() - 16384 : 0;
+            write_file(layout_.logs + "/boot-logcat.log", r.output.substr(from));
+            fail("Android did not finish booting in " + std::to_string(cfg_.boot_timeout_s) + " s");""")
+replace(manager, '                    "logs/init.log",',
+        '                    "logs/init.log",\n                    "logs/boot-logcat.log",')
+
+# Host-side fixture for the actual Android Q root-level rc layout.
+replace(native_test, 'def build_images(top, inst, audio_hal_class=1):',
+        'def build_images(top, inst, audio_hal_class=1, legacy_layout=False):')
+replace(native_test, '    make_image(sysd, os.path.join(inst, "system.img"), 16)',
+        """    if legacy_layout:
+        os.rename(os.path.join(sysd, "system/etc/init/hw/init.zygote64_32.rc"),
+                  os.path.join(sysd, "init.zygote64_32.rc"))
+        with open(os.path.join(sysd, "system/bin/app_process32"), "wb") as f:
+            f.write(elf(1))
+        with open(os.path.join(sysd, "system/build.prop"), "a") as f:
+            f.write("ro.build.version.sdk=29\\n")
+    make_image(sysd, os.path.join(inst, "system.img"), 16)""")
+replace(native_test, '    print("[quit]")', """    print("[Android Q root-level zygote layout]")
+    nameq = "abcdef01-2345-6789-abcd-ef0123456789"
+    instq = os.path.join(base, nameq)
+    os.makedirs(instq)
+    build_images(top, instq, audio_hal_class=2, legacy_layout=True)
+    ok, msg = h.call("start", nameq, instq)
+    check(ok and h.wait_state(nameq, "running") is not None, "legacy preparation: " + msg)
+    rq = os.path.join(instq, "rootless/rootfs")
+    check("service zygote /system/bin/app_process64" in read(os.path.join(rq, "init.zygote64.rc")),
+          "legacy primary zygote exists")
+    check("zygote_secondary" not in read(os.path.join(rq, "init.zygote64_32.rc")),
+          "legacy mixed rc cannot restart secondary")
+    check("task_profiles" not in read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc")),
+          "Q-compatible generated rc")
+    check(not os.path.exists(os.path.join(rq, "system/etc/init/mediaserver.rc")),
+          "unsupported 32-bit media service removed")
+    h.call("stop", nameq)
+
+    print("[quit]")""")
