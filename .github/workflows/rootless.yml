@@ -59,12 +59,12 @@ jobs:
           GH_TOKEN: ${{ secrets.VINEOS_RELEASE_TOKEN || github.token }}
           GH_REPO: Jfdedit3/VineOS
         run: |
-          tag="rootless-v0.1.25-${GITHUB_SHA:0:7}"
-          cp app-debug.apk VineRootless-0.1.25-debug.apk
+          tag="rootless-v0.1.26-${GITHUB_SHA:0:7}"
+          cp app-debug.apk VineRootless-0.1.26-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.25" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Repair stopped rootless instance deletion for restrictive guest directory modes, use descriptor-relative traversal without following symlinks, and report exact failed operation. Preserve other instances and ROMs. No QEMU system emulation. Source and build configuration are on the rootless branch."
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.26" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Expose Virtualization engine on New Instance, with Waydroid selected by default and explicitly unavailable alternative porting candidates. Includes previous instance deletion fixes. No QEMU system emulation. Source and build configuration are on the rootless branch."
           fi
-          gh release upload "$tag" VineRootless-0.1.25-debug.apk --clobber
+          gh release upload "$tag" VineRootless-0.1.26-debug.apk --clobber
 
   native-abi-tests:
     runs-on: ubuntu-latest

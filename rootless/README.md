@@ -19,3 +19,7 @@ The requested feature is an alternative backend within the same APK, with Wayond
 - ReDroid/Anbox: Linux container implementations require host kernel facilities/privileges not available to the current unprivileged Android app. Their images may be porting candidates, not a drop-in alternate execution engine.
 
 No new runtime is enabled in 0.1.23. Existing instances, signatures, and working Waydroid display configuration are preserved. A native backend must independently implement or supply process lifecycle, guest Binder, filesystem, display, input and logging before it is offered as bootable.
+
+## Engine selection screen (0.1.26)
+
+Instances → New Instance → select a ROM → New Instance: the Virtualization engine section is above Instance name. Waydroid / Wayondroid is the only selectable integrated engine. Twoyi, ReDroid and Anbox are explicitly disabled porting candidates, not working backends. No external APKs are launched. The previous deletion fixes are retained.
