@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.16-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.17-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 17")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 18")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -1063,32 +1063,3 @@ replace(instance_cpp, '    for (const char* name : {"guest-boot.log", "guest-boo
         '    for (const char* name : {"guest-boot.log", "guest-boot.log.1", "guest-boot.log.2", "audio-hal.log"})')
 replace(manager, '                    "run/guest-boot.log.2",',
         '                    "run/audio-hal.log",\n                    "run/guest-boot.log.2",')
-
-
-# Q's legacy /acct is backed by the guest's extracted filesystem when
-# cgroup v1 is unavailable. Reset only this disposable guest directory
-# before init starts; never touch host cgroups or persistent /data.
-replace(prep, '    unlink((l.run + "/boot_completed").c_str());',
-        """    if (android_q) {
-        const std::string acct = R + "/acct";
-        struct stat acct_st{};
-        if (lstat(acct.c_str(), &acct_st) == 0 && S_ISDIR(acct_st.st_mode)) {
-            if (!clear_directory(acct))
-                return fail(error, "could not clear guest Android Q /acct");
-            fprintf(stderr, "Android Q: cleared stale guest /acct entries\\n");
-        }
-    }
-    unlink((l.run + "/boot_completed").c_str());""")
-# Simulate an old extracted cgroup tree in the native Android Q fixture.
-replace(native_test, '    if legacy_layout:\n        os.makedirs(os.path.join(sysd, "system/apex/com.android.conscrypt"), exist_ok=True)',
-        """    if legacy_layout:
-        stale = os.path.join(sysd, "acct", "uid_1041", "pid_1234")
-        os.makedirs(stale, exist_ok=True)
-        with open(os.path.join(stale, "cgroup.procs"), "w") as f:
-            f.write("1234\\n")
-        os.makedirs(os.path.join(sysd, "system/apex/com.android.conscrypt"), exist_ok=True)""")
-replace(native_test, '    qapex = os.path.join(rq, "apex/com.android.conscrypt")',
-        """    check(os.path.isdir(os.path.join(rq, "acct")), "Q guest acct directory preserved")
-    check(not os.path.exists(os.path.join(rq, "acct", "uid_1041", "pid_1234")),
-          "Q stale guest acct entries removed before init")
-    qapex = os.path.join(rq, "apex/com.android.conscrypt")""")
