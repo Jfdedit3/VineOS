@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.12-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.13-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 13")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 14")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -815,3 +815,52 @@ replace(native_test, '    qprop = read(os.path.join(rq, "vendor/waydroid.prop"))
         """    qapex = os.path.join(rq, "apex/com.android.conscrypt")
     check(os.path.isdir(qapex) and not os.path.islink(qapex), "Q stale APEX symlink migrated to bind mountpoint")
     qprop = read(os.path.join(rq, "vendor/waydroid.prop"))""")
+
+# Read bounded local logs without sending repeated engine RPCs.
+replace(manager, "    // What this phone offers the engine, plus the state of the root helper",
+        """    suspend fun readBootConsole(instanceId: String, source: BootLogSource): String =
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            BootConsoleReader.read(File(provisioner.instanceDir(instanceId), "rootless"), source)
+        }
+
+    // What this phone offers the engine, plus the state of the root helper""")
+display_vm = "app/src/main/java/com/hexadecinull/vineos/ui/viewmodel/VMDisplayViewModel.kt"
+replace(display_vm, "import com.hexadecinull.vineos.domain.VineVMManager",
+        "import com.hexadecinull.vineos.domain.VineVMManager\nimport com.hexadecinull.vineos.domain.BootLogSource")
+replace(display_vm, "    fun stopInstance() {",
+        """    suspend fun readBootConsole(id: String, source: BootLogSource): String =
+        vmManager.readBootConsole(id, source)
+
+    fun stopInstance() {""")
+replace(display_screen, "import androidx.compose.material3.Text\n",
+        "import androidx.compose.material3.Text\nimport androidx.compose.material3.TextButton\n")
+replace(display_screen, "    var controlsVisible by remember { mutableStateOf(false) }",
+        """    var consoleOverride by remember(instanceId) { mutableStateOf<Boolean?>(null) }
+    val showConsole = consoleOverride ?: (vm.status == VMStatus.BOOTING || !vm.hasFrame || !vm.isActive)
+    var controlsVisible by remember { mutableStateOf(false) }""")
+replace(display_screen, "    BackHandler(enabled = vm.isActive) { vm.pressBack() }",
+        """    BackHandler(enabled = vm.isActive && !showConsole) { vm.pressBack() }
+    BackHandler(enabled = showConsole) {
+        if (vm.hasFrame && vm.isActive) consoleOverride = false else onBack()
+    }""")
+replace(display_screen, "        StatusOverlay(\n            visible = !vm.hasFrame || !vm.isActive,",
+        "        StatusOverlay(\n            visible = !showConsole && (!vm.hasFrame || !vm.isActive),")
+replace(display_screen, """            onClose = onBack,
+        )
+    }
+}""", """            onClose = onBack,
+        )
+        if (showConsole) {
+            BootConsole(instanceId, vm,
+                onHide = { consoleOverride = false },
+                onLeave = onBack)
+        } else if (controlsVisible || !vm.hasFrame || !vm.isActive) {
+            TextButton(
+                onClick = { consoleOverride = true },
+                modifier = Modifier.align(Alignment.TopEnd)
+                    .windowInsetsPadding(WindowInsets.displayCutout)
+                    .background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(8.dp)),
+            ) { Text("Console", color = Color.White) }
+        }
+    }
+}""")

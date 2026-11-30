@@ -59,12 +59,12 @@ jobs:
           GH_TOKEN: ${{ secrets.VINEOS_RELEASE_TOKEN || github.token }}
           GH_REPO: Jfdedit3/VineOS
         run: |
-          tag="rootless-v0.1.12-${GITHUB_SHA:0:7}"
-          cp app-debug.apk VineRootless-0.1.12-debug.apk
+          tag="rootless-v0.1.13-${GITHUB_SHA:0:7}"
+          cp app-debug.apk VineRootless-0.1.13-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.12" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Migrates Android Q late APEX aliases to real guest mountpoints, fixes legacy audio group and detects repeated Zygote aborts; device boot remains experimental. No QEMU system emulation. Source and build configuration are on the rootless branch."
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.13" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Adds a live boot console with Android, kernel and engine logs, retaining earlier Android Q fixes. No QEMU system emulation. Source and build configuration are on the rootless branch."
           fi
-          gh release upload "$tag" VineRootless-0.1.12-debug.apk --clobber
+          gh release upload "$tag" VineRootless-0.1.13-debug.apk --clobber
 
   native-abi-tests:
     runs-on: ubuntu-latest
