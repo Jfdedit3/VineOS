@@ -14,14 +14,15 @@ concurrency:
 jobs:
   package:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
-        rom: [a13-gapps, a13-archive-vanilla, a13-archive-gapps, a11-vanilla, a11-gapps]
+        rom: [a13-tv-vanilla, a16-phone-vanilla, a16-tv-vanilla]
     steps:
       - uses: actions/checkout@v7
-      - name: Package verified official image
+      - name: Package verified community image
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 rootless/catalog/package.py "${{ matrix.rom }}"
@@ -42,19 +43,14 @@ jobs:
           path: rootless/catalog/output/${{ matrix.rom }}/entry.json
   publish:
     needs: package
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: entry-*
-          path: rootless/catalog/entries
-      - name: Preserve installed Android 13 and assemble catalog
+      - name: Publish available verified ROMs without removing existing entries
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p rootless/catalog/previous
-          gh release download rootless-roms --pattern manifest.json --dir rootless/catalog/previous
-          python3 rootless/catalog/merge.py
+          python3 rootless/catalog/publish_ready.py
           gh release upload rootless-roms rootless/catalog/sources.json --clobber
-          gh release upload rootless-roms rootless/catalog/manifest.json --clobber

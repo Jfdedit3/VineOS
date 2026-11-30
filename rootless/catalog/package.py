@@ -37,6 +37,8 @@ elif spec["experimental"]:
     desc += " Archived release; rootless boot unvalidated."
 else:
     desc += " Upstream rootless GAPPS profile; boot on this device not validated."
+name = spec.get("displayName", name)
+desc = spec.get("description", desc)
 filename = f"waydroid-{spec['key']}-{spec['system']['id'][:12]}.vrom"
 display_name = name
 
@@ -99,9 +101,13 @@ with tempfile.TemporaryDirectory() as tmp:
         archive = work / (kind + ".zip")
         # Use the same verified official Waydroid archive as the OTA entry.
         url = record["url"]
-        if not url.startswith("https://sourceforge.net/projects/waydroid/files/images/"):
+        project = spec.get("sourceProject", "waydroid")
+        if project not in ("waydroid", "waydroid-atv"):
+            raise ValueError("Unknown source project")
+        prefix = f"https://sourceforge.net/projects/{project}/files/"
+        if not url.startswith(prefix + "images/"):
             raise ValueError("Unexpected OTA source")
-        direct = url.replace("https://sourceforge.net/projects/waydroid/files/", "https://downloads.sourceforge.net/project/waydroid/").removesuffix("/download")
+        direct = url.replace(prefix, f"https://downloads.sourceforge.net/project/{project}/", 1).removesuffix("/download")
         fetch_archive(record, archive, direct)
         name = kind + ".img"
         with zipfile.ZipFile(archive) as z:
@@ -111,6 +117,11 @@ with tempfile.TemporaryDirectory() as tmp:
             path = work / name
             with z.open(entries[0]) as src, path.open("wb") as dst:
                 shutil.copyfileobj(src, dst, 1024 * 1024)
+        if spec.get("sourceProject") == "waydroid-atv":
+            with path.open("rb") as image:
+                image.seek(1080)
+                if image.read(2) != b"\x53\xef":
+                    raise ValueError("Community image is not raw ext4: " + name)
         images[name] = path
         archive.unlink()
     hashes = {name: sha(path) for name, path in images.items()}

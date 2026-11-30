@@ -13,8 +13,8 @@ with tempfile.TemporaryDirectory() as tmp:
     release = json.loads(subprocess.check_output(
         ["gh", "api", "repos/Jfdedit3/VineOS/releases/tags/rootless-roms"], text=True))
     assets = {a["name"]: a for a in release["assets"] if a.get("state") == "uploaded"}
-    original = next(r for r in old["roms"] if r["id"] == "waydroid13-f086c879c44e")
-    entries = [original]
+    entries = list(old["roms"])
+    known_ids = {r["id"] for r in entries}
     for spec in specs:
         filename = f"waydroid-{spec['key']}-{spec['system']['id'][:12]}.vrom"
         asset = assets.get(filename)
@@ -34,8 +34,15 @@ with tempfile.TemporaryDirectory() as tmp:
             desc += " Archived release; rootless boot unvalidated."
         else:
             desc += " Upstream rootless GAPPS profile; boot on this device not validated."
+        rom_id = "rootless-" + spec["key"] + "-" + spec["system"]["id"][:12]
+        if rom_id in known_ids:
+            continue
+        if not 0 < asset["size"] < 2 * 1024**3:
+            continue
+        name = spec.get("displayName", name)
+        desc = spec.get("description", desc)
         entries.append({
-            "id": "rootless-" + spec["key"] + "-" + spec["system"]["id"][:12],
+            "id": rom_id,
             "displayName": name, "androidVersion": spec["version"], "apiLevel": spec["api"],
             "description": desc, "downloadUrl": asset["browser_download_url"],
             "sha256": asset["digest"].split(":")[1], "sizeBytes": asset["size"],
