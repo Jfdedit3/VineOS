@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.21-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.22-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 22")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 23")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -1253,3 +1253,19 @@ replace(native_test, '    check("setprop waydroid.active_apps Waydroid" in qrc,'
           "Q mixed rc preserves working HWC and triggers, removes incompatible camera provider")
     check("stdio_to_kmsg" not in qrc, "Q compatible init syntax")
     check("setprop waydroid.active_apps Waydroid" in qrc,""")
+
+
+# Alternative runtimes are independent apps, not interchangeable VineOS
+# backends. Only declare visibility for these three explicit packages.
+replace("app/src/main/AndroidManifest.xml", "    <application\n",
+        """    <queries>
+        <package android:name="io.twoyi" />
+        <package android:name="com.vmos.virtual" />
+        <package android:name="com.clone.android.dual.space" />
+    </queries>
+
+    <application
+""")
+replace("app/src/main/java/com/hexadecinull/vineos/ui/screens/SettingsScreen.kt",
+        '            MaintenanceSettings()',
+        '            MaintenanceSettings()\n            EngineLabSettings()')
