@@ -7,7 +7,10 @@ import android.net.LocalSocket
 import android.view.Surface
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.zip.CRC32
 
 /** Minimal RFB 3.8 client over an app-private UNIX socket. Only raw rectangles are requested. */
 internal class QemuRfb(private val socket: LocalSocket, private val surface: () -> Surface?, private val fps: () -> Int) {
@@ -22,6 +25,13 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     @Volatile private var pointer = floatArrayOf(-1f, -1f)
 
     private var bitmap: Bitmap? = null
+    private var frameSignature = -1L
+    private var frameSequence = 0L
+    private var drawnSequence = -1L
+    private var drawnSurface: Surface? = null
+    private val pixelBytes = ByteArray(4096 * 4 * 16)
+    private val pixelBuffer = ByteBuffer.wrap(pixelBytes).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
+    private val pixelColors = IntArray(4096 * 16)
 
     fun run(onReady: () -> Unit, onStage: (String) -> Unit) {
         try {
@@ -54,10 +64,13 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
             output.flush()
             onStage("Display connected; waiting for first frame")
             onReady()
-            var rendered = false
+            var renderedWidth = 0
+            var renderedHeight = 0
+            var idleFrames = 0
             while (true) {
                 sendEvents()
                 requestFrame()
+                val before = frameSequence
                 when (input.readUnsignedByte()) {
                     0 -> readFrame()
                     2 -> Unit
@@ -69,11 +82,19 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
                     }
                     else -> error("Unsupported RFB message")
                 }
-                if (draw() && !rendered) {
-                    rendered = true
+                val changed = frameSequence != before
+                if (changed || pointer[0] >= 0) {
+                    idleFrames = 0
+                } else {
+                    idleFrames = (idleFrames + 1).coerceAtMost(10)
+                }
+                if (draw() && (renderedWidth != width || renderedHeight != height)) {
+                    renderedWidth = width
+                    renderedHeight = height
                     onStage("Guest display active: ${width}x$height. Android may still be booting.")
                 }
-                Thread.sleep((1000 / fps().coerceIn(1, 30)).toLong())
+                val limit = if (idleFrames >= 3 || surface() == null) 5 else fps().coerceIn(1, 30)
+                Thread.sleep((1000 / limit).toLong())
             }
         } finally {
             bitmap?.recycle()
@@ -87,6 +108,8 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
         height = h
         bitmap?.recycle()
         bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        frameSignature = -1L
+        frameSequence++
     }
 
     private fun requestFrame() {
@@ -102,6 +125,8 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     private fun readFrame() {
         input.readUnsignedByte()
         val count = input.readUnsignedShort()
+        val signature = CRC32()
+        var hasPixels = false
         repeat(count) {
             val x = input.readUnsignedShort()
             val y = input.readUnsignedShort()
@@ -111,25 +136,38 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
                 -223 -> resize(w, h)
                 0 -> {
                     check(x + w <= width && y + h <= height) { "Invalid RFB rectangle" }
-                    val row = ByteArray(w * 4)
-                    val pixels = IntArray(w)
-                    for (dy in 0 until h) {
-                        input.readFully(row)
-                        for (dx in 0 until w) {
-                            val i = dx * 4
-                            pixels[dx] = Color.rgb(row[i + 2].toInt() and 255, row[i + 1].toInt() and 255, row[i].toInt() and 255)
-                        }
-                        bitmap?.setPixels(pixels, 0, w, x, y + dy, w, 1)
+                    check(w > 0 && h > 0) { "Empty RFB rectangle" }
+                    hasPixels = true
+                    for (value in listOf(x, y, w, h)) {
+                        signature.update(value shr 8)
+                        signature.update(value)
+                    }
+                    var row = 0
+                    while (row < h) {
+                        val rows = (h - row).coerceAtMost(16)
+                        val size = w * rows
+                        input.readFully(pixelBytes, 0, size * 4)
+                        signature.update(pixelBytes, 0, size * 4)
+                        pixelBuffer.clear()
+                        pixelBuffer.get(pixelColors, 0, size)
+                        for (i in 0 until size) pixelColors[i] = pixelColors[i] or 0xff000000.toInt()
+                        bitmap?.setPixels(pixelColors, 0, w, x, y + row, w, rows)
+                        row += rows
                     }
                 }
                 else -> error("Unsupported RFB rectangle encoding")
             }
+        }
+        if (hasPixels && signature.value != frameSignature) {
+            frameSignature = signature.value
+            frameSequence++
         }
     }
 
     private fun draw(): Boolean {
         val target = surface()?.takeIf { it.isValid } ?: return false
         val frame = bitmap ?: return false
+        if (drawnSurface === target && drawnSequence == frameSequence) return true
         val canvas = try {
             target.lockCanvas(null)
         } catch (_: Exception) {
@@ -141,6 +179,8 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
         } finally {
             target.unlockCanvasAndPost(canvas)
         }
+        drawnSurface = target
+        drawnSequence = frameSequence
         return true
     }
 

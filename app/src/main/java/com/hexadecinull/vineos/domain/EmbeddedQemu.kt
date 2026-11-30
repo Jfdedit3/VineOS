@@ -42,7 +42,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         socketFile.delete()
         val command = listOf(
             binary.absolutePath, "-L", firmware.parentFile!!.absolutePath,
-            "-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi",
+            "-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=128",
             "-m", instance.ramMb.coerceIn(1024, 4096).toString(),
             "-smp", instance.cpuCores.takeIf { it > 0 }?.coerceAtMost(8)?.toString() ?: "2",
             "-drive", "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
@@ -128,6 +128,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
     fun diagnostics(): String = buildString {
         appendLine("Stage: $stage")
         appendLine("QEMU process alive: ${process?.isAlive == true}")
+        appendLine("Guest RAM: ${instance.ramMb.coerceIn(1024, 4096)} MiB; configured cores: ${instance.cpuCores}")
         appendLine("QEMU output:")
         appendLine(tail(log))
         appendLine("Guest serial output:")
