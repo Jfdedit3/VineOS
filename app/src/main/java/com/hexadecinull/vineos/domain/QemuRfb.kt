@@ -18,6 +18,7 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     private val input = DataInputStream(socket.inputStream.buffered())
     private val output = DataOutputStream(socket.outputStream.buffered())
     private val events = ConcurrentLinkedQueue<ByteArray>()
+
     @Volatile private var width = 0
 
     @Volatile private var height = 0
