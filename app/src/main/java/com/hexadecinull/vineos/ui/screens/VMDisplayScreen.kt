@@ -90,7 +90,15 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
                 showLogs = true
             }) { Text("Logs", color = Color.White) }
             TextButton(onClick = vm::stop) { Text("Stop", color = Color.White) }
-            for (fps in if (vm.isQemu) listOf(30) else listOf(30, 60, 120)) {
+            if (vm.isQemu) {
+                TextButton(onClick = {
+                    vm.setFps(when (vm.displayFps) {
+                        5 -> 15
+                        15 -> 30
+                        else -> 5
+                    })
+                }) { Text("${vm.displayFps} FPS", color = Color.White) }
+            } else for (fps in listOf(30, 60, 120)) {
                 FilterChip(
                     selected = vm.displayFps == fps,
                     onClick = { vm.setFps(fps) },

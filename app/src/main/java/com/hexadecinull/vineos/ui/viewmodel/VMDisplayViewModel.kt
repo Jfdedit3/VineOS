@@ -62,6 +62,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
                 return@launch
             }
             isQemu = java.io.File(instance.storagePath, "vda.qcow2").isFile || java.io.File(instance.storagePath, "vda.raw").isFile
+            if (isQemu) displayFps = 5
             if (vmManager.statusFlow(id).value == VMStatus.STOPPED) {
                 instanceRepo.updateStatus(id, VMStatus.BOOTING)
                 instanceRepo.touchLastUsed(id)
@@ -147,7 +148,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
     }
 
     fun setFps(fps: Int) {
-        if (fps !in listOf(30, 60, 120) || (isQemu && fps != 30)) return
+        if (fps !in (if (isQemu) listOf(5, 15, 30) else listOf(30, 60, 120))) return
         displayFps = fps
         instanceId?.let { vmManager.setQemuFps(it, fps) }
         instanceId?.let(vmManager::getHandle)?.let { VineRuntime.setDisplayFps(it, fps) }

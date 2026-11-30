@@ -29,7 +29,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
 
     @Volatile var surface: Surface? = null
 
-    @Volatile var fps = 30
+    @Volatile var fps = 5
 
     @Volatile var stage = "Preparing QEMU"
         private set
@@ -57,10 +57,14 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         val kvm = File("/dev/kvm")
         val canKvm = kvm.canRead() && kvm.canWrite()
         val vulkan = context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
+        val renderNode = File("/dev/dri").listFiles().orEmpty().firstOrNull {
+            it.name.startsWith("renderD") && it.canRead() && it.canWrite()
+        }
+        accelerationLog.append("GBM render node: ${renderNode?.absolutePath ?: "not accessible"}\n")
         accelerationLog.append("KVM node accessible: $canKvm; Android Vulkan feature: $vulkan; graphics engine: ${graphics.isFile}\n")
         val modes = buildList {
             for (hardware in if (canKvm) listOf(true, false) else listOf(false)) {
-                if (graphics.canExecute()) {
+                if (graphics.canExecute() && renderNode != null) {
                     add(Triple(graphics, hardware, "Venus"))
                     add(Triple(graphics, hardware, "VirGL"))
                 }
@@ -80,7 +84,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                 if (hardware) {
                     command += listOf("-machine", "virt,gic-version=3", "-cpu", "host", "-accel", "kvm")
                 } else {
-                    command += listOf("-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=128")
+                    command += listOf("-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=256")
                 }
                 command += listOf(
                     "-m",
@@ -127,7 +131,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                     "-device", "usb-tablet,bus=usb-bus.0", "-device", "usb-kbd,bus=usb-bus.0",
                     "-device", "usb-mouse,bus=usb-bus.0", "-device", "virtio-serial",
                     "-device", "virtio-rng-pci", "-device", "virtio-net-pci,netdev=net0",
-                    "-netdev", "user,id=net0", "-display", if (gpu == "2D") "none" else "egl-headless",
+                    "-netdev", "user,id=net0", "-display", if (gpu == "2D") "none" else "egl-headless,rendernode=${renderNode?.absolutePath}",
                     "-vnc", "unix:${socketFile.absolutePath}", "-monitor", "none", "-serial", "file:serial.log",
                 )
                 val builder = ProcessBuilder(command).directory(directory).redirectErrorStream(true).redirectOutput(log)
@@ -231,13 +235,17 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         appendLine("Stage: $stage")
         appendLine("QEMU process alive: ${process?.isAlive == true}")
         appendLine("Guest RAM: ${instance.ramMb.coerceIn(1024, 4096)} MiB; configured cores: ${instance.cpuCores}; actual vCPUs: $cores")
-        appendLine("Selected acceleration: $backend")
+        appendLine("Selected acceleration: $backend; display cap: $fps FPS")
         appendLine(accelerationLog.toString())
         appendLine("QEMU output:")
         appendLine(tail(log))
         val recent = tail(guestLog, 256 * 1024)
         appendLine("Guest boot failure clues (last 256 KiB):")
         appendLine(QemuBootConfig.failureClues(recent))
+        if (File(directory, "vda.qcow2").isFile) {
+            appendLine("Slow boot: GRUB Settings > Low performance optimizations > Enable; disable boot animation.")
+            appendLine("For framework crashes, select Settings > Serial console function > Logcat on next boot.")
+        }
         appendLine("Guest serial output:")
         append(recent.takeLast(12000))
     }
