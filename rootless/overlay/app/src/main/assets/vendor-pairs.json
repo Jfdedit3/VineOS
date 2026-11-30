@@ -1,0 +1,2423 @@
+[
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "29bf7d8b0a795f2b6972acc6bebb3607afc357b8d91a5e95310335bda87a728d",
+    "systemSize": 1176311793,
+    "vendorSha": "b634f6376cd20accfa835a78381e16f076057f8ca9a538a17282f25af04b44cc",
+    "vendorSize": 77356908,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20261022-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "c3cf6ab5ded7496761bae4a49fe1a6f691923c5b84818755790f3ae4e239127b",
+    "systemSize": 728517282,
+    "vendorSha": "bad5e84a2a47b877d8a85f6a212720f5562e3eeb26696bfd0e2de50dab1ec3ba",
+    "vendorSize": 77349347,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20260403-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "7706b04e815802ac8918c71f1c364b647626f68ba281edf0164db4b5a4166d82",
+    "systemSize": 1171824911,
+    "vendorSha": "bad5e84a2a47b877d8a85f6a212720f5562e3eeb26696bfd0e2de50dab1ec3ba",
+    "vendorSize": 77349347,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20260403-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "2700a68255c234f04453da15bfdaed0b0d30343f3af968cf39a096657d88a625",
+    "systemSize": 796742550,
+    "vendorSha": "e3b81b0c7f86d316350081a5d43622dd5dc2f9e028f10a715422133853ba886c",
+    "vendorSize": 133661506,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250628-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7bd5894ffe8a0c20fe6cfdf139d2b0da9ee462ece2b92ede58d67a31725bdc83",
+    "systemSize": 884683409,
+    "vendorSha": "e3b81b0c7f86d316350081a5d43622dd5dc2f9e028f10a715422133853ba886c",
+    "vendorSize": 133661506,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250628-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "fc600f3cfa994c8d5619386b7ef764307731102a4ebd854424487f7858a04d91",
+    "systemSize": 682600266,
+    "vendorSha": "4a40747f9a9a5ecdc7d881cf546232a9a8ff68b90ecd489a90f6d6499175da21",
+    "vendorSize": 79475718,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220723-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "c8f01418cd6c7bfa3fd0f55a72a2da1225626e79b331f11dad2f0c86e63355f3",
+    "systemSize": 908680142,
+    "vendorSha": "4a40747f9a9a5ecdc7d881cf546232a9a8ff68b90ecd489a90f6d6499175da21",
+    "vendorSize": 79475718,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220723-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "e7476400749ffc326be527535bf5f158a9cfc8c1ee5e447788e76329783a6235",
+    "systemSize": 673051930,
+    "vendorSha": "0202741cab7e2bdeb3d08c86ba56c199559ab314eb21dd652b8b5a3a1c7fbb00",
+    "vendorSize": 131730873,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid-atv/files/images/vendor/waydroid_tv_arm64/lineage-20.0-20260106-MAINLINE-waydroid_tv_arm64-vendor.zip/download"
+  },
+  {
+    "version": "16",
+    "api": 36,
+    "systemSha": "7f6e0c1143f5360251992bf97521b0fdb7381f7cc2d1b326bd93f30ae7f3ddd5",
+    "systemSize": 927771924,
+    "vendorSha": "8b942dffd8531ccdeccedd64b5dafa6e11074ac44b428b5afcf0aa02d9d11822",
+    "vendorSize": 154046093,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid-atv/files/images/vendor/waydroid_arm64/lineage-23.2-20260313-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "16",
+    "api": 36,
+    "systemSha": "01ba4d41af924571e1c7633897a34ce62ea0dfe7f6fb40af61e834ddeb706d7d",
+    "systemSize": 694377572,
+    "vendorSha": "e71d7b602e5c6c6a2fdd01193099afbcf3fb35028e0728fdd4bce54254e2c58e",
+    "vendorSize": 154023246,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid-atv/files/images/vendor/waydroid_tv_arm64/lineage-23.2-20260313-MAINLINE-waydroid_tv_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "a7806741ea8ca5be917d0c66b031d97a60abb7a95031ca5b35c40620b6273ccd",
+    "systemSize": 733009660,
+    "vendorSha": "bd502c53ada5019e0fad3beb6feb248ce45c9ea500870f4725e0d12624baef0a",
+    "vendorSize": 77357342,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20260927-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "49596ba88debb0e69f72e0cf2b9462341d4a3924049eeb9d03339f3aa924e886",
+    "systemSize": 727668766,
+    "vendorSha": "97e789d5cf1c1344966591d04673a10e6b9acbee25cae3909756eda7a20485f3",
+    "vendorSize": 77349641,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20260312-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "d8027897b1476eb08ee39b384b40f8c8854d3541d1bf91a5ce000b90fc7821dc",
+    "systemSize": 727669460,
+    "vendorSha": "6ba31ce79346aceba707ea7d54b3fe56937d56f70089752a83d77740eed50a5c",
+    "vendorSize": 77350856,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20260301-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "4839cb57d8e23b05c450308c5fa18438464fe8b54fca7f84b7db8b4b506b45ec",
+    "systemSize": 723059304,
+    "vendorSha": "3ece18b531a3aa0e4794fc39808c48ad3f254e95681b873e5e99543dfe9fba34",
+    "vendorSize": 73227569,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250809-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "17ce16228e55f37b3988e4a97a807e14472a67e968cd6c3c025dc852d9ee0880",
+    "systemSize": 723059615,
+    "vendorSha": "bdcc77ae1878b70565fef50675d66e186f090c79cb060218f7227b6f598333f8",
+    "vendorSize": 69471087,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250802-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "435196acea4dbc60078ba50193bc93a8fa1da26e575d7a6ba96e54a6d21521bd",
+    "systemSize": 723060916,
+    "vendorSha": "f45f563c75f74a21897ec4a7170b8cd197e41d525c8af20c2042b1d17f59f886",
+    "vendorSize": 69469883,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250719-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "70107f6b4fd5d44ee8ee9458c5296e21678442fcb8871d6a49873f78b36f8ac7",
+    "systemSize": 723060578,
+    "vendorSha": "355e820c1c558767f50640a7ee03441fd7a5557bae2f6994761eb1311adb8984",
+    "vendorSize": 69464027,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250712-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "8f62f4f6186d174c144a1bc7313963037ded804fa6176b1a59805f7037f335bc",
+    "systemSize": 718134092,
+    "vendorSha": "7b022efb1cc84b077778fd75730cbe79f2f02dd85e97f1a9cd09f458a6514c2f",
+    "vendorSize": 69463215,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250705-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "81aabaa4aaca012cdbf434e8c5c01aba520dbe8f98a6251b2f2b19216a23d15b",
+    "systemSize": 718133691,
+    "vendorSha": "f495dfa2048d6b195a14e956f72d81b4c0ddc7dfe8fee22b321d9585bd7ef694",
+    "vendorSize": 69464127,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250628-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "286e767f06e1e4e80f3b292b8cf8f7012e18c653da37060d9fa095e330ae2fb9",
+    "systemSize": 718132554,
+    "vendorSha": "d388a55eb4bb1baa1b8d972648143cf1d24521267bedff598c0dc01df373be63",
+    "vendorSize": 69465700,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250621-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "b5db55dda84e56d8090185289a904c4e6fabaa778fd9d59d14fc245fd6056b6b",
+    "systemSize": 718133303,
+    "vendorSha": "1411a10ea5ff71e0245c1ed5fa994ece42aaba088d8954f69cac603dca4454df",
+    "vendorSize": 69464875,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250614-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "f8c0239a354c8315fb4602ccb69ecf51b70bd1f5fdf325bd624c9f8672fd19c3",
+    "systemSize": 717129666,
+    "vendorSha": "d0783cc00b8ea3dd1e1ef7b455d64416f1d481838ce44ab8c62655d93e18a317",
+    "vendorSize": 69488356,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250607-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "4eb260c4dac4d8da6f0dbf564d73a7c7f5aa64ea12b75d4d035007dbbca0c38d",
+    "systemSize": 717128333,
+    "vendorSha": "7e50c954d1055a7c32f765a3610fce5a566e01f7c3a514b665f2c438f55d7cc7",
+    "vendorSize": 69490477,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250531-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "7272781a359ded2078a768e87490f4d80e263174ecbdd8be0d7727b81971292b",
+    "systemSize": 717129600,
+    "vendorSha": "e731f33ca33f490d9ee8c026e08d1221841ccc336867ee2560bdd76ce5f74e9d",
+    "vendorSize": 69492743,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250524-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "49237b8066ab31731b62bd32f3d2ee8d94365508f10214bb5594ce3d9cf37c3f",
+    "systemSize": 1170961501,
+    "vendorSha": "97e789d5cf1c1344966591d04673a10e6b9acbee25cae3909756eda7a20485f3",
+    "vendorSize": 77349641,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20260312-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "ee71c2f04040662494d652a3847c606f321ddc1a202c64f5742b92cdeb687594",
+    "systemSize": 1170962981,
+    "vendorSha": "6ba31ce79346aceba707ea7d54b3fe56937d56f70089752a83d77740eed50a5c",
+    "vendorSize": 77350856,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20260301-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "84bb452f1bb995e96819ca97644b89f0ebae494dba70df008d2ef0acdd6fc5f4",
+    "systemSize": 1173561288,
+    "vendorSha": "3ece18b531a3aa0e4794fc39808c48ad3f254e95681b873e5e99543dfe9fba34",
+    "vendorSize": 73227569,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250809-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "29833e7a145ac0d306ca28ed68f6b5ccd520def3b34e59cbe5177d1c4648a1aa",
+    "systemSize": 1173558686,
+    "vendorSha": "bdcc77ae1878b70565fef50675d66e186f090c79cb060218f7227b6f598333f8",
+    "vendorSize": 69471087,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250802-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "603c446f89907080fb201f7329458627420f7e4334b298c1e510656f88dd4d8c",
+    "systemSize": 1173550307,
+    "vendorSha": "f45f563c75f74a21897ec4a7170b8cd197e41d525c8af20c2042b1d17f59f886",
+    "vendorSize": 69469883,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250719-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "60afb8c63fb6c187c21474bb765f40970d5311e7dc2f72657ddafb7395959b81",
+    "systemSize": 1173559559,
+    "vendorSha": "355e820c1c558767f50640a7ee03441fd7a5557bae2f6994761eb1311adb8984",
+    "vendorSize": 69464027,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250712-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "255ab38ed993c49aab71d99b47a0367a4b14fdecc78773f06a444367cb7f7cdc",
+    "systemSize": 1168716776,
+    "vendorSha": "7b022efb1cc84b077778fd75730cbe79f2f02dd85e97f1a9cd09f458a6514c2f",
+    "vendorSize": 69463215,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250705-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "527005cf9040fd8f1b0b637a08b21bd8e1e3e91b041dc2618164eb2f20440ad1",
+    "systemSize": 1168718545,
+    "vendorSha": "f495dfa2048d6b195a14e956f72d81b4c0ddc7dfe8fee22b321d9585bd7ef694",
+    "vendorSize": 69464127,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250628-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "0c56c0ed5778dafe8af283d5841cc85bb581fd2a6698fecae7b75a7ec9acfe39",
+    "systemSize": 1168718856,
+    "vendorSha": "d388a55eb4bb1baa1b8d972648143cf1d24521267bedff598c0dc01df373be63",
+    "vendorSize": 69465700,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250621-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "ca4da364bc5a29bca56826e4f86b5f8a3374dd38021eb67a6b3aa9ff93982233",
+    "systemSize": 1168716678,
+    "vendorSha": "1411a10ea5ff71e0245c1ed5fa994ece42aaba088d8954f69cac603dca4454df",
+    "vendorSize": 69464875,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250614-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "13a790c07d85f7890b8de2224882a3b2f88d48db555e165056d176af3c5adcb8",
+    "systemSize": 1167678293,
+    "vendorSha": "d0783cc00b8ea3dd1e1ef7b455d64416f1d481838ce44ab8c62655d93e18a317",
+    "vendorSize": 69488356,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250607-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "b4bc23b2a9a3bb1477d9f48586cfad80d7599b0cf6c2c7646e630dee1cba7af7",
+    "systemSize": 1167677859,
+    "vendorSha": "7e50c954d1055a7c32f765a3610fce5a566e01f7c3a514b665f2c438f55d7cc7",
+    "vendorSize": 69490477,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250531-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "c6ffaf0fa44411536eae8d55533fb82a2b64c6aa05fe8c1dbed7cd65b0328fde",
+    "systemSize": 1167678381,
+    "vendorSha": "e731f33ca33f490d9ee8c026e08d1221841ccc336867ee2560bdd76ce5f74e9d",
+    "vendorSize": 69492743,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20250524-MAINLINE-waydroid_arm64_only-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "5fb8179ed4455f45919c5a2bfbfdd1591619295994ad321217f03bb1dcfc53a7",
+    "systemSize": 912267974,
+    "vendorSha": "20a49c11961a5ac7295320f578764eeab3c982b217f1bfde7473adfc22e747ae",
+    "vendorSize": 147678746,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20260927-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "c4b45fad36bee7c0db8a1d9315a5be0035520c53d3d005a807735ae9b7ee79cf",
+    "systemSize": 904855273,
+    "vendorSha": "1e6d33d464277ea3964e4658001c8882f21325616d6bcc66d473bc9ee1e246c7",
+    "vendorSize": 147648350,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20260403-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "89ae39c70d43237e063d092b704c8face4a45deced94a4e04d437feaac5f7c2e",
+    "systemSize": 903277997,
+    "vendorSha": "06a8f78137cb2d907fff367a389412b80843892e6dfc15e45a93b3297c719010",
+    "vendorSize": 147645357,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20260312-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "c58eb56d5e9521267994688ab386559f090b2dad14698d1f92d72c9e22be9ae9",
+    "systemSize": 903283653,
+    "vendorSha": "211cbd6fd5964c409830f767ed9f89406e48aaed06370fa8d42cfea210f2a04a",
+    "vendorSize": 147647159,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20260301-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "6e5ddfe9cfa45894fa24f265cabd752eedd8a161e36e996c84fdb79890f931e2",
+    "systemSize": 897648819,
+    "vendorSha": "da43b4a822d6951e2c6ee4c18e59ce2f44b505d70a0e942c3a99c9b39345e59c",
+    "vendorSize": 139951854,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250809-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "26dc4985df5e7e9de2b505a66b5e0aa1d6a2d8d1d3be25eef0ade5ff81dc673d",
+    "systemSize": 897648619,
+    "vendorSha": "7dfe180784a95d2f5a54a47d2c3a20efe58f0bae9cd0f6c8bd014316d4a28632",
+    "vendorSize": 132787969,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250802-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "d76f3c15dacbed916efda057ec807cc3496b913f7ce82a4f180cb5caf1ba3e6c",
+    "systemSize": 897647957,
+    "vendorSha": "3079d9e74c49b8ea9bb1aeb379c6cca15daafafb1062eccd323c3ece07922c71",
+    "vendorSize": 132785563,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250726-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "fb660510f35cd7d55e5b3b3219d8b93ca26b9b6d2dd674104174afd20087bffe",
+    "systemSize": 897639898,
+    "vendorSha": "7b068ab5865d0438cbf49031983efdd5a580ae17524762cc249647431382eb03",
+    "vendorSize": 132789010,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250719-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "e487a27ff760785c77bce7c5e48c5ad74e1ee5c81c8945b1e907c2348b9abb0c",
+    "systemSize": 897640243,
+    "vendorSha": "61d5984a502b49c39aee42651a98c0c7cd6a25f755dd35a52a010282a71c6a9c",
+    "vendorSize": 132762643,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250712-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "a3fb937439fdfd91ec1e736f92fbec17feddc9d80a6caef71726f7d11ac867ae",
+    "systemSize": 892378192,
+    "vendorSha": "102862f395011e2215f07910df3148bdd060fdffaf6df6a2de5c62286e5f783f",
+    "vendorSize": 132762264,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250705-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7809b79762019ad4504a6002c01c59a9621507d6c4ff7edaaf31711ccb521f67",
+    "systemSize": 796742475,
+    "vendorSha": "8fa687e6e2ce030f0057bbabea4737d94c10ac2c535b098e43f7f24376de2105",
+    "vendorSize": 133651933,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250621-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "0f409add9a3af8fef7a1aa1f607ccb285ab2df8f2b638b226564c7222f5f5590",
+    "systemSize": 796742348,
+    "vendorSha": "a59439f4b905f30c1be256790119cc7356261f05d44828e81c917f87e4923c95",
+    "vendorSize": 133651697,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250614-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "a709b5dc1c9718c201ee1ce8015553312caf19a1cbea65fe76aa23e0686375a0",
+    "systemSize": 795532216,
+    "vendorSha": "ca09d96bd0588a5e8fee4f3f0740f68a3dd1ba928dcb03016654b6a08b6f56f5",
+    "vendorSize": 133756327,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250607-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9d6eb9f22cdcb250a0f8eb7c21c5576eeb3947db6187c7907697dba178805c98",
+    "systemSize": 795532540,
+    "vendorSha": "0e640cb1aca4bda754cacdeb9546bb6105721d1372744ac85ab8f22788df5277",
+    "vendorSize": 133759533,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250531-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "49457e4adaeaafec5f2133fb34b109e764b57416d5f968060d511290f2a3031d",
+    "systemSize": 795530641,
+    "vendorSha": "229946e129ba5eabefc8e557012f11e2e23f3db909377a03b3deeb77a1ecf3d4",
+    "vendorSize": 133759306,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250524-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "2ee6e7fc7ce38adec8cd7e5f6c7f59597b1dfdc68c67cd8e6ce0ef2d43e09b06",
+    "systemSize": 795534320,
+    "vendorSha": "67ee8b1252c65ee4c62fae28f79f75c155d0de080a6ef109435069fd107b8378",
+    "vendorSize": 133758289,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250517-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "3b355a939adffec268d2d820906c8b3a2d35264ddb4d53c70ecd8952c6616d5e",
+    "systemSize": 795533677,
+    "vendorSha": "671a3bf0bc36ff3437f107fa6b55bd6fabefbd96fdd3ca7961e2341688cc763c",
+    "vendorSize": 133758939,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250510-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7d09b73f3c60c572a1ab6c6a93dc89ebf441d51520b46860d0101f219d625a2e",
+    "systemSize": 795535053,
+    "vendorSha": "7b8b0410b5845b043c897b4fe5cd4fde63f7d4413000de1fbb8ebef57926ab2c",
+    "vendorSize": 127416040,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250503-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "c05af0d6f2b8e7a6eec2b681e81ecbf4a4ea6754c6263f89da2d949a54b0100c",
+    "systemSize": 794760648,
+    "vendorSha": "243d54b29e7bc7cd811b93b5236568f4e2238784a1d5867e13a82fbf9fa567b8",
+    "vendorSize": 127345733,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250419-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "5a80cd7796e9febdb98263b89ae22eb46742fcc1164ec52c38577d12f3781062",
+    "systemSize": 794758504,
+    "vendorSha": "2e015ec4e33a251a4e435234e913a6e0877a28f49b251c4b30029dd9edef0ab8",
+    "vendorSize": 127345245,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250416-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "ea9378276f28e7611e2bfb77bada45bfdf7a3d96a7edfefe95ab17a099655347",
+    "systemSize": 794758966,
+    "vendorSha": "d80981fe5677b1454c14ff2488469454795c724a44681ac0f66e5573d3a616ad",
+    "vendorSize": 127343617,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250412-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7c6f954738029f21f68007900d0e736ac94ca2bf3cdc72b08ecb746b48283a40",
+    "systemSize": 794758912,
+    "vendorSha": "6a80d62f9ede042087a60b9c17c498f1fdf74f8336674d813b6100fb878f1bc6",
+    "vendorSize": 127343593,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250405-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f7d3212def7da769086484144741b26386a3bf9ea948d7f85aee15f4fc18a32e",
+    "systemSize": 794760798,
+    "vendorSha": "0bfd2d3cdc208d09257f35629dd6e3876c865b4b95917fabb8e8c7fef6dac2f3",
+    "vendorSize": 127343668,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250329-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d9b941f322539ab106f679266fc6ae2952de369341a74cad1bf68c6fc64a836c",
+    "systemSize": 794766764,
+    "vendorSha": "b130324f0f55069dae5b77e4dc5b199574ff02e6997ba111a2c8f63b47b4c9b5",
+    "vendorSize": 127303500,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250322-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9c2093398a1c5698187a81067b19345517fc061636988f393bce858e01209f2c",
+    "systemSize": 794014511,
+    "vendorSha": "bb3be8e56c0027246e82519348bb16f4fabb89378069d4cddde2e7d5ab276997",
+    "vendorSize": 127301599,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250315-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "1ea7985ad9b266ff851265c7849b00b4828ff08cb856d478a02c306f600de033",
+    "systemSize": 794015620,
+    "vendorSha": "e06318e5c0fcb93f5bcc2ced9b91fb64157b84fe5653bf2519176f7aade815f1",
+    "vendorSize": 127303420,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250308-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "6a1447cb4c35e80134b8cbc1f6b481b98137afa06823aceab4524825ec60154f",
+    "systemSize": 793875809,
+    "vendorSha": "d976f65bbbc4a299fb5c562ffcc2f0ad337f2d88b7f7d95630a6564fa78ca3bc",
+    "vendorSize": 127302213,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250301-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d3d4d6dde579c09c70109b87402ec35603c3414504914ebddca615be0eec40b6",
+    "systemSize": 793874197,
+    "vendorSha": "5e786cfa001ac6acf4c487befb4b3059d8493b82e3859a2399c13b63fb89d559",
+    "vendorSize": 127301595,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250222-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "535e58993bbb7dbb85bcf2c2fa520a40618dfa400c287479b3f65355b7f81832",
+    "systemSize": 793874528,
+    "vendorSha": "c3393e850020f9be53546f5fb9471287a4a9657976658f49c62d391b77134364",
+    "vendorSize": 127302407,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250215-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "5a7b1411bb00e2217b14962cbfa47093e92d9fe414f35b9b57345a050621cc70",
+    "systemSize": 793874331,
+    "vendorSha": "a755f7a46ff96f86660dcaf993665dd75f35b8ec05dd40f4817ffd8fee7cba06",
+    "vendorSize": 126317212,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250208-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "8b874476b84cd47e799bedf0bc2836ed5862ca3f6a7245663feb263851bc0d3a",
+    "systemSize": 793874410,
+    "vendorSha": "b81b0e156fa04332a76b02c024c4db2b4efe8e27c5ee087ee25580d90875df3b",
+    "vendorSize": 126315772,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250201-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "80de36d6ff4d6ca2761dc2c79ed147785b2d1afe1d0f00934e33ef6318881a6e",
+    "systemSize": 792264494,
+    "vendorSha": "6ee8252342d9c65c179c67cb8bf3de023ff9a554d28998e3e80ad4279e33a2fb",
+    "vendorSize": 126314614,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250125-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "01e46026f5da038cbbf93c252004228f1fd5ff7371f4d341099a255e44006ad2",
+    "systemSize": 792264746,
+    "vendorSha": "5dca8005d21b47f39df438f5df853d80b783d70e7236044769e7598bbf783dcb",
+    "vendorSize": 126314862,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250118-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "849aaa8a66cd84ffdf82232aa6969aa0b00848149cdef0f416e4404d6974e883",
+    "systemSize": 792265508,
+    "vendorSha": "64d7272b122d4f82dd10ba07daac3059753e27fdf00d2baf2f487cd90e5ed3c1",
+    "vendorSize": 126313730,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250111-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9b7b84f235ec15a25aa396e8c9cea50c6e7d715bcddeab99d046e30659d17996",
+    "systemSize": 792266115,
+    "vendorSha": "005fb74f0d56b92854dad13e7ae361bc2b8620e517d2bb487ed756feb5fb0159",
+    "vendorSize": 126314322,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250104-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "6bb1541dc1b4469ea28335d19bb5cca5a11bf2caa4373e8464e489cf8e0fb3f4",
+    "systemSize": 792264939,
+    "vendorSha": "4bb962fc935384cb83177e5bc6f20c8054b25a1789e995a7d12d4b96e9054146",
+    "vendorSize": 126314654,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241228-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9cee86cd5e25cb03ea2c2db522908756cb674c8a7c8f8a1a03c4c2eee5bf68d3",
+    "systemSize": 793129901,
+    "vendorSha": "0ff622ddebe39e140f2d86e411dc3adfc525196946d7f44bd053875f1bc44eeb",
+    "vendorSize": 126316556,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241221-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "26cea5a168caa0f4c507272c1647a86c7613e65266294abfc92a0be498f20a58",
+    "systemSize": 793131178,
+    "vendorSha": "e43542c6303ab7f26b93258d6719bb047ebc8f206c9cb7c76acbb3caaae9d080",
+    "vendorSize": 126315955,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241214-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "801d7756aa3949a0f4156c89908ec83ca5ddf549d3b5ee306989ac49fbd863c4",
+    "systemSize": 793130788,
+    "vendorSha": "d22caed1d6529885ebd4c0df0eb0d0a2548c47af9c9d5686e98f44504eec8e63",
+    "vendorSize": 126233340,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241207-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "3d5b3bc6e09ae62dc04b43019199dbe01f217064bcef76232f840d43755e24d2",
+    "systemSize": 793131221,
+    "vendorSha": "3910a9866dddab16b9e81b13eaf35a00ab82f62bae192aeba01541bbb48f5b7f",
+    "vendorSize": 126232389,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241130-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e8b546b898571a1bd5864cdeff986011c794f773d87267825ddf7667a2e580f2",
+    "systemSize": 793094614,
+    "vendorSha": "e50bc3c901d55b15c5f22de7a6235bb1fe1a813a95dfe874ee8fb2fbe93d31f6",
+    "vendorSize": 126232916,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241123-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "cd4a6f5390ff649b4ad64ca123ebdcd1aeae4c531a89f2aeebbccc5a782ac03c",
+    "systemSize": 793093774,
+    "vendorSha": "de0408f11ca12356d86846b9a28240c125f36f623107c4c27e171e1515736687",
+    "vendorSize": 126232780,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241116-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "4792170c603f72078de91046e4f92679d3596d373ff5a5d077a777e3f47fe610",
+    "systemSize": 793093752,
+    "vendorSha": "0c84e145f405e0b910c16f3809efbe923dbfc1832d9c88d41545475cdab58bd3",
+    "vendorSize": 126233153,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241109-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "29eb8704d11a379b124c81be6be0b4b4fb3c123359a5792f0e7cddfd3d77a6ad",
+    "systemSize": 793095468,
+    "vendorSha": "ba9711d450c03beda7bd9edfe90a71d0df30371763345cff993685523239770f",
+    "vendorSize": 126233282,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241102-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "bc48b4177ab986d05d0182431be6c9d135de9352c02eb7ee5cc3345885f07c5d",
+    "systemSize": 792209264,
+    "vendorSha": "b8da7391ecec5d4a84f6b884b6ef353783e4e24b2d901c460f3dcaa2dac8c471",
+    "vendorSize": 123330761,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241012-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d331d408e259d58ee12942b378a8cd2989cf314aef38d266416b30c59ce8fc56",
+    "systemSize": 792208210,
+    "vendorSha": "c05fdcdb85656bbf375f8980fe81070509deecfedaae6baca47034be1e62c5d1",
+    "vendorSize": 123334369,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241005-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "78d64af98bab2111b828ff5ed4f6e20b4a8fcebb44d3749061248d316c9fb602",
+    "systemSize": 791041927,
+    "vendorSha": "592d71b42684184dd3dcc929248c75d3dc826a47665ebfd93ad653ae00d4f86d",
+    "vendorSize": 123332978,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240928-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f0b490494668aadeabaa1c21ece4a658cc78804db88062c0184f4ae41c154a40",
+    "systemSize": 791041004,
+    "vendorSha": "fbd922c24eee801bc6d2c4eb633c8cde0a5ab93c1bfcfc7b06e4b88696e9a47b",
+    "vendorSize": 123330937,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240921-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "8390f9e55a7ebd73c48f9c71854397bbe2e5fa5d7b560cce6094920e6af3d850",
+    "systemSize": 791040025,
+    "vendorSha": "ffd19e52577e051aaf13139fcc5fc3d23648fe3076f772936f42c9b7ac4efa38",
+    "vendorSize": 123334807,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240914-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "1bca49540a65483c7b6eb4d891274205002ba1f82952c5b747888dfef21a5014",
+    "systemSize": 791041330,
+    "vendorSha": "3b6b163df5c5e023e2848af69e9b1e891504b1b0a03ade777fc51e5ea4289864",
+    "vendorSize": 123334291,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240907-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7da972dc7377199acb4a1c63da4f4b833aa265f6d9f5a1b2bc5c3be2ad7c0dd2",
+    "systemSize": 791040471,
+    "vendorSha": "81c92efad918ea922bd4cd0307b5af1305bfafa0761906a32a44a1d1a3621411",
+    "vendorSize": 123335286,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240831-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f3272606600bf93a622e12d36971a88feca323bf40e05117219a1fe64b8b44cc",
+    "systemSize": 792242593,
+    "vendorSha": "df4ab073ee7ed92ad745118c992831daa616f021e655ad68f222140fd4ebcd2e",
+    "vendorSize": 123333310,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240824-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "a5135c55ac5dcb18397ae02520362bc5cdb140181bee6c56aa06753d575899fe",
+    "systemSize": 792242208,
+    "vendorSha": "353cff343183c595cd7bed89f02cf693f7fddb0162442cbd50de3930ddc166ac",
+    "vendorSize": 123334558,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240817-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e75251c0f37f9f255272e64e96bba58a87bda93cbd38b34da7fdb912da75d766",
+    "systemSize": 801179737,
+    "vendorSha": "201a6d6c6290e5603a3aeefe84cc06418447bc2d085a59c1cec5f25085c77c64",
+    "vendorSize": 123330743,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240810-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "ce551230aa827e75ddbff4ce664cf17764387b93ed0dbb1ca2dc865258ac2dfd",
+    "systemSize": 801179954,
+    "vendorSha": "6e75ee8e149a587e68cf4c962220a186f66c5a86dabf6bf9e7fd0b904cbc7f51",
+    "vendorSize": 123333453,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240803-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "3892c40c57747c84cdaa6ebef0bae8748065d9fa7493a6238bb83ea409b7d208",
+    "systemSize": 801177038,
+    "vendorSha": "123d398fd8e19c5e7c4944c23aeb04fa41b4cdad5932c8f0721f94dccf562fc4",
+    "vendorSize": 123335978,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240720-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "ce8534c1295f13207d7f51c210f32e86a9e4cc5add03b39aab4bad5166060dc3",
+    "systemSize": 801185324,
+    "vendorSha": "7fa92ed2fb5aaeb6357e65afc0f5f4c9ad9b51b6256e67a9bd4f48bc976fbaaa",
+    "vendorSize": 123334875,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240713-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7050fc4f752ba6f75db3f4cdbefac0d9e80c2f76bacec8032f596e17b7114f67",
+    "systemSize": 799620906,
+    "vendorSha": "c2a41a1d7ae145f2f97e9a51be94cffbb19e1cc0b4227d94348223c502914cd5",
+    "vendorSize": 123322677,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240504-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e03c89c09d87ba773adba0b2e15e44ad2fe24a2d8e71153139b8e18bf4b8c4fc",
+    "systemSize": 799705518,
+    "vendorSha": "dfcf138b884a3321e44b2a0c2d485802fc28e5d61edb01cc5a7ca54d3f966401",
+    "vendorSize": 123320860,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240427-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "818b2b80d74e899de676b8bc75fb504f2a0f1998e876693bdaa32746eefb1b8b",
+    "systemSize": 799705456,
+    "vendorSha": "0af5a6741b6a079cf21790196793fe305d260b94f6f7c4467de7cb89cbbf4152",
+    "vendorSize": 123321873,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240413-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "2d18924da8daea2f37284fb86422d7e79bb77791911d9d73a45c2d9e77b4546e",
+    "systemSize": 799705525,
+    "vendorSha": "58286ebaa49679b2871fe678c9fe108b92e56bdfd994bbbf926b0f08945541a9",
+    "vendorSize": 123321305,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240406-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "252ce12528f21e1cef3c1782cf94ef006e0f92b676f504e7f3874a6877c05715",
+    "systemSize": 799705543,
+    "vendorSha": "0cee0ebc54c3624174d88cb9b0e628540c90402248900050ea71374c9093ac8e",
+    "vendorSize": 123332072,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240330-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e2addb023b5567871a723193ee2578c9e486da76728b04351f928c14dad93e02",
+    "systemSize": 799705391,
+    "vendorSha": "bdb9ef1ae601646668afebeb60a905de6b95c6fdf38acc0887485121008a7ec2",
+    "vendorSize": 123335709,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240323-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "550f49f6b0216ebeb9c256e3b446eca1c5b170ba3a9f2592324c91627cd6e4cd",
+    "systemSize": 799702811,
+    "vendorSha": "502b94e4c57bc7c33087b42eef62db78c85d79d19fc9b0f67e9f3d7dbe84e72b",
+    "vendorSize": 123335050,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240316-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "fcc6406b74b12ff15df2db4e28e59a91371be01446636b0313a51ced77386826",
+    "systemSize": 799703718,
+    "vendorSha": "d984016eda51284c787ce1fde9755df8fc0aa11ba3a3cc2992b99418c4a1b61e",
+    "vendorSize": 123335122,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240309-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d3f8eb3d9a3085fe39825457b74bfc069284d97629ca1f685383cfdac40a6b78",
+    "systemSize": 776277457,
+    "vendorSha": "71c59c44d572b4e66fe65e09a403efe4876d4ae8a08054ec36580e27b3b2d446",
+    "vendorSize": 123326983,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240302-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "a63f937fa86551accf26355de1e36fc6eadb58976c3d73933b90214c13e07083",
+    "systemSize": 776279740,
+    "vendorSha": "e40a5d247916100c6a435fa5624501c49fc2a36099f468cdadd117b38943e9f0",
+    "vendorSize": 123329762,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240224-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e5e9b71df79623ddaec31b00f95ed69545755d2e9028d5841f9f1897203e07a8",
+    "systemSize": 776279154,
+    "vendorSha": "4b3ee46a1de2df66293aa0a197ffb833334a7aca59b80fcccfcf9a242197ebef",
+    "vendorSize": 122636745,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240217-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "8b79c970d23d17facab22044e4dbfeb0437989cc6ee4343fc6012059def82b2b",
+    "systemSize": 776273546,
+    "vendorSha": "742cbde27705124534f8b2a3bc32a091b267de91b2a95b11d6d6aefee478422b",
+    "vendorSize": 122636720,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240210-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7eddc60d3c81f4230f5ae1aa97da9e39a9502f3970275c0264118a7eae6b1b33",
+    "systemSize": 776273408,
+    "vendorSha": "970e4a74f626a63920add44db95e499921f9e67605482c4e16a56c04689e5b79",
+    "vendorSize": 122636826,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240203-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "53cb53f701ee4fa39275eaf2aa282432889c69e725cf8eb1f77c6b6dc3f45345",
+    "systemSize": 775380646,
+    "vendorSha": "a259b9a994a4bfce3d009db48a5a1a0da3173133f773f3fe7cb3b22b565e1d93",
+    "vendorSize": 122637329,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240127-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "3b3f65a5394ef1161651ee230764df564f5fd287437ff4cc224ed113049b5ae8",
+    "systemSize": 775378541,
+    "vendorSha": "ad5137ea3f75311ad95cd10d59e18670b2f5180a25791c842dedb539fee776a5",
+    "vendorSize": 122636561,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240120-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e177147108109c4e52914404a7a68a94c1f6fd4c4c46ac0be56a3e6f22fcd1a8",
+    "systemSize": 775385879,
+    "vendorSha": "e8cf4924c0689be84ed05b1b6d1f5cb6d10b5575ad54f5d3ee952da132a6321b",
+    "vendorSize": 122633927,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240113-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "030837acbde2706fd74b52137b4648494a73b1b1b98da20bf4261f61483bb73d",
+    "systemSize": 775386885,
+    "vendorSha": "9f82249481cf9dda22b4b070cea3e0f7e1c441722ef880c1c44c9d0aa41f740e",
+    "vendorSize": 122621046,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240106-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "4b0ae36453453f019520b90eef85d04335a2323e6db88389f5af2c82e6b187c3",
+    "systemSize": 775386136,
+    "vendorSha": "480a5be2fa335bf50a44676f7f4e01ef7893e0cd99f7dc41ba85b6023706b14e",
+    "vendorSize": 122624890,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231230-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "8a6b4b2f09da31aa7721789dc54550bded154a44776215c71df4d8befeb6daeb",
+    "systemSize": 775381441,
+    "vendorSha": "3eef38ec67a202531537f72181a83a5994a2100c2751bae5694658f5b376461e",
+    "vendorSize": 122620579,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231223-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f446e880948b4d1e72a706dd445d4f2dc8efda8135706fdf5c0504a7b54bf133",
+    "systemSize": 774574493,
+    "vendorSha": "e86bdb73c32b0374790fca5b694006627dc24ffeb3f2a7be1e93bc01ce4ebf08",
+    "vendorSize": 122624598,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231216-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "dfd507e9ecb79a26d5e6010fb0e775dcc30adf9b1b2a885efb81015d6d3a1f1b",
+    "systemSize": 774227099,
+    "vendorSha": "6b7800486fd1cdffbd07630967b503e4941024535ba4f5109df11c772d0a92c6",
+    "vendorSize": 122623241,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231209-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "5c56face84ce8347989761fd30243c5ef49866e0a1e4358dd5390b48b0ab0f3d",
+    "systemSize": 774226519,
+    "vendorSha": "efdacffc128c85c342c64fba5055446e5a388606a71a90fd91beb6a73f4535b3",
+    "vendorSize": 122624812,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231202-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "1025860490a8e97d1534bc51dee3eaacfb1580e4b7456a26ef739342d49ff5c6",
+    "systemSize": 774227134,
+    "vendorSha": "8401829ef5126a63eaa75b7cdf6ad5aedcd329e41ab1af2585b3a8a3d1fd55af",
+    "vendorSize": 121225000,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231125-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "b8c2818433b429cf7924a3a873b39406e2a9e3ec350857ea9e532cc7bcea33bb",
+    "systemSize": 774226800,
+    "vendorSha": "48d7c14fc57c08dfdebe2775af42b322d997477bb4d74ce0bd406cf03a642638",
+    "vendorSize": 121223935,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231118-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f97495393dd17485f8dc2395b86fe9913d1ad2b3cb7c55eaa9a851742cd5c328",
+    "systemSize": 775135536,
+    "vendorSha": "f475aaef8ed62cf53c29bd3977102f5f69ae6a255e53dcb3048e4dd5abdd7a9a",
+    "vendorSize": 121225313,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231104-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "406adff7e346eab019a51287e49765a6d6c24d62c0a47eb74eb8ea9ad2c384ee",
+    "systemSize": 779830681,
+    "vendorSha": "e67f0d92907bd74083f1f83da701609c94c4cdbd8ba7c662c27d3e94194aac70",
+    "vendorSize": 121224762,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231028-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d422603bea1a6c3ade1441e00a4e12b9c7e48ffed149675e0b864a8abfc9d6f3",
+    "systemSize": 779830370,
+    "vendorSha": "82d3a881d1c8bdf0b9fca8e464b40dcbd667c962a2ccd4ff3c1a93b29e7f7369",
+    "vendorSize": 121222821,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231021-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "bb3c72df6caf32380d684d9a00d3ae4c3e7489660bde430c827e1cc0e5f0acc9",
+    "systemSize": 779826575,
+    "vendorSha": "92bdbe349e587056f0a6c38eb24c4fc7dfee2f4acac3802319acbf7eab048a6e",
+    "vendorSize": 121222720,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231007-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e44036cd4e0b4a3df54621a5d7a74dca048cba5d44a707193a1af6ee8adc9efe",
+    "systemSize": 779833750,
+    "vendorSha": "05b6cf5c3bd4188a37af9f6c74e3120853fef5422a3cb869d84775f885c847d5",
+    "vendorSize": 119474446,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230930-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "cc5603b1a328ccbbb1193422fb3a7f3bb83214d7db2faeb4bb147cbfcc868013",
+    "systemSize": 779076737,
+    "vendorSha": "3a28f225375d2c5eb6d78a523f184f9cb324779164d2313a61ba5e75c0d9f26f",
+    "vendorSize": 119467162,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230916-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "44f02e5be89d288689298a4ba137b7e144f0ebe0bd3ef674b38a54a7920b44ca",
+    "systemSize": 779077929,
+    "vendorSha": "4e6d9f35ed7b3f6a6ab676ba4f8d8a1bca32245f7748d5a6e3d338c830aa0ab7",
+    "vendorSize": 119441799,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230909-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "1f922bb3ff68a8c3ce0363cfe29a60170d08123c791e09edd4a62dad29d9efc1",
+    "systemSize": 779102470,
+    "vendorSha": "91070a4a5c3748c6665e0b7ab9e76bb79c5d8660f41131ac59f8c3caad7d7702",
+    "vendorSize": 119431995,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230902-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "1c93ddb57ac8ea174da2af1f53f56bebd18b44ea5c9966e390642b9748da9c6b",
+    "systemSize": 779095737,
+    "vendorSha": "f1752f2818bbdda8fa6738f59dc4590b37f063341b3cc91851e29daf1c018801",
+    "vendorSize": 119389440,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230826-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "dfaa9064bf7e174fb23ede688593392e9e48003770f44aa40714c2648007bfb6",
+    "systemSize": 779096505,
+    "vendorSha": "8d69c092521d23303b9401330ac99ce83b7c7ab3c1edd5e41a895eaadf113d9b",
+    "vendorSize": 119389152,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230819-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "957682c4ab677553308a0a2db49d258039c82172ea2a4af6a06adfdbfc2f94ab",
+    "systemSize": 778229960,
+    "vendorSha": "b9de490aee1a2cc1f9fd3b01a3910142a356253cbbc72c5fcdc98390f8ae706c",
+    "vendorSize": 119389401,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230812-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "1d64d537864e4819ec98e690fed556807940da966b36f70ed778fe382dfc7ab8",
+    "systemSize": 778265283,
+    "vendorSha": "518390e33947565a2b8d84b26ad565ca01322414bfb31aeafd197c9bb20310ab",
+    "vendorSize": 119389802,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230805-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "bf477bf3e3b7770290ca4d30e724dd2e606e3a38eed4e7875c41ec6139e61630",
+    "systemSize": 778263665,
+    "vendorSha": "9b1e2816b5e48fad6aa98e70aa083ca5d96fa2db7d2eacde8bd400f85566b61d",
+    "vendorSize": 119389773,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230729-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "b07acb64efad8d588b168899c0c76a817cd09d4e19bfc90a7332c6ee0db452ff",
+    "systemSize": 777222209,
+    "vendorSha": "4c6023d252bf8d87e29c02fac5bd2d13bd74511d65929e42e3b7fe03094bd870",
+    "vendorSize": 119384526,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230723-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "ad0826f3587340786797866e963478e85d2282f9e83d4aa0fbddd97c8798aaee",
+    "systemSize": 777454299,
+    "vendorSha": "9a1982b5d789f482635a3ed181e403ab3b2fe87576d492b1baaf02cd096a22de",
+    "vendorSize": 118642579,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230422-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "58bef40ee4914b5770eb8b505b781ded9115e6c8e80e0929ea628a4c92e50885",
+    "systemSize": 777476179,
+    "vendorSha": "50adc3a1863b69e3f3c00b61ba1a009be3cc612d3ae4cba75e15fd1dba265f21",
+    "vendorSize": 118642396,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230415-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "ba1f7041ef0328b8733a79cb504c821188bcb2073c54b72dc2fc2ef0798242d8",
+    "systemSize": 776982780,
+    "vendorSha": "b83b5bd2649eaa41b8ddf3cf5415378c5021306c56246e98aa3c59895ece7868",
+    "vendorSize": 115951575,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230402-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "a15722490e30b64611720234ed3f0702d600bb8c648880ae0f1f06236b02b904",
+    "systemSize": 776966484,
+    "vendorSha": "8f23f214f27d4800b58b509bd0ff824dd54b6cbe803af7412d7aae68fb73a59c",
+    "vendorSize": 115953114,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230318-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f995eb8180a7de1fd092ad63b22afc5b0d72293e21c825ca87831ef5a169120e",
+    "systemSize": 773079657,
+    "vendorSha": "d2361084202816d8c05e333873872e44ebd6d66645ca86c788e5d9928ef0aecc",
+    "vendorSize": 115952090,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230311-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f6e0765504a0390e94b4b6659dd994c90d1bfef5a3b32972eb525d637b1efaa2",
+    "systemSize": 773078890,
+    "vendorSha": "5db03885bf7f5621eb707536157fc8e863e8dbea99caf7b80e1708cca563dd5d",
+    "vendorSize": 115939043,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230304-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e02188041ee11f1c8a8b599ba2a2bc4a6bdfed9336ce7f32de32d4e249f97ca3",
+    "systemSize": 773082664,
+    "vendorSha": "787d5ee7ad5e3401309565333591cd852f60866c5c65717eabb14e3c278def54",
+    "vendorSize": 115939224,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230225-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "2addd3835b5f8f688abb4d1728c2afc785ffb287d6c42928052473b20568482b",
+    "systemSize": 772849333,
+    "vendorSha": "87be5196c7b1998c29a1442cdf4bdd77f11d7149277ac4afc49fb9126f727cdc",
+    "vendorSize": 109095274,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230114-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "614edfd1e81c6ed738a94408c22c6d2ac0d47ea18102e1755ab04d3e689a6431",
+    "systemSize": 772840749,
+    "vendorSha": "45a2ccc023472bf977190a259885cbd0524ebe9ee4d53abec7da11e541766eb3",
+    "vendorSize": 105367337,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221231-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9b889a2731de8aca14583f3cd3c40c57dae6749463c83b8296a32377d167dffc",
+    "systemSize": 772848149,
+    "vendorSha": "64c8dd0b462beba568ab7ca2b5c2d0e98073a903415d140ae5e218b47294eaf6",
+    "vendorSize": 105330706,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221224-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9ddbcafe70b868203502c525fde40757f54dde403198bbb5f5503b6bf18889ee",
+    "systemSize": 772845556,
+    "vendorSha": "4882d995fa6e970aeeb423e916f715971b019c230c6ce862cec7527976c9759e",
+    "vendorSize": 105331148,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221217-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "425aad0a67cf2a46f02876a2bb698dfa3cf2078120bf648683dd4fe9de84bd3a",
+    "systemSize": 772798417,
+    "vendorSha": "9cc21ccfb54ebfda560737bb02c83209ed7dea342e1198479523ba35a0f577d6",
+    "vendorSize": 105327226,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221210-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "cab85a606ac522e3f1531a5844a10a4b6a6da9170a455be2261458f3ca5b567f",
+    "systemSize": 772198556,
+    "vendorSha": "49ec39be0861f729f2c1bcfa777a8912f2e22d73df70dd7fa75582d8729a7319",
+    "vendorSize": 105328766,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221206-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f3e08007216f2c0f876e3b67ddb6ed6b2117f77cc9666a6c26b94b153a628177",
+    "systemSize": 170,
+    "vendorSha": "685f536c7358c684b53d8319b7cc3792faf8b1df1d7a2f502018fd8325972676",
+    "vendorSize": 105330278,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221107-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9c0bde0fe3b2b4f5ae65416262cebd47afdc8112b320494688ae21adb69bdbf1",
+    "systemSize": 771507300,
+    "vendorSha": "181aee2ec94dfbf3973399be8c93deb511670da3a447c12970bb637f7ecf8e62",
+    "vendorSize": 105330910,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221030-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "b89922cebc050ccbb15606ae38121da528dfe6c160a5d7412c91d16bf1519dcc",
+    "systemSize": 681157714,
+    "vendorSha": "15d62909bafac2ddd603726e2c5f9b1ae39a37bb0bbd4226587240ee25ad3146",
+    "vendorSize": 79467523,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220514-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "bd7982ada0530f9478f9afccb8351e74123ac39e91de7c962ab0d4ea7c211e29",
+    "systemSize": 678728983,
+    "vendorSha": "b0f3cf7b27e5201b8eb56bbd5cdeab9e0116adff5c57de5f3fd9d388517b8826",
+    "vendorSize": 79467463,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220316-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "ea5af33272e9761016d3f36fe7a414ac22b16f70214f5b4839ff75b806a77819",
+    "systemSize": 681080204,
+    "vendorSha": "e4f98d0b7702ccee1caeb8757a9fdc9e7473ff0053dc8326d9b4da72699a5f84",
+    "vendorSize": 79467447,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20211021-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "da7f9d6eb8bea786b5249652871434e5021f2908b6eeaac9fdcfe9eed74eb43e",
+    "systemSize": 681079870,
+    "vendorSha": "e80fd14e626a7d79e57730c7c8e5a796572a991ed29675631da4d78ce2fc5c13",
+    "vendorSize": 79467220,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20211019-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "e657e10b148c23f820dd049d7f2b6f97171c9ca32f5b504018ccf44ef5b01b9e",
+    "systemSize": 681075204,
+    "vendorSha": "49892c9d0ed24ff72699cc7a94ecaa01f3271c092665c674cd0ebf011e454750",
+    "vendorSize": 79467326,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20211007-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "b048a57db036340c11d0798288bad4d1e58bd35a547e9c420301d670d6b94b50",
+    "systemSize": 680906793,
+    "vendorSha": "ce6e9ec243ca3a9e5162e4acd1b8d02aa4918c94a11c6e44b7ec2b43410c8334",
+    "vendorSize": 79467116,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210930-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "58d8cbed6d9ceac756963972ba448e4e0b937586142d35bce496a5266923ef32",
+    "systemSize": 680906441,
+    "vendorSha": "04f6705dbd26b1282b4c4b7a8d8535d2edd33ae93baec411e378a8afeed7efbf",
+    "vendorSize": 79469523,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210928-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "2a1c622e0ee2c37193a2f3a752747727fa9d55286df26170a3121f7288bb49b0",
+    "systemSize": 680906504,
+    "vendorSha": "e6c0c14e4e87e39123763a09d1a1072a2f3fd7afa07a4286fd63cfe8cfcf5b6c",
+    "vendorSize": 79469587,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210926-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "4a8696c31451e388efc3d3e195205920732a750e3ab0869f999fd8d6c4e93b9a",
+    "systemSize": 680906895,
+    "vendorSha": "93c92e258bc7d04b2e84261fa2cca4fcbf4b2f7c7d82bf3e9f652a08e8c2d060",
+    "vendorSize": 79469894,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210925-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "8771529860d86b4200fff50c72e3667a163b701d264a7e10000135470bc78bcc",
+    "systemSize": 680208687,
+    "vendorSha": "9d915060146033bd520008934eb9b2ce3326402733bced213b7c90290b166fe0",
+    "vendorSize": 52863694,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210920-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "0bc1549837ee949a945859ff188af503dd76d9122caf1aaf9e25100fb1ddef4b",
+    "systemSize": 671868449,
+    "vendorSha": "4c8c9c25114b77176799651dabb67fbfed7da5938c280f0bac3cbc2804cb446f",
+    "vendorSize": 52863863,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210913-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "63a619ed3acb5b83dda32c6dd5f630b1659dea1e81dfd27431429cb80b942672",
+    "systemSize": 671869375,
+    "vendorSha": "b7d18000bf307649f60a941355e4d9092abc4b4f446aebe3e721d3e9cb12c2db",
+    "vendorSize": 52863677,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210912-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "d2b028c777618be81ae9cdbb1dabd75154766d3de6eb8f92bf142ee91b527a21",
+    "systemSize": 671869826,
+    "vendorSha": "1c6a7b6479d3950163512848f10a8e7fd84ff40fbfcf09f47730458525b89f28",
+    "vendorSize": 52864603,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210911-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "ef30d41ec614dd34ec06cfce61e417b9b1fe1156a774276c34dc766da39550ac",
+    "systemSize": 671873977,
+    "vendorSha": "3a1a473f4f8cfbdbcf475e62f2cd2b63478492f739931d033a4eccf191a9f855",
+    "vendorSize": 52869287,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210909-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "987ae483e67f898566abac4580e60983083a82275496a48e32534482dad39c9e",
+    "systemSize": 671872604,
+    "vendorSha": "f0dfb385fe2cf246a26ac2c830440025bc2ddf68902b959bd013fe7e8eee0618",
+    "vendorSize": 52869266,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210908-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "509cb40fa55972c4566134c4df0a1660a24ee34dc664bb65cc83db9ce302dbef",
+    "systemSize": 671863674,
+    "vendorSha": "fa2ddd2eaebde380f105050f2d3f6f2c71da65ce611a55b3257057140d968fed",
+    "vendorSize": 52869217,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210907-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "747ed62f00a249c349898c1ddcf78e5a0e2647b7138db8e721cb8a44174deb0e",
+    "systemSize": 673186892,
+    "vendorSha": "109dfb3d25deef156612ae07cad7b7eeb2147869802d7b2cf403c319dcdabf68",
+    "vendorSize": 52869254,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210906-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "0b48dd56e091760ca45f034bb64ce09963643ef6db190aa1195c93b11849fce8",
+    "systemSize": 673185562,
+    "vendorSha": "e565e58683ca6042fa634ba9efe46f059289bcab59dbb91f11a194227d0b7c48",
+    "vendorSize": 52867301,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20210904-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "a892171f65209078d44f4b85151143665d89ffecf0e6e1c189908937fca155e8",
+    "systemSize": 1326476767,
+    "vendorSha": "20a49c11961a5ac7295320f578764eeab3c982b217f1bfde7473adfc22e747ae",
+    "vendorSize": 147678746,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20260927-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "c5e557605887664ab1da6c17ff0032317735a0425b8055ee9073fdbcd00899c2",
+    "systemSize": 1326285880,
+    "vendorSha": "1e6d33d464277ea3964e4658001c8882f21325616d6bcc66d473bc9ee1e246c7",
+    "vendorSize": 147648350,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20260403-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "53d3aedd4c883c7a0de75eb3e16476e23ca3660b86c4f1a5db25cdb9b9fe1007",
+    "systemSize": 1325941307,
+    "vendorSha": "06a8f78137cb2d907fff367a389412b80843892e6dfc15e45a93b3297c719010",
+    "vendorSize": 147645357,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20260312-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "c3b8d7a0d045eea26578e79e6ef3cb7b017c6bb4d68f0f2b3f2987af5d74eec0",
+    "systemSize": 1325942970,
+    "vendorSha": "211cbd6fd5964c409830f767ed9f89406e48aaed06370fa8d42cfea210f2a04a",
+    "vendorSize": 147647159,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20260301-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "cd0a67945e558e43e3d088e7f3f5d5d6faaad29efafc6790a9d852d8bb9b7cc1",
+    "systemSize": 1332621242,
+    "vendorSha": "da43b4a822d6951e2c6ee4c18e59ce2f44b505d70a0e942c3a99c9b39345e59c",
+    "vendorSize": 139951854,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250809-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "febf432ee238e046a9cbf24d4f3836204e3ee3099117eff5f5c489442e2e8985",
+    "systemSize": 1332623079,
+    "vendorSha": "7dfe180784a95d2f5a54a47d2c3a20efe58f0bae9cd0f6c8bd014316d4a28632",
+    "vendorSize": 132787969,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250802-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "b95e1c1062aaaa6bf6e101dc411a03ea6362e8079095b8edbed4d93fa87c1f3f",
+    "systemSize": 1332622733,
+    "vendorSha": "3079d9e74c49b8ea9bb1aeb379c6cca15daafafb1062eccd323c3ece07922c71",
+    "vendorSize": 132785563,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250726-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "4ab06b170f47af7288870ab0ed4fe0d19281e564af39719599d6967ff2bd800a",
+    "systemSize": 1332621806,
+    "vendorSha": "7b068ab5865d0438cbf49031983efdd5a580ae17524762cc249647431382eb03",
+    "vendorSize": 132789010,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250719-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "2546550c4e2ba58c94105b9e91f80075f893af8d453fb6e91735c0919cfd7607",
+    "systemSize": 1332623221,
+    "vendorSha": "61d5984a502b49c39aee42651a98c0c7cd6a25f755dd35a52a010282a71c6a9c",
+    "vendorSize": 132762643,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250712-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "13",
+    "api": 33,
+    "systemSha": "a0cfae085811a605cedbd9812ea7b254d064da7f6c3bc38770f5f6060ff47267",
+    "systemSize": 1332623300,
+    "vendorSha": "102862f395011e2215f07910df3148bdd060fdffaf6df6a2de5c62286e5f783f",
+    "vendorSize": 132762264,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-20.0-20250705-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "46ee0a7316a1cccc0d7bfcf49270a20b93cef7dbd3c50672d05bbb081d907e88",
+    "systemSize": 884680823,
+    "vendorSha": "8fa687e6e2ce030f0057bbabea4737d94c10ac2c535b098e43f7f24376de2105",
+    "vendorSize": 133651933,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250621-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "83d6588b0249a8f525e1e20218361b3792b1018dc7a051d5f63721921940f60d",
+    "systemSize": 884683307,
+    "vendorSha": "a59439f4b905f30c1be256790119cc7356261f05d44828e81c917f87e4923c95",
+    "vendorSize": 133651697,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250614-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f23eca64ebc5776509ea80da678f4a1114a100ad9623c3cbcfb9559bc976a747",
+    "systemSize": 883482269,
+    "vendorSha": "ca09d96bd0588a5e8fee4f3f0740f68a3dd1ba928dcb03016654b6a08b6f56f5",
+    "vendorSize": 133756327,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250607-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "728fd2aa3598e0b963c500af63654770b8f71dd5f336e77cc14fdb70fca1add2",
+    "systemSize": 883487044,
+    "vendorSha": "0e640cb1aca4bda754cacdeb9546bb6105721d1372744ac85ab8f22788df5277",
+    "vendorSize": 133759533,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250531-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f894f70596eb4863e624b5dc1cc3ed292821d9a7c0b64927f4c7b02be192702f",
+    "systemSize": 883480026,
+    "vendorSha": "229946e129ba5eabefc8e557012f11e2e23f3db909377a03b3deeb77a1ecf3d4",
+    "vendorSize": 133759306,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250524-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "917e797bace81379ef4e5cf9e7a040169e8b16d42e33274b641c80138faf968a",
+    "systemSize": 883484245,
+    "vendorSha": "67ee8b1252c65ee4c62fae28f79f75c155d0de080a6ef109435069fd107b8378",
+    "vendorSize": 133758289,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250517-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "71de1a3e0b85e2b47cf62f4bfffedb604f76bd0fc22dab4a92aadfe7d8972ed5",
+    "systemSize": 883485670,
+    "vendorSha": "7b8b0410b5845b043c897b4fe5cd4fde63f7d4413000de1fbb8ebef57926ab2c",
+    "vendorSize": 127416040,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250503-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "835d3ae99647482fe8184eff8f18445a69eccdb73d8f539441aec20cdfe71c5b",
+    "systemSize": 882711401,
+    "vendorSha": "243d54b29e7bc7cd811b93b5236568f4e2238784a1d5867e13a82fbf9fa567b8",
+    "vendorSize": 127345733,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250419-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d77a7410f467c32c83627b7ac46d34355016b527f5571a1539f012d5b90ad6bd",
+    "systemSize": 882707719,
+    "vendorSha": "2e015ec4e33a251a4e435234e913a6e0877a28f49b251c4b30029dd9edef0ab8",
+    "vendorSize": 127345245,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250416-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "edb5c6f12a30f1ebe0e1bf41410b23603d499552959c552286d334b3d2204761",
+    "systemSize": 882715805,
+    "vendorSha": "d80981fe5677b1454c14ff2488469454795c724a44681ac0f66e5573d3a616ad",
+    "vendorSize": 127343617,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250412-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "c2374e9bcc7a13bb03d7b40a4010a836700da8c0fe86ddd1f75aed5d390984d1",
+    "systemSize": 882710981,
+    "vendorSha": "6a80d62f9ede042087a60b9c17c498f1fdf74f8336674d813b6100fb878f1bc6",
+    "vendorSize": 127343593,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250405-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9ea8c0f00f137e198c9c0963221b45950eb381be8eb32ad5714b679b020ed963",
+    "systemSize": 882705134,
+    "vendorSha": "0bfd2d3cdc208d09257f35629dd6e3876c865b4b95917fabb8e8c7fef6dac2f3",
+    "vendorSize": 127343668,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250329-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d65d5340a4d7442f6587ca11a0304167f8591cd4e69c9806958472c4f22ed6ea",
+    "systemSize": 882685360,
+    "vendorSha": "b130324f0f55069dae5b77e4dc5b199574ff02e6997ba111a2c8f63b47b4c9b5",
+    "vendorSize": 127303500,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250322-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "79b552b762b00a68026fcd1705bb52ed5ceb3143134f319d759a3d10e3d2a183",
+    "systemSize": 881950242,
+    "vendorSha": "bb3be8e56c0027246e82519348bb16f4fabb89378069d4cddde2e7d5ab276997",
+    "vendorSize": 127301599,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250315-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "53fdce40b9c40de22bc18a98aeff3dfeefd971b9d366f65780a71366cb642419",
+    "systemSize": 881952430,
+    "vendorSha": "e06318e5c0fcb93f5bcc2ced9b91fb64157b84fe5653bf2519176f7aade815f1",
+    "vendorSize": 127303420,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250308-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "66691099e4256218b1a0a5a01017855429167fab7f6e5b1cf2c6a527ba9a7eb2",
+    "systemSize": 881809972,
+    "vendorSha": "d976f65bbbc4a299fb5c562ffcc2f0ad337f2d88b7f7d95630a6564fa78ca3bc",
+    "vendorSize": 127302213,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250301-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d4ed71ad3cd1611a3b41f29d7a63dc66f82a8f97f30a3872b1ccdd4d55df3a17",
+    "systemSize": 881805394,
+    "vendorSha": "5e786cfa001ac6acf4c487befb4b3059d8493b82e3859a2399c13b63fb89d559",
+    "vendorSize": 127301595,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250222-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "2c3508a559357e132cad752728e7e995dfa88a0f1a9378b23baf99a87acc1763",
+    "systemSize": 881810725,
+    "vendorSha": "c3393e850020f9be53546f5fb9471287a4a9657976658f49c62d391b77134364",
+    "vendorSize": 127302407,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250215-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "88eb67d7dc9cf9dc3a2d1c02bc060dc86e3de0fb718928b2bd6055c26567f50b",
+    "systemSize": 881805670,
+    "vendorSha": "b81b0e156fa04332a76b02c024c4db2b4efe8e27c5ee087ee25580d90875df3b",
+    "vendorSize": 126315772,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250201-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "64d34f548851b123bda99be3ab1656867bc69dba31eb01c1441cf9316b1839f2",
+    "systemSize": 880180427,
+    "vendorSha": "6ee8252342d9c65c179c67cb8bf3de023ff9a554d28998e3e80ad4279e33a2fb",
+    "vendorSize": 126314614,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250125-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "28cfd6a12f2dc96d47fc5bf33a7aa07f33a6620e2368e2e4b5310bf18f94d233",
+    "systemSize": 880166163,
+    "vendorSha": "5dca8005d21b47f39df438f5df853d80b783d70e7236044769e7598bbf783dcb",
+    "vendorSize": 126314862,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250118-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "8b072ad0d9f08d1acda3931901b4fefb517295b13313700b479d23387d6ac07c",
+    "systemSize": 880177800,
+    "vendorSha": "64d7272b122d4f82dd10ba07daac3059753e27fdf00d2baf2f487cd90e5ed3c1",
+    "vendorSize": 126313730,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250111-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "42f9fa2b72c1c9c34f4c383c1efb4ebb362264a167ff80b2ac36aa644c729c04",
+    "systemSize": 880170161,
+    "vendorSha": "005fb74f0d56b92854dad13e7ae361bc2b8620e517d2bb487ed756feb5fb0159",
+    "vendorSize": 126314322,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20250104-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "41607dd0a9d4149df3520174d602a1fe87ec9d6ddec1ed668acd899eb9ba2f25",
+    "systemSize": 880168020,
+    "vendorSha": "4bb962fc935384cb83177e5bc6f20c8054b25a1789e995a7d12d4b96e9054146",
+    "vendorSize": 126314654,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241228-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "6ca59b6e6716e2983014d685ec2263591bb90d95bf1dd6aac78a1e13fc30205a",
+    "systemSize": 881084300,
+    "vendorSha": "0ff622ddebe39e140f2d86e411dc3adfc525196946d7f44bd053875f1bc44eeb",
+    "vendorSize": 126316556,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241221-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f4004705a0a606b67b464f777dd07999d07052c28ee15a142c1700495cb62c3a",
+    "systemSize": 881082208,
+    "vendorSha": "e43542c6303ab7f26b93258d6719bb047ebc8f206c9cb7c76acbb3caaae9d080",
+    "vendorSize": 126315955,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241214-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7dcda4d51361ffe76b028d833e04fe5644a9c20a1ec0cd33f434559e5e1dee6c",
+    "systemSize": 881086237,
+    "vendorSha": "d22caed1d6529885ebd4c0df0eb0d0a2548c47af9c9d5686e98f44504eec8e63",
+    "vendorSize": 126233340,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241207-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9daf941b7353f203e2ce1deb4ea9ef3f7a714c4ff38897785eff82c45fc9e270",
+    "systemSize": 881079851,
+    "vendorSha": "3910a9866dddab16b9e81b13eaf35a00ab82f62bae192aeba01541bbb48f5b7f",
+    "vendorSize": 126232389,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241130-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "5eb371dcf8c0799e307997baa083e7387e3838c9d8fe0325c0282e43c00e069d",
+    "systemSize": 881042677,
+    "vendorSha": "e50bc3c901d55b15c5f22de7a6235bb1fe1a813a95dfe874ee8fb2fbe93d31f6",
+    "vendorSize": 126232916,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241123-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7781122e9f7414d52b053e06dd1a7cdc5575dec61833883baa115ba630377d04",
+    "systemSize": 881045141,
+    "vendorSha": "0c84e145f405e0b910c16f3809efbe923dbfc1832d9c88d41545475cdab58bd3",
+    "vendorSize": 126233153,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241109-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "439e5d2ec52ef2c67838ce51f5adf455720576b99525593f66d504aa56cf4d77",
+    "systemSize": 881056178,
+    "vendorSha": "ba9711d450c03beda7bd9edfe90a71d0df30371763345cff993685523239770f",
+    "vendorSize": 126233282,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241102-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f45dc20644778145acc6c0d20f6b333949db1bcd482af25f0aea6328c6892b71",
+    "systemSize": 880122948,
+    "vendorSha": "b8da7391ecec5d4a84f6b884b6ef353783e4e24b2d901c460f3dcaa2dac8c471",
+    "vendorSize": 123330761,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241012-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "40cd632412dbeec337d10db2d0d9b97779fdf4bc67bffe1db7dc44358a90551f",
+    "systemSize": 880129010,
+    "vendorSha": "c05fdcdb85656bbf375f8980fe81070509deecfedaae6baca47034be1e62c5d1",
+    "vendorSize": 123334369,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20241005-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "4aafcccc896801556942b46b14daa602d8a80697d20295a8541af4124dcd0b84",
+    "systemSize": 878919543,
+    "vendorSha": "592d71b42684184dd3dcc929248c75d3dc826a47665ebfd93ad653ae00d4f86d",
+    "vendorSize": 123332978,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240928-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "240fa50ad140c43e24ffc58d90da5e977079adbc4f7027b9ef61f646b95ff0c4",
+    "systemSize": 878918782,
+    "vendorSha": "fbd922c24eee801bc6d2c4eb633c8cde0a5ab93c1bfcfc7b06e4b88696e9a47b",
+    "vendorSize": 123330937,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240921-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "00d505d0569cd97f3c834b35c433e4bc35092f0c5ee24fe7f6ed21ab6541b5cb",
+    "systemSize": 878919796,
+    "vendorSha": "ffd19e52577e051aaf13139fcc5fc3d23648fe3076f772936f42c9b7ac4efa38",
+    "vendorSize": 123334807,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240914-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "13fded6a9de955b5af2e61743d9fe009059f8fded82d26cd227fe1d67527390a",
+    "systemSize": 878921740,
+    "vendorSha": "3b6b163df5c5e023e2848af69e9b1e891504b1b0a03ade777fc51e5ea4289864",
+    "vendorSize": 123334291,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240907-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "4449dc1995e86e21fc44e2aa9b5d5f86d0da8b3b0061266c9e9a1ce59bde1ce4",
+    "systemSize": 878922105,
+    "vendorSha": "81c92efad918ea922bd4cd0307b5af1305bfafa0761906a32a44a1d1a3621411",
+    "vendorSize": 123335286,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240831-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "ae6484022571eb78de283b0d50045e6da242e5cc41de43cd83feca80944e6c72",
+    "systemSize": 880123842,
+    "vendorSha": "df4ab073ee7ed92ad745118c992831daa616f021e655ad68f222140fd4ebcd2e",
+    "vendorSize": 123333310,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240824-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "7150fa052fa16162256908f41738222c4332913df380f8772282ce2332c5ad16",
+    "systemSize": 880123775,
+    "vendorSha": "353cff343183c595cd7bed89f02cf693f7fddb0162442cbd50de3930ddc166ac",
+    "vendorSize": 123334558,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240817-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d1b766eb9756506c75e5ace559b91eef996f06ac9580e08bf45c2f7c9663a4e4",
+    "systemSize": 889129489,
+    "vendorSha": "201a6d6c6290e5603a3aeefe84cc06418447bc2d085a59c1cec5f25085c77c64",
+    "vendorSize": 123330743,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240810-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f22402a954e5dc0b468fa60ad9c9e8cba14ec3f32fc6f185eee269ee90782852",
+    "systemSize": 889131528,
+    "vendorSha": "06713050a90b9628913b98cd5df46b90516762965963be533bca831e27d7bd51",
+    "vendorSize": 123333463,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240727-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "09a6c264358d578bd84159db0a54875698254859f0825135c1606434fe2b67d9",
+    "systemSize": 889130311,
+    "vendorSha": "123d398fd8e19c5e7c4944c23aeb04fa41b4cdad5932c8f0721f94dccf562fc4",
+    "vendorSize": 123335978,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240720-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "0f96583011aa9933e02ee160935c89d608db6e74f5820fb1f9d207cdd08f7c98",
+    "systemSize": 889130283,
+    "vendorSha": "7fa92ed2fb5aaeb6357e65afc0f5f4c9ad9b51b6256e67a9bd4f48bc976fbaaa",
+    "vendorSize": 123334875,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240713-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "a20440711baf5b8eca09a4f8d954dad019a282cf97479309800597e0eea825cb",
+    "systemSize": 887557613,
+    "vendorSha": "c2a41a1d7ae145f2f97e9a51be94cffbb19e1cc0b4227d94348223c502914cd5",
+    "vendorSize": 123322677,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240504-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "26c91787bce3528d442558f3eb36439eb238b50872fdbbeead45029d66ffe617",
+    "systemSize": 887632333,
+    "vendorSha": "dfcf138b884a3321e44b2a0c2d485802fc28e5d61edb01cc5a7ca54d3f966401",
+    "vendorSize": 123320860,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240427-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "0b65ce1199edec9abba94179cb64fa4070cb1ae533ac956fd1cdb162fec097e5",
+    "systemSize": 887640222,
+    "vendorSha": "694ee88e94a92d2da08caf35cc666f0a77693730aeccf9f1c9d3df4e68f2e78f",
+    "vendorSize": 123321336,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240420-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "88dc921039ec55cb49b02a9d639f3996cb196bcf32ad3c7907dbc1935d0a2835",
+    "systemSize": 887628017,
+    "vendorSha": "0af5a6741b6a079cf21790196793fe305d260b94f6f7c4467de7cb89cbbf4152",
+    "vendorSize": 123321873,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240413-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "962ed09e8160afae03b13852d7a14565b59465b1df31e82207686781db11fed6",
+    "systemSize": 887632207,
+    "vendorSha": "58286ebaa49679b2871fe678c9fe108b92e56bdfd994bbbf926b0f08945541a9",
+    "vendorSize": 123321305,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240406-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "4f9f3012433666dc38df782cdfe987ccbf0a128d25fea20b29435392a04b842e",
+    "systemSize": 887630453,
+    "vendorSha": "0cee0ebc54c3624174d88cb9b0e628540c90402248900050ea71374c9093ac8e",
+    "vendorSize": 123332072,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240330-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "8e0dad7ebaea5a8c8d1cd0ee3567298bd193b5556b4b945813fae5f2d0820ec3",
+    "systemSize": 887627377,
+    "vendorSha": "bdb9ef1ae601646668afebeb60a905de6b95c6fdf38acc0887485121008a7ec2",
+    "vendorSize": 123335709,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240323-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "1c02736402924020d3f6551dbb8e834216c87113ef11e63acc54430e967096d2",
+    "systemSize": 887624731,
+    "vendorSha": "502b94e4c57bc7c33087b42eef62db78c85d79d19fc9b0f67e9f3d7dbe84e72b",
+    "vendorSize": 123335050,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240316-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "220d3ea4fd342a68bdaeb35dd4750ff1738c0aea42303eba7f4ce5d917bd3106",
+    "systemSize": 887629895,
+    "vendorSha": "d984016eda51284c787ce1fde9755df8fc0aa11ba3a3cc2992b99418c4a1b61e",
+    "vendorSize": 123335122,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240309-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "bfc1e1442658166f30b692e88ec25f6e3aac29c899e3ef60ebe6a1132c3fdf43",
+    "systemSize": 864205721,
+    "vendorSha": "e40a5d247916100c6a435fa5624501c49fc2a36099f468cdadd117b38943e9f0",
+    "vendorSize": 123329762,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240224-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "b2a7745f8f06695e27db3a9bedc05a597787ee7eac2653847d340cefdb9cf640",
+    "systemSize": 864201712,
+    "vendorSha": "4b3ee46a1de2df66293aa0a197ffb833334a7aca59b80fcccfcf9a242197ebef",
+    "vendorSize": 122636745,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240217-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "fcdad85d9eafa5dee60239ac27f855439855edbe954de8c976b6a0d1762fd79e",
+    "systemSize": 864165616,
+    "vendorSha": "742cbde27705124534f8b2a3bc32a091b267de91b2a95b11d6d6aefee478422b",
+    "vendorSize": 122636720,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240210-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "5c247a88c66e27860b4318f6af45ae7f563c6fc98a31cf2284678535f9366cff",
+    "systemSize": 863295422,
+    "vendorSha": "a259b9a994a4bfce3d009db48a5a1a0da3173133f773f3fe7cb3b22b565e1d93",
+    "vendorSize": 122637329,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240127-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "25deb25f3172002d93a940f3d943ffa3fa6d2b2fecffe1b1d69fbf7ce0dd4706",
+    "systemSize": 863293444,
+    "vendorSha": "ad5137ea3f75311ad95cd10d59e18670b2f5180a25791c842dedb539fee776a5",
+    "vendorSize": 122636561,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240120-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "060570b9da27f51325e314a96b2aab840bb0c4e62009b9eb25254c68052892c8",
+    "systemSize": 863285377,
+    "vendorSha": "e8cf4924c0689be84ed05b1b6d1f5cb6d10b5575ad54f5d3ee952da132a6321b",
+    "vendorSize": 122633927,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240113-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "df71c5acfcfb698936dd71d2b2d7986379b1d98b7547cdb64aa00213d1802ea7",
+    "systemSize": 863286275,
+    "vendorSha": "9f82249481cf9dda22b4b070cea3e0f7e1c441722ef880c1c44c9d0aa41f740e",
+    "vendorSize": 122621046,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20240106-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "a0760bdbd12f19db2aab68f4f2b9269308c85093cae37e8cb9ea993df568d196",
+    "systemSize": 863285090,
+    "vendorSha": "480a5be2fa335bf50a44676f7f4e01ef7893e0cd99f7dc41ba85b6023706b14e",
+    "vendorSize": 122624890,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231230-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "fbd716a13c293dbb2c732c5e75844fc42141add5db9e0b004948f5eed08041b1",
+    "systemSize": 863283529,
+    "vendorSha": "3eef38ec67a202531537f72181a83a5994a2100c2751bae5694658f5b376461e",
+    "vendorSize": 122620579,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231223-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "3e483521161333a27def04cae55ae95aaf5991114c80b076c81044de93449fa9",
+    "systemSize": 862154678,
+    "vendorSha": "6b7800486fd1cdffbd07630967b503e4941024535ba4f5109df11c772d0a92c6",
+    "vendorSize": 122623241,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231209-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "bd6f919381b4d490b627fc3c03286a1e0415e5ac797d8f40ddee451474dc2e9e",
+    "systemSize": 862154368,
+    "vendorSha": "efdacffc128c85c342c64fba5055446e5a388606a71a90fd91beb6a73f4535b3",
+    "vendorSize": 122624812,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231202-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "62eccc6e6c42e2edeb3b54293532f3a1f4f7f2ff9ed4c5aa20d2ecba69a6a650",
+    "systemSize": 862159225,
+    "vendorSha": "8401829ef5126a63eaa75b7cdf6ad5aedcd329e41ab1af2585b3a8a3d1fd55af",
+    "vendorSize": 121225000,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231125-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "1fd0bd46e7f99106d0bc4a1831cb5f681877054d6e71599814b954b83d8cb18b",
+    "systemSize": 862156853,
+    "vendorSha": "48d7c14fc57c08dfdebe2775af42b322d997477bb4d74ce0bd406cf03a642638",
+    "vendorSize": 121223935,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231118-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "4812fe0529074aef38d233074a4262ef69b28a49137e8a3e0f6fbdf59bda85bc",
+    "systemSize": 867793177,
+    "vendorSha": "e67f0d92907bd74083f1f83da701609c94c4cdbd8ba7c662c27d3e94194aac70",
+    "vendorSize": 121224762,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231028-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "f6a6541252deef60ba199911a3da45d6f5b9fa670f35be96771307c46672164a",
+    "systemSize": 867792270,
+    "vendorSha": "82d3a881d1c8bdf0b9fca8e464b40dcbd667c962a2ccd4ff3c1a93b29e7f7369",
+    "vendorSize": 121222821,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20231021-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d0eaa04ba445e3cad4e60ddc3bdf0a0c990a575c96b8e51e686b71721d6cfd0d",
+    "systemSize": 867803683,
+    "vendorSha": "05b6cf5c3bd4188a37af9f6c74e3120853fef5422a3cb869d84775f885c847d5",
+    "vendorSize": 119474446,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230930-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "9d6a1f06cc126e0f6da269d5c51863f9c3debe16924bc9cff66fe724e04dd555",
+    "systemSize": 867019529,
+    "vendorSha": "3a28f225375d2c5eb6d78a523f184f9cb324779164d2313a61ba5e75c0d9f26f",
+    "vendorSize": 119467162,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230916-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "34370fd89503a358e775e21b76ca3f006dca8aac40bd09750a8adda2c8c397c2",
+    "systemSize": 867018124,
+    "vendorSha": "4e6d9f35ed7b3f6a6ab676ba4f8d8a1bca32245f7748d5a6e3d338c830aa0ab7",
+    "vendorSize": 119441799,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230909-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "93f878896bf706c9b769f17f34794a851038b2ff2ed9e013c820267d4a6c33e4",
+    "systemSize": 867029747,
+    "vendorSha": "91070a4a5c3748c6665e0b7ab9e76bb79c5d8660f41131ac59f8c3caad7d7702",
+    "vendorSize": 119431995,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230902-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "bf74a32e0aab645f3bb99a3463e78bf6951ac7499bfb7d76cdd1192f9309e64d",
+    "systemSize": 867040543,
+    "vendorSha": "f1752f2818bbdda8fa6738f59dc4590b37f063341b3cc91851e29daf1c018801",
+    "vendorSize": 119389440,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230826-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d4594c48e4de8ba0656500e7debc2cab457a1bdce62f38170aba5f45f773cb72",
+    "systemSize": 867042374,
+    "vendorSha": "8d69c092521d23303b9401330ac99ce83b7c7ab3c1edd5e41a895eaadf113d9b",
+    "vendorSize": 119389152,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230819-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "e0fe1698ba9d3dc96ed2979a1953f798dfd9e71e05c1c88585ee59c9167fbb9c",
+    "systemSize": 866193316,
+    "vendorSha": "b9de490aee1a2cc1f9fd3b01a3910142a356253cbbc72c5fcdc98390f8ae706c",
+    "vendorSize": 119389401,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230812-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "6e980256c01d63ed48279c814c768c74154cd627be0d81dda75788a42c9080f3",
+    "systemSize": 866246035,
+    "vendorSha": "518390e33947565a2b8d84b26ad565ca01322414bfb31aeafd197c9bb20310ab",
+    "vendorSize": 119389802,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230805-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "6c9d274a9cd16260bca44353e04d16f8e386ad85a27c511ad07435de761b9164",
+    "systemSize": 866245720,
+    "vendorSha": "9b1e2816b5e48fad6aa98e70aa083ca5d96fa2db7d2eacde8bd400f85566b61d",
+    "vendorSize": 119389773,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230729-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "5f358da62eb26918d4a3245023030b04194326cf7af5722b8e35c49a2bb18bc7",
+    "systemSize": 865202511,
+    "vendorSha": "4c6023d252bf8d87e29c02fac5bd2d13bd74511d65929e42e3b7fe03094bd870",
+    "vendorSize": 119384526,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230723-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "8847cbf2e83579be2a1fdc9abe66db0483752e228fd9bc6bc41216a7f436de44",
+    "systemSize": 865417682,
+    "vendorSha": "9a1982b5d789f482635a3ed181e403ab3b2fe87576d492b1baaf02cd096a22de",
+    "vendorSize": 118642579,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230422-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "438340557deeb36d0bd49d0390ac02db1fae732ec54875f37bf1be537cf73b0d",
+    "systemSize": 865427455,
+    "vendorSha": "50adc3a1863b69e3f3c00b61ba1a009be3cc612d3ae4cba75e15fd1dba265f21",
+    "vendorSize": 118642396,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230415-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "0485c332b226edc998404f40200c9acb88a721ae0435672658ba61e3b3af99e0",
+    "systemSize": 864914837,
+    "vendorSha": "8f23f214f27d4800b58b509bd0ff824dd54b6cbe803af7412d7aae68fb73a59c",
+    "vendorSize": 115953114,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230318-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "ef741673e861180342328745b03cb6bf0baa87dfa68593f35f24934da66ed510",
+    "systemSize": 861021504,
+    "vendorSha": "5db03885bf7f5621eb707536157fc8e863e8dbea99caf7b80e1708cca563dd5d",
+    "vendorSize": 115939043,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230304-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "4eea8c96ea271b8c52bc8e35082bfd2211fdcdccbde1f2da93b9b52f9f3eb5a9",
+    "systemSize": 861026649,
+    "vendorSha": "a6c0467fff7692407f81a9c9efedd7b8dcc31be09c12e225fe22be71a0240562",
+    "vendorSize": 115941814,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230218-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "c4bcaa31ff2126bad2164427abe7adc54e6bdcc7273c750347a7822f595efc46",
+    "systemSize": 861024837,
+    "vendorSha": "b482ad36c1192d170079b19c78ac315349048132ee313b48f6a598d8c0311a93",
+    "vendorSize": 115918347,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20230204-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "d5004c2a6cb900c70ade4da9dfc010bee850305d1b1912650a0c90c717a94ab2",
+    "systemSize": 860792047,
+    "vendorSha": "45a2ccc023472bf977190a259885cbd0524ebe9ee4d53abec7da11e541766eb3",
+    "vendorSize": 105367337,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221231-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "914c51ea6c497a32e1e40c64fd1b506ff43aceb9235687f80eb62fd841e15601",
+    "systemSize": 860799378,
+    "vendorSha": "4882d995fa6e970aeeb423e916f715971b019c230c6ce862cec7527976c9759e",
+    "vendorSize": 105331148,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221217-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "566d30420eae0bed37474fd7418b107ffebe17e78e4dba20abe5d857e9a756bc",
+    "systemSize": 860784574,
+    "vendorSha": "9cc21ccfb54ebfda560737bb02c83209ed7dea342e1198479523ba35a0f577d6",
+    "vendorSize": 105327226,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221210-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "805b0251c32269fdf7c1a81c40661910b0df8682922361f1d26866edda4ea52f",
+    "systemSize": 860146566,
+    "vendorSha": "83eb0a7cd437f4de2e6b9c78f7d6a819eb28094117d092365bbf41b667950ddc",
+    "vendorSize": 105330225,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221110-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "fd3be581b6f5977a4e18753e4aa236d5bb9bb8b96f45cf6baae7e12dbdd3f800",
+    "systemSize": 860131230,
+    "vendorSha": "685f536c7358c684b53d8319b7cc3792faf8b1df1d7a2f502018fd8325972676",
+    "vendorSize": 105330278,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221107-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "11",
+    "api": 30,
+    "systemSha": "be93e06b5a84e81059c2b692a80ecbf7fff4d93ff59449e7edb99d8ce53a94d5",
+    "systemSize": 859460937,
+    "vendorSha": "181aee2ec94dfbf3973399be8c93deb511670da3a447c12970bb637f7ecf8e62",
+    "vendorSize": 105330910,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-18.1-20221030-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "a560d41d03d3c11fa88fabfecd3b2126ce76f31423bf5d8f23465399e628106f",
+    "systemSize": 886619383,
+    "vendorSha": "15d62909bafac2ddd603726e2c5f9b1ae39a37bb0bbd4226587240ee25ad3146",
+    "vendorSize": 79467523,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220514-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "d07095019e2132145c921a2be643479a451cdfafc9f671052741c33dfadfd0ca",
+    "systemSize": 886620036,
+    "vendorSha": "b0f3cf7b27e5201b8eb56bbd5cdeab9e0116adff5c57de5f3fd9d388517b8826",
+    "vendorSize": 79467463,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220316-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "579a9bc28c2c0f39590105d78b5abf61ac197f3cf3f701a7104c752567bc0fc3",
+    "systemSize": 890991894,
+    "vendorSha": "e4f98d0b7702ccee1caeb8757a9fdc9e7473ff0053dc8326d9b4da72699a5f84",
+    "vendorSize": 79467447,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20211021-MAINLINE-waydroid_arm64-vendor.zip/download"
+  },
+  {
+    "version": "10",
+    "api": 29,
+    "systemSha": "c6fd7570bd044f7eb469ca85dfbc9f7ef42b18aac218e539b384c26da6646ce6",
+    "systemSize": 890992045,
+    "vendorSha": "e80fd14e626a7d79e57730c7c8e5a796572a991ed29675631da4d78ce2fc5c13",
+    "vendorSize": 79467220,
+    "vendorUrl": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20211019-MAINLINE-waydroid_arm64-vendor.zip/download"
+  }
+]

@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun LocalImageImportDialog(
     onDismiss: () -> Unit,
-    onImport: (Uri, Uri, String, String, Int) -> Unit,
+    onImport: (Uri, Uri?, String, String, Int) -> Unit,
 ) {
     var system by remember { mutableStateOf<Uri?>(null) }
     var vendor by remember { mutableStateOf<Uri?>(null) }
@@ -31,7 +31,7 @@ internal fun LocalImageImportDialog(
         title = { Text("Import Android images") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Choose matching ARM64 Waydroid system and vendor images (.img or separate .zip files). No catalog download needed.")
+                Text("Select an ARM64 Waydroid system ZIP. Leave vendor empty to find and download its verified matching vendor automatically.")
                 OutlinedTextField(value = name, onValueChange = { name = it.take(80) },
                     label = { Text("ROM name") }, singleLine = true)
                 Box {
@@ -49,15 +49,16 @@ internal fun LocalImageImportDialog(
                     Text(if (system == null) "Select system.img / ZIP" else "System selected — change")
                 }
                 OutlinedButton(onClick = { venPicker.launch(arrayOf("*/*")) }) {
-                    Text(if (vendor == null) "Select vendor.img / ZIP" else "Vendor selected — change")
+                    Text(if (vendor == null) "Select vendor manually (optional)" else "Vendor selected — change")
                 }
-                Text("Raw ext4 only. Version and ARM64 architecture are declared by you; successful boot is not guaranteed. Phone recovery ROMs, ISO and GSI alone are not supported.",
+                if (vendor != null) TextButton(onClick = { vendor = null }) { Text("Use automatic vendor instead") }
+                Text("Automatic mode requires an exact recognized system ZIP. Unrecognized or raw images require a matching vendor manually. Raw ext4 only. Version and ARM64 architecture are declared by you; successful boot is not guaranteed. Phone recovery ROMs, ISO and GSI alone are not supported.",
                     style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
-            TextButton(enabled = system != null && vendor != null && system != vendor && name.isNotBlank(),
-                onClick = { onImport(system!!, vendor!!, name.trim(), selected.first, selected.second); onDismiss() }) {
+            TextButton(enabled = system != null && system != vendor && name.isNotBlank(),
+                onClick = { onImport(system!!, vendor, name.trim(), selected.first, selected.second); onDismiss() }) {
                 Text("Import")
             }
         },
