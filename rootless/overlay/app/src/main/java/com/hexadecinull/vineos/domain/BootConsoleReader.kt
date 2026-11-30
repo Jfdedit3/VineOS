@@ -12,7 +12,7 @@ internal object BootConsoleReader {
         val files = when (source) {
             BootLogSource.ANDROID -> listOf(
                 "run/guest-boot.log.2", "run/guest-boot.log.1", "run/guest-boot.log",
-                "logs/boot-logcat.log",
+                "logs/boot-logcat.log", "run/audio-hal.log",
             )
             BootLogSource.KERNEL -> listOf("rootfs/dev/kmsg")
             BootLogSource.ENGINE -> listOf(

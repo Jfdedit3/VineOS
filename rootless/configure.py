@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.14-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.15-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 15")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 16")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -969,3 +969,97 @@ replace(prep, '        const size_t group = generated_rc.find(" wakelock context
         if (restart != std::string::npos)
             generated_rc.erase(restart, strlen("    onrestart restart audioserver\\n"));
         const size_t group = generated_rc.find(" wakelock context_hub\\n");""")
+
+# Android Q exports the lower-level HIDL API used by its generated
+# interfaces, even on builds without the newer generic helper.
+# See AOSP android10-release system/libhidl/transport/ServiceManagement.cpp.
+# sp<IBase> is a single pointer, returned indirectly on AArch64 because
+# its destructor is nontrivial. Retain at most the two audio objects
+# for the lifetime of the dedicated service process.
+replace(hal_cpp, "#include <android/log.h>", """#include <android/log.h>
+#include <cstdarg>
+#include <cstring>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>""")
+replace(hal_cpp, "using JoinFn = void (*)();", """using JoinFn = void (*)();
+struct QServiceRef {
+    void* ptr;
+    ~QServiceRef() {} // retain guest-owned references until process exit
+};
+static_assert(sizeof(QServiceRef) == sizeof(void*));
+using QGetFn = QServiceRef (*)(const std::string&, const std::string&, bool, bool);
+using QRegisterFn = int (*)(const QServiceRef&, const std::string&);
+const char* const kQGet =
+    "_ZN7android8hardware7details21getRawServiceInternalERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEESA_bb";
+const char* const kQRegister =
+    "_ZN7android8hardware7details25registerAsServiceInternalERKNS_2spINS_4hidl4base4V1_05IBaseEEERKNSt3__112basic_stringIcNSA_11char_traitsIcEENSA_9allocatorIcEEEE";
+
+// Keep a bounded, separate log: rotating guest logcat may lose the
+// actual HAL failure among thousands of repeating wait messages.
+void qlog(int priority, const char* fmt, ...) {
+    char line[768];
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(line, sizeof(line), fmt, args);
+    va_end(args);
+    __android_log_print(priority, "VineAudioHAL", "%s", line);
+    const int fd = open("/run/user/1000/audio-hal.log",
+                        O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (fd >= 0) {
+        struct stat st{};
+        if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size < 131072) {
+            dprintf(fd, "%s\\n", line);
+        }
+        close(fd);
+    }
+}""")
+replace(hal_cpp, "    signal(SIGPIPE, SIG_IGN);", """    const bool q = strcmp(argv[1], "--android-q") == 0;
+    const int first = q ? 2 : 1;
+    if (argc <= first) return 2;
+    if (q) qlog(ANDROID_LOG_INFO, "Android Q audio bridge 0.1.15 starting");
+    signal(SIGPIPE, SIG_IGN);""")
+replace(hal_cpp, '    if (!reg || !configure || !join) return 1;',
+        """    QGetFn qget = nullptr;
+    QRegisterFn qreg = nullptr;
+    if (q) {
+        qget = reinterpret_cast<QGetFn>(resolve(kQGet));
+        qreg = reinterpret_cast<QRegisterFn>(resolve(kQRegister));
+        qlog(ANDROID_LOG_INFO, "generic=%d Q get=%d Q register=%d configure=%d join=%d",
+            reg != nullptr, qget != nullptr, qreg != nullptr, configure != nullptr, join != nullptr);
+    }
+    if (!configure || !join || (!reg && !(qget && qreg))) {
+        if (q) qlog(ANDROID_LOG_ERROR, "Required HIDL API unavailable");
+        return 1;
+    }""")
+replace(hal_cpp, "    for (int i = 1; i < argc; ++i) {", "    for (int i = first; i < argc; ++i) {")
+replace(hal_cpp, '        const int status = reg(iface, iface, "default");',
+        """        int status = -1;
+        if (q && qget && qreg) {
+            // Only the two fixed, locally supplied audio implementations.
+            if (iface != "android.hardware.audio@4.0::IDevicesFactory" &&
+                iface != "android.hardware.audio.effect@4.0::IEffectsFactory") return 2;
+            qlog(ANDROID_LOG_INFO, "Loading Q passthrough %s", iface.c_str());
+            const QServiceRef service = qget(iface, "default", false, true);
+            if (service.ptr) status = qreg(service, "default");
+            else qlog(ANDROID_LOG_ERROR, "No local implementation: %s", iface.c_str());
+        } else if (reg) {
+            status = reg(iface, iface, "default");
+        }
+        if (q) qlog(status == 0 ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR,
+                    "%s/default registration status=%d", iface.c_str(), status);""")
+replace(hal_cpp, "    if (registered == 0) return 1;",
+        """    if (q) qlog(ANDROID_LOG_INFO, "Registered %d of %d audio interfaces", registered, argc - first);
+    if (registered == 0) return 1;""")
+replace(prep, '    if (android_q && own_audio_hal) {\\n        const size_t restart'.replace("\\n", "\n"),
+        """    if (android_q && own_audio_hal) {
+        const std::string audio_exec = "/vendor/bin/hw/vine_hal_service ";
+        const size_t audio_at = generated_rc.find(audio_exec);
+        if (audio_at != std::string::npos)
+            generated_rc.insert(audio_at + audio_exec.size(), "--android-q ");
+        generated_rc = with_service_option(generated_rc, "vendor.audio-hal", "stdio_to_kmsg");
+        const size_t restart""")
+replace(instance_cpp, '    for (const char* name : {"guest-boot.log", "guest-boot.log.1", "guest-boot.log.2"})',
+        '    for (const char* name : {"guest-boot.log", "guest-boot.log.1", "guest-boot.log.2", "audio-hal.log"})')
+replace(manager, '                    "run/guest-boot.log.2",',
+        '                    "run/audio-hal.log",\n                    "run/guest-boot.log.2",')
