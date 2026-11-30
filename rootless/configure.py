@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.8-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.9-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 9")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 10")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -484,3 +484,29 @@ replace(main_activity, "                val importError by vm.importError.collec
         "                val importError by vm.importError.collectAsStateWithLifecycle()\n                val imageImportProgress by vm.imageImportProgress.collectAsStateWithLifecycle()")
 replace(main_activity, "                    onImportRom = vm::importLocalRom,",
         "                    onImportRom = vm::importLocalRom,\n                    onImportImages = vm::importImages,\n                    imageImportProgress = imageImportProgress,\n                    onCancelImageImport = vm::cancelImageImport,")
+
+# Android Q second-stage init constructs std::string arguments directly from
+# getenv("INIT_STARTED_AT") and getenv("INIT_SELINUX_TOOK"). Unlike newer
+# init implementations it cannot tolerate missing first-stage timing variables.
+# Supply timing metadata only; this does not change host or guest SELinux.
+replace(instance_cpp, """    const auto env = guest_env();
+
+    int report[2];""",
+        """    auto env = guest_env();
+    auto ensure_env = [&env](const std::string& key, const std::string& value) {
+        const std::string prefix = key + "=";
+        auto found = std::find_if(env.begin(), env.end(), [&](const std::string& entry) {
+            return entry.rfind(prefix, 0) == 0;
+        });
+        if (found == env.end()) env.push_back(prefix + value);
+        else if (found->size() == prefix.size()) *found = prefix + value;
+    };
+    ensure_env("INIT_STARTED_AT", std::to_string(monotonic_ms()));
+    // No first-stage SELinux loading is performed by this container.
+    ensure_env("INIT_SELINUX_TOOK", "0");
+
+    int report[2];""")
+replace(native_test, '  echo "init PATH=$guest_path" >> "$run/../init-env.txt"',
+        '  echo "init PATH=$guest_path" >> "$run/../init-env.txt"\n  echo "INIT_STARTED_AT=$INIT_STARTED_AT INIT_SELINUX_TOOK=$INIT_SELINUX_TOOK" >> "$run/../init-env.txt"\n  [ -n "$INIT_STARTED_AT" ] && [ -n "$INIT_SELINUX_TOOK" ] || exit 4')
+replace(native_test, '    check("/system/bin" in read(os.path.join(W, "init-env.txt")), "init gets the guest PATH")',
+        '    check("/system/bin" in read(os.path.join(W, "init-env.txt")), "init gets the guest PATH")\n    check("INIT_SELINUX_TOOK=0" in read(os.path.join(W, "init-env.txt")), "legacy init receives first-stage timing metadata")')
