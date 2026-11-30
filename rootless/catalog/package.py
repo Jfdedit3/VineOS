@@ -67,48 +67,73 @@ if os.environ.get("GH_TOKEN"):
             print("Reusing verified published asset")
             raise SystemExit(0)
 
-def fetch_archive(record, archive, direct):
-    for attempt in range(1, 7):
-        if archive.exists() and archive.stat().st_size == record["size"]:
-            if sha(archive) == record["id"]:
-                return
-            archive.unlink()
-        if archive.exists() and archive.stat().st_size > record["size"]:
-            archive.unlink()
-        offset = archive.stat().st_size if archive.exists() else 0
-        print(f"Download attempt {attempt}/6; resume at {offset} bytes", flush=True)
-        result = subprocess.run(
-            ["curl", "--fail", "--location", "--connect-timeout", "25",
-             "--max-time", "300", "--speed-time", "40", "--speed-limit", "1024",
-             "--proto", "=https", "--proto-redir", "=https",
-             "--continue-at", "-", "-o", str(archive), direct], check=False)
-        if archive.exists() and archive.stat().st_size == record["size"]:
-            if sha(archive) == record["id"]:
-                return
-            archive.unlink()
-        elif result.returncode in (33, 36, 22) and offset:
-            # Mirror rejected a range request; restart instead of appending wrong data.
-            archive.unlink(missing_ok=True)
-        if attempt < 6:
-            time.sleep(min(2 ** attempt, 20))
+def verified(record, archive):
+    return archive.is_file() and archive.stat().st_size == record["size"] and sha(archive) == record["id"]
+
+cache = BASE / ".rom-cache" / spec["key"]
+cache.mkdir(parents=True, exist_ok=True)
+
+def fetch_archive(kind):
+    record = spec[kind]
+    archive = cache / (kind + ".zip")
+    if verified(record, archive):
+        print(f"{kind}: reusing SHA-256 verified cache", flush=True)
+        return archive
+    archive.unlink(missing_ok=True)
+    part = cache / (kind + ".part")
+    control = cache / (kind + ".part.aria2")
+    project = spec.get("sourceProject", "waydroid")
+    if project not in ("waydroid", "waydroid-atv"):
+        raise ValueError("Unknown source project")
+    prefix = f"https://sourceforge.net/projects/{project}/files/"
+    url = record["url"]
+    if not url.startswith(prefix + "images/") or not url.endswith("/download"):
+        raise ValueError("Unexpected OTA source")
+    relative = url[len(prefix):-len("/download")]
+    direct = f"https://downloads.sourceforge.net/project/{project}/{relative}"
+    mirrors = [f"https://{host}.dl.sourceforge.net/project/{project}/{relative}"
+               for host in ("netix", "pilotfiber", "phoenixnap", "master")]
+    for attempt, seconds in enumerate((480, 360), 1):
+        print(f"{kind}: parallel mirror download {attempt}/2", flush=True)
+        try:
+            subprocess.run(
+                ["aria2c", "--no-conf", "--check-certificate=true",
+                 "--continue=true", "--allow-overwrite=true",
+                 "--auto-file-renaming=false", "--file-allocation=none",
+                 "--max-connection-per-server=4", "--split=8",
+                 "--min-split-size=8M", "--connect-timeout=15",
+                 "--timeout=30", "--lowest-speed-limit=16K",
+                 "--max-tries=3", "--retry-wait=2",
+                 "--summary-interval=20", "--download-result=hide",
+                 "--checksum=sha-256=" + record["id"],
+                 "--dir=" + str(cache), "--out=" + part.name,
+                 *([direct] + mirrors if attempt == 1 else mirrors[::-1] + [direct])],
+                check=False, timeout=seconds)
+        except subprocess.TimeoutExpired:
+            print(f"{kind}: mirror attempt timed out", flush=True)
+        if verified(record, part):
+            part.replace(archive)
+            control.unlink(missing_ok=True)
+            print(f"{kind}: archive verified ({record['size']} bytes)", flush=True)
+            return archive
+        # A partial aria2 file can be sparse; only resume with its own control
+        # file. Never pass it to curl or cache it as a complete archive.
+        if not control.exists():
+            part.unlink(missing_ok=True)
+    part.unlink(missing_ok=True)
+    control.unlink(missing_ok=True)
     raise RuntimeError("Unable to download complete verified archive: " + record["filename"])
+
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=2) as pool:
+    downloads = {kind: pool.submit(fetch_archive, kind) for kind in ("system", "vendor")}
+    archives = {kind: future.result() for kind, future in downloads.items()}
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
     images = {}
     for kind in ("system", "vendor"):
-        record = spec[kind]
-        archive = work / (kind + ".zip")
-        # Use the same verified official Waydroid archive as the OTA entry.
-        url = record["url"]
-        project = spec.get("sourceProject", "waydroid")
-        if project not in ("waydroid", "waydroid-atv"):
-            raise ValueError("Unknown source project")
-        prefix = f"https://sourceforge.net/projects/{project}/files/"
-        if not url.startswith(prefix + "images/"):
-            raise ValueError("Unexpected OTA source")
-        direct = url.replace(prefix, f"https://downloads.sourceforge.net/project/{project}/", 1).removesuffix("/download")
-        fetch_archive(record, archive, direct)
+        archive = archives[kind]
         name = kind + ".img"
         with zipfile.ZipFile(archive) as z:
             entries = [e for e in z.infolist() if Path(e.filename).name == name and not e.is_dir()]
@@ -123,7 +148,6 @@ with tempfile.TemporaryDirectory() as tmp:
                 if image.read(2) != b"\x53\xef":
                     raise ValueError("Community image is not raw ext4: " + name)
         images[name] = path
-        archive.unlink()
     hashes = {name: sha(path) for name, path in images.items()}
     manifest = {"kind": "waydroid", "displayName": display_name, "androidVersion": spec["version"],
                 "apiLevel": spec["api"], "description": desc, "supportedAbis": ["arm64-v8a"], "sha256": hashes}

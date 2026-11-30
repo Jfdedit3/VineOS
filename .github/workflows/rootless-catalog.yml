@@ -14,7 +14,7 @@ concurrency:
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       max-parallel: 5
@@ -22,10 +22,33 @@ jobs:
         rom: [a13-tv-vanilla, a16-phone-vanilla, a16-tv-vanilla]
     steps:
       - uses: actions/checkout@v7
+      - name: Install parallel downloader
+        run: sudo apt-get update -qq && sudo apt-get install -y aria2
+      - uses: actions/cache/restore@v4
+        id: system-cache
+        with:
+          path: rootless/catalog/.rom-cache/${{ matrix.rom }}/system.zip
+          key: rootless-system-${{ matrix.rom }}-${{ hashFiles('rootless/catalog/sources.json') }}
+      - uses: actions/cache/restore@v4
+        id: vendor-cache
+        with:
+          path: rootless/catalog/.rom-cache/${{ matrix.rom }}/vendor.zip
+          key: rootless-vendor-${{ matrix.rom }}-${{ hashFiles('rootless/catalog/sources.json') }}
       - name: Package verified community image
+        timeout-minutes: 21
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 rootless/catalog/package.py "${{ matrix.rom }}"
+      - uses: actions/cache/save@v4
+        if: ${{ always() && steps.system-cache.outputs.cache-hit != 'true' && hashFiles(format('rootless/catalog/.rom-cache/{0}/system.zip', matrix.rom)) != '' }}
+        with:
+          path: rootless/catalog/.rom-cache/${{ matrix.rom }}/system.zip
+          key: ${{ steps.system-cache.outputs.cache-primary-key }}
+      - uses: actions/cache/save@v4
+        if: ${{ always() && steps.vendor-cache.outputs.cache-hit != 'true' && hashFiles(format('rootless/catalog/.rom-cache/{0}/vendor.zip', matrix.rom)) != '' }}
+        with:
+          path: rootless/catalog/.rom-cache/${{ matrix.rom }}/vendor.zip
+          key: ${{ steps.vendor-cache.outputs.cache-primary-key }}
       - name: Upload ROM to existing release
         env:
           GH_TOKEN: ${{ github.token }}
