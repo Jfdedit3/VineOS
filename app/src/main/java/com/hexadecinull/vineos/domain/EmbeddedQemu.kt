@@ -186,7 +186,8 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
             KeyEvent.KEYCODE_BACK -> 0xff1b
             KeyEvent.KEYCODE_HOME -> 0xff50
             KeyEvent.KEYCODE_APP_SWITCH -> 0xff09
-            KeyEvent.KEYCODE_ENTER -> 0xff0d
+            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> 0xff0d
+            KeyEvent.KEYCODE_TAB -> 0xff09
             KeyEvent.KEYCODE_DEL -> 0xff08
             KeyEvent.KEYCODE_ESCAPE -> 0xff1b
             KeyEvent.KEYCODE_DPAD_UP -> 0xff52

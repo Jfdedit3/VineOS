@@ -169,11 +169,17 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
 
     fun sendRecents() = sendAndroidKey(KeyEvent.KEYCODE_APP_SWITCH)
 
-    private fun sendAndroidKey(keycode: Int) {
+    fun sendKey(keycode: Int, down: Boolean) {
         val id = instanceId ?: return
-        vmManager.sendKey(id, keycode, true)
-        vmManager.sendKey(id, keycode, false)
+        vmManager.sendKey(id, keycode, down)
     }
+
+    fun tapKey(keycode: Int) {
+        sendKey(keycode, true)
+        sendKey(keycode, false)
+    }
+
+    private fun sendAndroidKey(keycode: Int) = tapKey(keycode)
 
     private fun resolveHandle(): Long? {
         if (instanceHandle != 0L) return instanceHandle

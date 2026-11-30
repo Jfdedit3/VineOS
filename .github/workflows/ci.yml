@@ -158,9 +158,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v0.3.6-alpha-${GITHUB_SHA:0:7}"
-          cp app/build/outputs/apk/debug/app-debug.apk VineOS-0.3.6-alpha-debug.apk
+          tag="v0.3.7-alpha-${GITHUB_SHA:0:7}"
+          cp app/build/outputs/apk/debug/app-debug.apk VineOS-0.3.7-alpha-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "$tag" --notes "Experimental embedded ARM64 QEMU. Boot on Android hardware is not yet validated."
           fi
-          gh release upload "$tag" VineOS-0.3.6-alpha-debug.apk --clobber
+          gh release upload "$tag" VineOS-0.3.7-alpha-debug.apk --clobber

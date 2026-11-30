@@ -1,5 +1,6 @@
 package com.hexadecinull.vineos.ui.screens
 
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -49,6 +50,7 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
     }
 
     var showLogs by remember { mutableStateOf(false) }
+    var showKeys by remember { mutableStateOf(true) }
     val clipboard = LocalClipboardManager.current
     if (showLogs) {
         AlertDialog(
@@ -67,6 +69,14 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
             onSurfaceReady = { surface -> vm.onSurfaceReady(surface) },
             onSurfaceDestroyed = { vm.onSurfaceDestroyed() },
             onTouch = vm::sendMultitouch,
+            onKey = { keycode, down ->
+                if (vm.isQemu) {
+                    vm.sendKey(keycode, down)
+                    true
+                } else {
+                    false
+                }
+            },
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -95,18 +105,34 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
             }
         }
         if (vm.isQemu) {
-            Text(vm.statusText, color = Color.White, modifier = Modifier.align(Alignment.TopCenter).padding(top = 60.dp))
+            Text(
+                vm.statusText,
+                color = Color.White,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 60.dp)
+                    .background(Color.Black.copy(alpha = 0.75f)).padding(4.dp),
+            )
         }
 
-        // Navigation bar overlay: back, home, recents
-        NavBar(
-            onBack = { vm.sendBack() },
-            onHome = { vm.sendHome() },
-            onRecents = { vm.sendRecents() },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp),
-        )
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (vm.isQemu) {
+                TextButton(
+                    onClick = { showKeys = !showKeys },
+                    modifier = Modifier.background(Color.Black.copy(alpha = 0.85f), CircleShape),
+                ) {
+                    Text(if (showKeys) "Hide boot keys" else "Show boot keys", color = Color.White)
+                }
+                if (showKeys) {
+                    BootKeys(onKey = vm::tapKey)
+                } else {
+                    NavBar(onBack = vm::sendBack, onHome = vm::sendHome, onRecents = vm::sendRecents)
+                }
+            } else {
+                NavBar(onBack = vm::sendBack, onHome = vm::sendHome, onRecents = vm::sendRecents)
+            }
+        }
 
         // Booting overlay
         if (vm.isBooting && !vm.isQemu) {
@@ -131,12 +157,22 @@ private fun GuestSurface(
     onSurfaceReady: (android.view.Surface) -> Unit,
     onSurfaceDestroyed: () -> Unit,
     onTouch: (FloatArray) -> Unit,
+    onKey: (Int, Boolean) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
     AndroidView(
         factory = { context ->
             SurfaceView(context).apply {
                 val touchSlots = TouchSlots()
+                isFocusable = true
+                isFocusableInTouchMode = true
+                setOnKeyListener { _, keycode, event ->
+                    if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+                        onKey(keycode, event.action == KeyEvent.ACTION_DOWN)
+                    } else {
+                        false
+                    }
+                }
                 holder.addCallback(object : SurfaceHolder.Callback {
                     override fun surfaceCreated(holder: SurfaceHolder) {
                         onSurfaceReady(holder.surface)
@@ -167,6 +203,7 @@ private fun GuestSurface(
                         else -> return@setOnTouchListener true
                     }
                     if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        view.requestFocus()
                         onTouch(touchSlots.update(emptyList()))
                     }
                     onTouch(touchSlots.update(contacts))
@@ -176,6 +213,34 @@ private fun GuestSurface(
         },
         modifier = modifier,
     )
+}
+
+@Composable
+private fun BootKeys(onKey: (Int) -> Unit) {
+    Column(
+        modifier = Modifier.background(Color.Black.copy(alpha = 0.85f), MaterialTheme.shapes.medium).padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BootKey("←", KeyEvent.KEYCODE_DPAD_LEFT, onKey)
+            BootKey("↑", KeyEvent.KEYCODE_DPAD_UP, onKey)
+            BootKey("↓", KeyEvent.KEYCODE_DPAD_DOWN, onKey)
+            BootKey("→", KeyEvent.KEYCODE_DPAD_RIGHT, onKey)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BootKey("Esc", KeyEvent.KEYCODE_ESCAPE, onKey)
+            BootKey("Tab", KeyEvent.KEYCODE_TAB, onKey)
+            BootKey("C", KeyEvent.KEYCODE_C, onKey)
+            BootKey("Enter ↵", KeyEvent.KEYCODE_ENTER, onKey)
+        }
+    }
+}
+
+@Composable
+private fun BootKey(label: String, keycode: Int, onKey: (Int) -> Unit) {
+    TextButton(onClick = { onKey(keycode) }) {
+        Text(label, color = Color.White)
+    }
 }
 
 @Composable

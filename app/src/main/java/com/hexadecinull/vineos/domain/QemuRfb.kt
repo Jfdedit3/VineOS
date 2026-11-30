@@ -11,6 +11,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.zip.CRC32
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** Minimal RFB 3.8 client over an app-private UNIX socket. Only raw rectangles are requested. */
 internal class QemuRfb(private val socket: LocalSocket, private val surface: () -> Surface?, private val fps: () -> Int) {
@@ -23,6 +25,10 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     private var lastY = 0
 
     @Volatile private var pointer = floatArrayOf(-1f, -1f)
+
+    @Volatile private var viewport: Viewport? = null
+
+    private data class Viewport(val left: Float, val top: Float, val width: Float, val height: Float)
 
     private var bitmap: Bitmap? = null
     private var frameSignature = -1L
@@ -175,7 +181,18 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
         }
         try {
             canvas.drawColor(Color.BLACK)
-            canvas.drawBitmap(frame, null, Rect(0, 0, canvas.width, canvas.height), null)
+            val scale = min(canvas.width.toFloat() / frame.width, canvas.height.toFloat() / frame.height)
+            val w = (frame.width * scale).roundToInt().coerceAtLeast(1)
+            val h = (frame.height * scale).roundToInt().coerceAtLeast(1)
+            val left = (canvas.width - w) / 2
+            val top = (canvas.height - h) / 2
+            viewport = Viewport(
+                left.toFloat() / canvas.width,
+                top.toFloat() / canvas.height,
+                w.toFloat() / canvas.width,
+                h.toFloat() / canvas.height,
+            )
+            canvas.drawBitmap(frame, null, Rect(left, top, left + w, top + h), null)
         } finally {
             target.unlockCanvasAndPost(canvas)
         }
@@ -188,8 +205,19 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
         val index = coordinates.indices.step(2).firstOrNull {
             it + 1 < coordinates.size && coordinates[it] >= 0 && coordinates[it + 1] >= 0
         }
-        val next = if (index == null) floatArrayOf(-1f, -1f) else floatArrayOf(coordinates[index], coordinates[index + 1])
         val old = pointer
+        val area = viewport
+        val next = if (index == null || area == null) {
+            floatArrayOf(-1f, -1f)
+        } else {
+            val x = (coordinates[index] - area.left) / area.width
+            val y = (coordinates[index + 1] - area.top) / area.height
+            if (old[0] < 0 && (x !in 0f..1f || y !in 0f..1f)) {
+                floatArrayOf(-1f, -1f)
+            } else {
+                floatArrayOf(x.coerceIn(0f, 1f), y.coerceIn(0f, 1f))
+            }
+        }
         pointer = next
         if ((old[0] < 0) != (next[0] < 0)) {
             val x = if (next[0] >= 0) next[0] else old[0]
