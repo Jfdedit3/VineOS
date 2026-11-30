@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.6-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.7-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 7")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 8")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -391,3 +391,95 @@ replace(native_test, '    print("[64-bit audio HAL kept]")',
     os.unlink(os.path.join(W, "init-poweroff"))
 
     print("[64-bit audio HAL kept]")""")
+
+# Local image import, independent of GitHub catalog.
+rom_repo = "app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt"
+rom_vm = "app/src/main/java/com/hexadecinull/vineos/ui/viewmodel/ROMsViewModel.kt"
+main_activity = "app/src/main/java/com/hexadecinull/vineos/MainActivity.kt"
+replace(rom_repo, "    private fun readVromManifest(vromFile: File): VromManifestEntry {", """    suspend fun importImages(system: Uri, vendor: Uri, name: String, version: String, api: Int,
+                             progress: (String) -> Unit): Result<ROMImage> = withContext(Dispatchers.IO) {
+        val id = "local-" + UUID.randomUUID().toString()
+        val part = File(romsDir, "$id.vrom.part")
+        val dest = File(romsDir, "$id.vrom")
+        try {
+            require(name.isNotBlank() && name.length <= 80 && system != vendor)
+            LocalImageImporter.pack(context, system, vendor, name, version, api, part, progress)
+            val hash = hashFile(part)
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            check(part.renameTo(dest)) { "Could not save ROM" }
+            val rom = ROMImage(id = id, displayName = name, androidVersion = version,
+                apiLevel = api, description = "Imported ARM64 images — experimental",
+                downloadUrl = "", sha256 = hash, sizeBytes = dest.length(),
+                supportedAbis = listOf("arm64-v8a"), has32BitSupport = false,
+                releaseDate = "", isLocal = true, localPath = dest.absolutePath,
+                isDownloaded = true, downloadState = ROMDownloadState.READY)
+            val entries = _localRoms.value + rom
+            val atomic = android.util.AtomicFile(localRomsFile)
+            val stream = atomic.startWrite()
+            try {
+                stream.write(json.encodeToString(entries).toByteArray(Charsets.UTF_8))
+                atomic.finishWrite(stream)
+            } catch (e: Exception) {
+                atomic.failWrite(stream)
+                throw e
+            }
+            _localRoms.value = entries
+            Result.success(rom)
+        } catch (e: Exception) {
+            part.delete()
+            dest.delete()
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Result.failure(e)
+        }
+    }
+
+    private fun readVromManifest(vromFile: File): VromManifestEntry {""")
+replace(rom_repo, "import kotlinx.coroutines.Dispatchers", "import kotlinx.coroutines.ensureActive\nimport kotlinx.coroutines.Dispatchers")
+replace(rom_vm, "    // No grace period", """    private val _imageImportProgress = MutableStateFlow<String?>(null)
+    val imageImportProgress: StateFlow<String?> = _imageImportProgress.asStateFlow()
+    private var imageImportJob: kotlinx.coroutines.Job? = null
+
+    fun importImages(system: Uri, vendor: Uri, name: String, version: String, api: Int) {
+        if (imageImportJob?.isActive == true) return
+        _imageImportProgress.value = "Preparing import"
+        imageImportJob = viewModelScope.launch {
+            try {
+                romRepo.importImages(system, vendor, name, version, api) {
+                    _imageImportProgress.value = it
+                }.onFailure { _importError.value = it.message ?: "Image import failed" }
+            } finally {
+                _imageImportProgress.value = null
+            }
+        }
+    }
+
+    fun cancelImageImport() {
+        imageImportJob?.cancel()
+    }
+
+    // No grace period""")
+replace(roms_screen, "    onImportRom: (Uri) -> Unit,",
+        "    onImportRom: (Uri) -> Unit,\n    onImportImages: (Uri, Uri, String, String, Int) -> Unit,\n    imageImportProgress: String?,\n    onCancelImageImport: () -> Unit,")
+replace(roms_screen, "    LaunchedEffect(importError) {", """    var showImageImport by remember { mutableStateOf(false) }
+    if (showImageImport) LocalImageImportDialog(onDismiss = { showImageImport = false }, onImport = onImportImages)
+
+    LaunchedEffect(importError) {""")
+replace(roms_screen, "                actions = {\n                    IconButton(onClick = { pickRomLauncher.launch(arrayOf(\"*/*\")) }) {",
+        "                actions = {\n                    TextButton(enabled = imageImportProgress == null, onClick = { showImageImport = true }) { Text(\"Import images\") }\n                    IconButton(enabled = imageImportProgress == null, onClick = { pickRomLauncher.launch(arrayOf(\"*/*\")) }) {")
+replace(roms_screen, "            if (roms.isEmpty()) {",
+        """            if (imageImportProgress != null) {
+                item {
+                    ElevatedCard {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            Text(imageImportProgress)
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            TextButton(onClick = onCancelImageImport) { Text("Cancel import") }
+                        }
+                    }
+                }
+            }
+            if (roms.isEmpty()) {""")
+replace(main_activity, "                val importError by vm.importError.collectAsStateWithLifecycle()",
+        "                val importError by vm.importError.collectAsStateWithLifecycle()\n                val imageImportProgress by vm.imageImportProgress.collectAsStateWithLifecycle()")
+replace(main_activity, "                    onImportRom = vm::importLocalRom,",
+        "                    onImportRom = vm::importLocalRom,\n                    onImportImages = vm::importImages,\n                    imageImportProgress = imageImportProgress,\n                    onCancelImageImport = vm::cancelImageImport,")
