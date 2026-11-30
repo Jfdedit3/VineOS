@@ -1,0 +1,5 @@
+# Legacy Android porting candidates
+
+The supported/downloadable Waydroid catalog is unchanged. Android 9.0 and 8.1 are available upstream as ReDroid container images (https://github.com/remote-android/redroid-doc, redroid/redroid:9.0.0-latest and 8.1.0-latest). Android 7.1.2 r39 ARM64 Anbox images were documented at https://linmob.net/anbox-on-the-pinephone/; the current availability and integrity of the historical image have not been verified. See https://github.com/anbox/anbox/blob/master/docs/build-android.md for building Anbox images.
+
+None of these is a Waydroid VROM supported by the pinned Wayondroid engine. ReDroid requires a distinct init/rootfs layout and display integration; Anbox predates the modern vendor split and requires a different graphics bridge. Before enabling downloads, implement per-version preparation, binder compatibility, display and input, validate the artifact architecture and Android version, and demonstrate successful rootless boot. Do not reuse the existing Waydroid system/vendor preparation blindly. No QEMU fallback. No fake download URLs or ROM manifest entries.

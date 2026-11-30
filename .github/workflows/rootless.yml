@@ -48,10 +48,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="rootless-v0.1.1-${GITHUB_SHA:0:7}"
-          cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineRootless-0.1.1-debug.apk
+          tag="rootless-v0.1.2-${GITHUB_SHA:0:7}"
+          cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineRootless-0.1.2-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.1" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Android 11 experimental 64-bit preparation and persisted crash logs; Android 13 unchanged. No QEMU system emulation. Source and build configuration are on the rootless branch."
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.2" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Android 11 experimental preparation and crash logs retained; legacy Android 9, 8.1 and 7.1.2 porting candidates listed separately. No QEMU system emulation. Source and build configuration are on the rootless branch."
           fi
-          gh release upload "$tag" VineRootless-0.1.1-debug.apk --clobber
+          gh release upload "$tag" VineRootless-0.1.2-debug.apk --clobber
 

@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.1-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.2-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 2")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 3")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -81,3 +81,53 @@ replace(detail, "            if (showDiagnostics) {\n                Surface(",
                     }
                 }
                 Surface(""")
+
+# Legacy versions are visible as porting candidates, never offered as bootable
+# VROMs until an engine adapter actually exists.
+roms_screen = "app/src/main/java/com/hexadecinull/vineos/ui/screens/ROMsScreen.kt"
+replace(roms_screen, "import androidx.compose.ui.Modifier",
+        "import androidx.compose.ui.Modifier\nimport androidx.compose.ui.platform.LocalUriHandler")
+replace(roms_screen, '    val hostAbis = remember { Build.SUPPORTED_ABIS.toList() }',
+        '    val uriHandler = LocalUriHandler.current\n    val hostAbis = remember { Build.SUPPORTED_ABIS.toList() }')
+replace(roms_screen, """        if (roms.isEmpty()) {
+            ROMsEmptyState(modifier = Modifier.fillMaxSize().padding(innerPadding))
+            return@Scaffold
+        }
+
+""", "")
+replace(roms_screen, """            items(roms, key = { it.id }) { rom ->""", """            if (roms.isEmpty()) {
+                item { Text("No downloadable ROMs. Check your internet connection.") }
+            }
+            items(roms, key = { it.id }) { rom ->""")
+replace(roms_screen, """                    onClick = { onROMDetail(rom) },
+                )
+            }
+        }
+    }
+}""", """                    onClick = { onROMDetail(rom) },
+                )
+            }
+            item {
+                Text("Legacy Android — porting required", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "These source images cannot yet boot in VineOS. No ROM download or instance creation is enabled.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            items(listOf("9.0" to "ReDroid", "8.1" to "ReDroid", "7.1.2" to "Anbox")) { (version, source) ->
+                ElevatedCard {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text("Android $version", style = MaterialTheme.typography.titleMedium)
+                        Text("$source · ARM64 · Not yet supported")
+                        TextButton(onClick = {
+                            uriHandler.openUri(
+                                if (source == "ReDroid") "https://github.com/remote-android/redroid-doc"
+                                else "https://github.com/anbox/anbox/blob/master/docs/build-android.md"
+                            )
+                        }) { Text("Upstream project") }
+                    }
+                }
+            }
+        }
+    }
+}""")
