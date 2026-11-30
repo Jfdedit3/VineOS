@@ -92,18 +92,21 @@ fun VMDisplayScreen(instanceId: String, onBack: () -> Unit, modifier: Modifier =
             TextButton(onClick = vm::stop) { Text("Stop", color = Color.White) }
             if (vm.isQemu) {
                 TextButton(onClick = {
-                    vm.setFps(when (vm.displayFps) {
+                    val nextFps = when (vm.displayFps) {
                         5 -> 15
                         15 -> 30
                         else -> 5
-                    })
+                    }
+                    vm.setFps(nextFps)
                 }) { Text("${vm.displayFps} FPS", color = Color.White) }
-            } else for (fps in listOf(30, 60, 120)) {
-                FilterChip(
-                    selected = vm.displayFps == fps,
-                    onClick = { vm.setFps(fps) },
-                    label = { Text("$fps FPS cap") },
-                )
+            } else {
+                for (fps in listOf(30, 60, 120)) {
+                    FilterChip(
+                        selected = vm.displayFps == fps,
+                        onClick = { vm.setFps(fps) },
+                        label = { Text("$fps FPS cap") },
+                    )
+                }
             }
         }
         vm.displayError?.let { message ->

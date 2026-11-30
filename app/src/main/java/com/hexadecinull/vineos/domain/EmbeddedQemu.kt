@@ -126,12 +126,13 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                     "VirGL" -> "virtio-gpu-gl-pci"
                     else -> "virtio-gpu-pci"
                 }
+                val displayMode = if (gpu == "2D") "none" else "egl-headless,rendernode=${renderNode?.absolutePath}"
                 command += listOf(
                     "-device", gpuDevice, "-device", "qemu-xhci,id=usb-bus",
                     "-device", "usb-tablet,bus=usb-bus.0", "-device", "usb-kbd,bus=usb-bus.0",
                     "-device", "usb-mouse,bus=usb-bus.0", "-device", "virtio-serial",
                     "-device", "virtio-rng-pci", "-device", "virtio-net-pci,netdev=net0",
-                    "-netdev", "user,id=net0", "-display", if (gpu == "2D") "none" else "egl-headless,rendernode=${renderNode?.absolutePath}",
+                    "-netdev", "user,id=net0", "-display", displayMode,
                     "-vnc", "unix:${socketFile.absolutePath}", "-monitor", "none", "-serial", "file:serial.log",
                 )
                 val builder = ProcessBuilder(command).directory(directory).redirectErrorStream(true).redirectOutput(log)
