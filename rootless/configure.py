@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.17-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.18-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 18")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 19")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -1063,3 +1063,50 @@ replace(instance_cpp, '    for (const char* name : {"guest-boot.log", "guest-boo
         '    for (const char* name : {"guest-boot.log", "guest-boot.log.1", "guest-boot.log.2", "audio-hal.log"})')
 replace(manager, '                    "run/guest-boot.log.2",',
         '                    "run/audio-hal.log",\n                    "run/guest-boot.log.2",')
+
+
+# Q reached Java BOOT_COMPLETED handlers, but its camera binder service
+# is absent. Capture the binary ABI, init service state, and independent
+# boot marker without pretending to provide a camera or touching host /acct.
+replace(prep, '    if (!mkdirs_or_fail(product_init, error) || !write_mode(product_init + "/vine-rootless.rc", generated_rc, 0644, error)) return false;',
+        """    if (android_q) {
+        const auto camera = read_file_prefix(R + "/system/bin/cameraserver", 5);
+        const char* abi = "missing or invalid ELF";
+        if (camera && camera->size() == 5 && camera->compare(0, 4, "\\x7f" "ELF") == 0) {
+            abi = (*camera)[4] == 1 ? "ELF32" : ((*camera)[4] == 2 ? "ELF64" : "unknown ELF class");
+        }
+        const bool camera_rc = is_regular_file(R + "/system/etc/init/cameraserver.rc");
+        const std::string camera_diag = std::string("cameraserver ABI: ") + abi +
+            "\\nstandard cameraserver.rc present after preparation: " + (camera_rc ? "yes" : "no") + "\\n";
+        // Optional diagnostics must never prevent an otherwise viable boot.
+        if (!write_file(l.run + "/camera-abi.log", camera_diag))
+            fprintf(stderr, "Android Q camera ABI diagnostics unavailable\\n");
+        fprintf(stderr, "%s", camera_diag.c_str());
+        generated_rc += "\\nservice vine_cameralog /system/bin/logcat -b main -b system -b crash -v threadtime -f /run/user/1000/camera-boot.log -r 128 -n 1 CameraService:V CameraProviderManager:V cameraserver:V CameraBase:W AndroidRuntime:E linker:E DEBUG:E init:W *:S\\n"
+                        "    class core\\n"
+                        "    user root\\n"
+                        "    group root log readproc\\n"
+                        "    disabled\\n"
+                        "    oneshot\\n"
+                        "\\non property:init.svc.logd=running\\n"
+                        "    start vine_cameralog\\n"
+                        "\\non property:sys.boot_completed=1\\n"
+                        "    write /run/user/1000/boot-status.log sys.boot_completed=1\\n"
+                        "\\non property:init.svc.cameraserver=running\\n"
+                        "    write /run/user/1000/camera-state.log running\\n"
+                        "\\non property:init.svc.cameraserver=stopped\\n"
+                        "    write /run/user/1000/camera-state.log stopped\\n"
+                        "\\non property:init.svc.cameraserver=restarting\\n"
+                        "    write /run/user/1000/camera-state.log restarting\\n";
+    }
+    if (!mkdirs_or_fail(product_init, error) || !write_mode(product_init + "/vine-rootless.rc", generated_rc, 0644, error)) return false;""")
+replace(instance_cpp, '    for (const char* name : {"guest-boot.log", "guest-boot.log.1", "guest-boot.log.2", "audio-hal.log"})',
+        '    for (const char* name : {"guest-boot.log", "guest-boot.log.1", "guest-boot.log.2", "audio-hal.log", "camera-abi.log", "camera-state.log", "camera-boot.log", "camera-boot.log.1", "boot-status.log"})')
+replace(manager, '                    "run/audio-hal.log",',
+        '                    "run/audio-hal.log",\n                    "run/camera-abi.log",\n                    "run/camera-state.log",\n                    "run/camera-boot.log",\n                    "run/camera-boot.log.1",\n                    "run/boot-status.log",')
+replace(native_test, '    check("service vine_bootlog" in read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc")),',
+        """    qrc = read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc"))
+    check("service vine_cameralog" in qrc and
+          "on property:sys.boot_completed=1\\n    write /run/user/1000/boot-status.log sys.boot_completed=1" in qrc,
+          "Q camera diagnostics and actual boot property trigger")
+    check("service vine_bootlog" in read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc")),""")
