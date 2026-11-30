@@ -48,10 +48,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="rootless-v0.1.3-${GITHUB_SHA:0:7}"
-          cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineRootless-0.1.3-debug.apk
+          tag="rootless-v0.1.4-${GITHUB_SHA:0:7}"
+          cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineRootless-0.1.4-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.3" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Restores verified Rootless APK updates and preserves initial Android 11 crash diagnostics. No QEMU system emulation. Source and build configuration are on the rootless branch."
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.4" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Fixes legacy guest ABI properties and preserves BoringSSL 64-bit tests; Android 11 boot remains experimental. No QEMU system emulation. Source and build configuration are on the rootless branch."
           fi
-          gh release upload "$tag" VineRootless-0.1.3-debug.apk --clobber
+          gh release upload "$tag" VineRootless-0.1.4-debug.apk --clobber
 
+  native-abi-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: yoro1836/wayondroid
+          ref: 99f64b19a62500f03ee3b82175fe06ebcf54299c
+          path: rootless-engine
+          persist-credentials: false
+      - name: Apply downstream changes
+        run: python3 rootless/configure.py rootless-engine
+      - name: Native rootless tests
+        run: bash rootless-engine/app/src/main/cpp/tests/native/run_rootless_tests.sh

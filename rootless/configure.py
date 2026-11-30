@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.3-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.4-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 4")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 5")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -165,3 +165,83 @@ replace(manager, '                            val count = input.length().coerceA
                             val count = input.length().coerceAtMost(16384L).toInt()""")
 replace(manager, '                            String(bytes, Charsets.UTF_8)',
         '                            first + String(bytes, Charsets.UTF_8)')
+
+# Android 11 also loads unqualified ABI properties and partition default.prop
+# files. Repair guest ABI advertisement, not the cryptographic self-tests.
+prep = "app/src/main/cpp/rootless/rootless_prep.cpp"
+replace(prep, """        // ro.<partition>.product.cpu.abilist[32], partition in [a-z]*
+        size_t p = 3;
+        while (key.rfind("ro.", 0) == 0 && p < key.size() && key[p] >= 'a' && key[p] <= 'z') ++p;
+        const std::string rest = key.rfind("ro.", 0) == 0 ? key.substr(p) : "";
+        if (rest == ".product.cpu.abilist") line = key + "=arm64-v8a";
+        else if (rest == ".product.cpu.abilist32") line = key + "=";
+        else if (key == "ro.zygote") line = "ro.zygote=zygote64";""",
+        """        // Both ro.product.cpu.* and ro.<partition>.product.cpu.* are used.
+        const size_t cpu = key.find(".product.cpu.");
+        const std::string rest = key.rfind("ro.", 0) == 0 && cpu != std::string::npos
+                                 ? key.substr(cpu) : "";
+        if (rest == ".product.cpu.abilist" || rest == ".product.cpu.abilist64" ||
+            rest == ".product.cpu.abi") line = key + "=arm64-v8a";
+        else if (rest == ".product.cpu.abilist32" || rest == ".product.cpu.abi2") line = key + "=";
+        else if (key == "ro.zygote") line = "ro.zygote=zygote64";""")
+replace(prep, """    const bool own_audio_hal = !o.host_has_32bit && is_regular_file(hal_service) &&
+                               is_elf32(R + "/vendor/bin/hw/android.hardware.audio.service");
+    if (!o.host_has_32bit) {
+        for (const char* f : {"/system/build.prop", "/vendor/build.prop", "/vendor/odm/etc/build.prop"}) {
+            const auto text = read_file(R + f);
+            if (!text) continue;
+            const std::string edited = props_64bit_only(*text);
+            if (edited != *text && !write_mode(R + f, edited, 0644, error)) return false;
+        }""",
+        """    // The ARM64-only tawcroot loader cannot run this ELF32 program even
+    // when the physical phone advertises AArch32. Detect mixed legacy images
+    // directly as well as respecting the caller's requested ABI mode.
+    const bool legacy_mixed = is_elf32(R + "/system/bin/boringssl_self_test32");
+    const bool guest_64_only = !o.host_has_32bit || legacy_mixed;
+    const bool own_audio_hal = guest_64_only && is_regular_file(hal_service) &&
+                               is_elf32(R + "/vendor/bin/hw/android.hardware.audio.service");
+    if (guest_64_only) {
+        fprintf(stderr, "Guest ABI policy: arm64-v8a only (legacy mixed image: %s)\\n", legacy_mixed ? "yes" : "no");
+        for (const char* f : {
+                 "/system/etc/prop.default", "/prop.default", "/default.prop",
+                 "/system/build.prop", "/system/system_ext/build.prop", "/system_ext/build.prop",
+                 "/vendor/default.prop", "/vendor/build.prop", "/vendor/odm/etc/build.prop",
+                 "/vendor/odm/default.prop", "/vendor/odm/build.prop",
+                 "/odm/etc/build.prop", "/odm/default.prop", "/odm/build.prop",
+                 "/system/product/build.prop", "/product/build.prop", "/factory/factory.prop"}) {
+            // Do not follow a guest absolute symlink into the host. The
+            // physical system/product and system/system_ext paths are above.
+            const std::string path = R + f;
+            struct stat st{};
+            if (lstat(path.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) continue;
+            const auto text = read_file(path);
+            if (!text) continue;
+            std::string edited = props_64bit_only(*text);
+            if (legacy_mixed && strcmp(f, "/system/build.prop") == 0) {
+                // Older releases may not declare the global keys in this file.
+                // All other loaded property files are normalized as well.
+                if (!edited.empty() && edited.back() != '\\n') edited += '\\n';
+                const std::pair<const char*, const char*> required[] = {
+                    {"ro.product.cpu.abilist", "arm64-v8a"},
+                    {"ro.product.cpu.abilist64", "arm64-v8a"},
+                    {"ro.product.cpu.abilist32", ""},
+                    {"ro.zygote", "zygote64"},
+                };
+                for (const auto& [key, value] : required) {
+                    const std::string prefix = std::string(key) + "=";
+                    if (edited.rfind(prefix, 0) != 0 && edited.find("\\n" + prefix) == std::string::npos)
+                        edited += prefix + value + "\\n";
+                }
+            }
+            if (edited != *text) {
+                if (!write_mode(path, edited, 0644, error)) return false;
+                fprintf(stderr, "Normalized guest ABI properties: %s\\n", f);
+            }
+        }""")
+
+# Extend upstream native integration fixture with the old global properties.
+native_test = "app/src/main/cpp/tests/native/test_rootless.py"
+replace(native_test, '        "ro.system.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\\n"',
+        '        "ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\\n"\n        "ro.product.cpu.abilist32=armeabi-v7a,armeabi\\n"\n        "ro.system.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\\n"')
+replace(native_test, '    check("ro.system.product.cpu.abilist=arm64-v8a\\n" in prop',
+        '    check("ro.product.cpu.abilist=arm64-v8a\\n" in prop and "ro.product.cpu.abilist32=\\n" in prop, "global ABI props: " + prop)\n    check("ro.system.product.cpu.abilist=arm64-v8a\\n" in prop')
