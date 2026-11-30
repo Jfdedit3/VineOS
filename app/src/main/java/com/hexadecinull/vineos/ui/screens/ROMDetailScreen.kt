@@ -104,6 +104,9 @@ fun ROMDetailScreen(
         ) {
             Text(rom.description, style = MaterialTheme.typography.bodyLarge)
 
+            if (rom.backend == "qemu-x86-iso") {
+                Text("Legacy Android-x86 installer. Offline by default. Cross-architecture software emulation may be slow.")
+            }
             if (rom.backend in listOf("qemu-iso", "qemu-windows")) {
                 DetailRow("System version", rom.androidVersion)
                 Text("ARM64 installer. A persistent virtual disk is created for each instance. Boot is experimental.")

@@ -112,6 +112,54 @@
       "sizeBytes": 0,
       "releaseDate": "2024-09-12",
       "backend": "qemu-iso"
+    },
+    {
+      "id": "android-x86-51-rc1",
+      "displayName": "Android 5.1.1 (Android-x86)",
+      "androidVersion": "5.1.1",
+      "apiLevel": 22,
+      "description": "Archived Android-x86 installer. Cross-architecture TCG on ARM64, experimental and potentially slow. Network disabled by default for this obsolete guest.",
+      "downloadUrl": "https://downloads.sourceforge.net/project/android-x86/Release%205.1/android-x86-5.1-rc1.iso",
+      "sha256": "b0d5470b88a030ebc7715a3bdabb9ca7c5dad8b476430a98f3c0fb668e041a6d",
+      "sizeBytes": 0,
+      "supportedAbis": [
+        "x86"
+      ],
+      "has32BitSupport": true,
+      "releaseDate": "2015-10-06",
+      "backend": "qemu-x86-iso"
+    },
+    {
+      "id": "android-x86-71-r5",
+      "displayName": "Android 7.1.2 (Android-x86)",
+      "androidVersion": "7.1.2",
+      "apiLevel": 25,
+      "description": "Archived Android-x86 installer. Cross-architecture TCG on ARM64, experimental and potentially slow. Network disabled by default for this obsolete guest.",
+      "downloadUrl": "https://downloads.sourceforge.net/project/android-x86/Release%207.1/android-x86_64-7.1-r5.iso",
+      "sha256": "43ef7d7a44c2765bd35e2ed9c441fceda43741f152bb6384bcec16edce0eaa25",
+      "sizeBytes": 0,
+      "supportedAbis": [
+        "x86_64"
+      ],
+      "has32BitSupport": false,
+      "releaseDate": "2021-02-14",
+      "backend": "qemu-x86-iso"
+    },
+    {
+      "id": "android-x86-90-r2",
+      "displayName": "Android 9.0 (Android-x86)",
+      "androidVersion": "9.0",
+      "apiLevel": 28,
+      "description": "Archived Android-x86 installer. Cross-architecture TCG on ARM64, experimental and potentially slow. Network disabled by default for this obsolete guest.",
+      "downloadUrl": "https://downloads.sourceforge.net/project/android-x86/Release%209.0/android-x86_64-9.0-r2.iso",
+      "sha256": "f7eb8fc56f29ad5432335dc054183acf086c539f3990f0b6e9ff58bd6df4604e",
+      "sizeBytes": 0,
+      "supportedAbis": [
+        "x86_64"
+      ],
+      "has32BitSupport": false,
+      "releaseDate": "2020-03-25",
+      "backend": "qemu-x86-iso"
     }
   ]
 }

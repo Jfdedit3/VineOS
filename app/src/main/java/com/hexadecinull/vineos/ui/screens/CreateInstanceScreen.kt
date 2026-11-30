@@ -129,6 +129,16 @@ fun CreateInstanceScreen(
 
             if (currentRom.backend == "qemu-termux") {
                 Text("QEMU uses the original virtual disks. RAM and CPU are configurable.")
+            } else if (currentRom.backend == "qemu-x86-iso") {
+                SliderSetting(
+                    label = "Storage",
+                    value = storage.coerceIn(8192, 16384),
+                    valueLabel = "${storage.coerceIn(8192, 16384) / 1024} GiB",
+                    range = 8192f..16384f,
+                    step = 1024,
+                    onChange = { vm.selectedStorageMb.value = it },
+                )
+                Text("Legacy x86: maximum 2 virtual CPUs, offline by default.")
             } else if (currentRom.backend == "qemu-windows") {
                 Text("Windows: 64 GiB virtual disk. Select 4096 MB RAM. Installation is experimental.")
             } else {

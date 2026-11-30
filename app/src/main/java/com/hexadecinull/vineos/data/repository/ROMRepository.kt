@@ -57,8 +57,8 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                 isSafeRomId(rom.id) &&
                     rom.downloadUrl.startsWith("https://") &&
                     rom.sha256.matches(Regex("[a-fA-F0-9]{64}")) &&
-                    (rom.sizeBytes > 0 || (rom.backend == "qemu-iso" && rom.sizeBytes == 0L)) &&
-                    rom.backend in listOf("container", "qemu-termux", "qemu-iso")
+                    (rom.sizeBytes > 0 || (rom.backend in listOf("qemu-iso", "qemu-x86-iso") && rom.sizeBytes == 0L)) &&
+                    rom.backend in listOf("container", "qemu-termux", "qemu-iso", "qemu-x86-iso")
             }.distinctBy { it.id }.map { rom ->
                 val localFile = File(romsDir, "${rom.id}.vrom")
                 val verified = localFile.exists() && verifyFile(localFile, rom.sha256)
@@ -161,7 +161,7 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
         }
     }
 
-    // Copies a picked .vrom into app storage, reads its embedded manifest.json for metadata, and registers it alongside the manifest-fetched ROMs
+    // Import a local ROM or restore an existing catalog image.
     suspend fun importLocalRom(sourceUri: Uri): Result<ROMImage> = withContext(Dispatchers.IO) {
         runCatching {
             val id = "local-${UUID.randomUUID()}"

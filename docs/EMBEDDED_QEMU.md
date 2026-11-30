@@ -27,3 +27,7 @@ The display starts at 5 FPS (tap the FPS button for 15 or 30). TCG translation c
 ## Expanded ROM catalog (0.3.9-alpha)
 
 Archived LineageOS 22.2 (Android 15) and 23.0 (Android 16) use upstream UTM archives with pinned SHA-256. Ubuntu 24.04.5 Desktop/Server and 22.04.5 Server use Canonical's ISO checksums. Windows 11 ARM64 is offered as a local ISO import with an official Microsoft download page, not redistributed. The import checks the optical image signature and filename (not the actual CPU architecture); the Windows VM profile uses RAM framebuffer, NVMe storage and USB installation media. 64 GiB sparse disk; 4 GiB RAM. No TPM/Secure Boot integration, Windows installation/boot not validated, and licensing requirements apply. Older Windows ARM64 installer files may be imported if legitimately obtained and named with ARM64. No activation bypass is provided.
+
+## Legacy Android ISO support (0.4.0-alpha)
+
+Android-x86 5.1.1 rc1, 7.1.2 r5 and 9.0 r2 use upstream archived installer ISOs and pinned SHA-256 from SourceForge. They are x86/x86_64 guests, not ARM64 builds. CI bundles an additional Android-native x86_64 QEMU executable and SeaBIOS assets, in a distinct namespace. The PC machine uses TCG, two vCPUs maximum, standard VGA, IDE disk and CD, and no virtual network interface. Install to the virtual disk or try live mode. Older Android builds are unsupported and should not be used for sensitive accounts. No claim of faster boot or device validation is made.

@@ -210,7 +210,9 @@ private fun ROMCard(
                         rom.supportedAbis.forEach { abi -> ROMFeatureChip(label = abi) }
                         if (rom.sizeBytes > 0) ROMSizeChip(bytes = rom.sizeBytes)
                         if (rom.isLocal) ROMLocalChip()
-                        if (rom.backend != "container") ROMFeatureChip(label = "QEMU Auto")
+                        if (rom.backend != "container") {
+                            ROMFeatureChip(label = if (rom.backend == "qemu-x86-iso") "TCG x86" else "QEMU Auto")
+                        }
                         when (runMode) {
                             AbiCompat.RunMode.QEMU        -> ROMQemuChip()
                             AbiCompat.RunMode.UNAVAILABLE -> ROMUnavailableChip()

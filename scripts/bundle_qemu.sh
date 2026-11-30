@@ -3,7 +3,7 @@ set -euo pipefail
 root="$(pwd)"
 variant="${1:-headless}"
 case "$variant" in
-  headless|graphics) ;;
+  headless|graphics|x86) ;;
   *) exit 2 ;;
 esac
 work="$(mktemp -d)"
@@ -24,10 +24,17 @@ apt-get "${options[@]}" update
 package=qemu-system-aarch64-headless
 binary=libqemu_system_aarch64.so
 namespace=libvine_qemu_
+executable=qemu-system-aarch64
 if [[ "$variant" == graphics ]]; then
   package=qemu-system-aarch64
   binary=libqemu_graphics_aarch64.so
   namespace=libvine_qgfx_
+fi
+if [[ "$variant" == x86 ]]; then
+  package=qemu-system-x86-64-headless
+  binary=libqemu_system_x86_64.so
+  executable=qemu-system-x86_64
+  namespace=libvine_qx86_
 fi
 apt-get "${options[@]}" -y --download-only --no-install-recommends install "$package" qemu-common
 for deb in "$work"/archives/*.deb; do dpkg-deb -x "$deb" "$work/tree"; done
@@ -35,8 +42,8 @@ prefix="$work/tree/data/data/com.termux/files/usr"
 lib="$work/output/lib"
 assets="$work/output/assets"
 mkdir -p "$lib" "$assets"
-test -f "$prefix/bin/qemu-system-aarch64"
-cp "$prefix/bin/qemu-system-aarch64" "$lib/$binary"
+test -f "$prefix/bin/$executable"
+cp "$prefix/bin/$executable" "$lib/$binary"
 # APK native library filenames must end in .so. Rewrite versioned SONAMEs
 # and all corresponding DT_NEEDED entries, rather than silently dropping them.
 if ! command -v patchelf >/dev/null; then
@@ -95,7 +102,11 @@ print("Bundled", len(mapped), "Android ELF dependencies")
 PY
 test -d "$prefix/share/qemu"
 cp -RL "$prefix/share/qemu/." "$assets/"
-find "$assets" -name edk2-aarch64-code.fd | grep -q .
+if [[ "$variant" == x86 ]]; then
+  find "$assets" -name bios-256k.bin | grep -q .
+else
+  find "$assets" -name edk2-aarch64-code.fd | grep -q .
+fi
 readelf -l "$lib/$binary" | grep -q /system/bin/linker64
 du -sh "$lib" "$assets"
 # Keep license notices and precise dependency versions for the experimental package.
@@ -106,6 +117,9 @@ mkdir -p "$root/app/src/main/jniLibs/arm64-v8a" "$root/app/src/main/assets/qemu"
 cp -a "$lib/." "$root/app/src/main/jniLibs/arm64-v8a/"
 if [[ "$variant" == headless ]]; then
   cp -a "$assets/." "$root/app/src/main/assets/qemu/"
+elif [[ "$variant" == x86 ]]; then
+  mkdir -p "$root/app/src/main/assets/qemu-x86"
+  cp -a "$assets/." "$root/app/src/main/assets/qemu-x86/"
 else
   cp "$assets/package-versions.txt" "$root/app/src/main/assets/qemu/graphics-package-versions.txt"
 fi

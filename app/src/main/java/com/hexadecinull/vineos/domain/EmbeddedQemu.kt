@@ -38,25 +38,28 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         check(!stopping) { "Instance stopped" }
         stage = "Checking native engine and firmware"
         val libraries = File(context.applicationInfo.nativeLibraryDir)
-        val binary = File(libraries, "libqemu_system_aarch64.so")
-        check(binary.isFile && binary.canExecute()) { "ARM64 QEMU is missing from this APK" }
-        val firmwareDir = File(context.filesDir, "qemu-firmware")
-        synchronized(firmwareLock) { copyAssets("qemu", firmwareDir) }
-        val firmware = firmwareDir.walkTopDown().firstOrNull { it.name == "edk2-aarch64-code.fd" && it.isFile }
-        checkNotNull(firmware) { "ARM64 UEFI firmware is missing" }
+        val legacyX86 = File(directory, "x86.flag").isFile
+        val binary = File(libraries, if (legacyX86) "libqemu_system_x86_64.so" else "libqemu_system_aarch64.so")
+        check(binary.isFile && binary.canExecute()) { "Required QEMU engine is missing from this APK" }
+        val assetFolder = if (legacyX86) "qemu-x86" else "qemu"
+        val firmwareDir = File(context.filesDir, "$assetFolder-firmware")
+        synchronized(firmwareLock) { copyAssets(assetFolder, firmwareDir) }
+        val firmwareName = if (legacyX86) "bios-256k.bin" else "edk2-aarch64-code.fd"
+        val firmware = firmwareDir.walkTopDown().firstOrNull { it.name == firmwareName && it.isFile }
+        checkNotNull(firmware) { "Required guest firmware is missing" }
         stage = "Checking EFI variable disk format"
         val isoGuest = File(directory, "vda.raw").isFile
         val windows = File(directory, "windows.flag").isFile
         val vars = File(directory, "efi_vars.fd")
-        if (isoGuest && !vars.exists()) {
+        if (isoGuest && !legacyX86 && !vars.exists()) {
             val template = firmwareDir.walkTopDown().firstOrNull { it.name == "edk2-arm-vars.fd" && it.isFile }
             checkNotNull(template) { "ARM UEFI variable firmware is missing" }
             template.copyTo(vars)
         }
-        val efiFormat = QemuEfi.flashFormat(vars)
+        val efiFormat = if (legacyX86) "" else QemuEfi.flashFormat(vars)
         val graphics = File(libraries, "libqemu_graphics_aarch64.so")
         val kvm = File("/dev/kvm")
-        val canKvm = kvm.canRead() && kvm.canWrite()
+        val canKvm = !legacyX86 && kvm.canRead() && kvm.canWrite()
         val vulkan = context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
         val renderNode = File("/dev/dri").listFiles().orEmpty().firstOrNull {
             it.name.startsWith("renderD") && it.canRead() && it.canWrite()
@@ -65,7 +68,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         accelerationLog.append("KVM node accessible: $canKvm; Android Vulkan feature: $vulkan; graphics engine: ${graphics.isFile}\n")
         val modes = buildList {
             for (hardware in if (canKvm) listOf(true, false) else listOf(false)) {
-                if (!windows && graphics.canExecute() && renderNode != null) {
+                if (!legacyX86 && !windows && graphics.canExecute() && renderNode != null) {
                     add(Triple(graphics, hardware, "Venus"))
                     add(Triple(graphics, hardware, "VirGL"))
                 }
@@ -82,7 +85,9 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                 stage = "Starting $backend"
                 accelerationLog.append("Trying $backend\n")
                 val command = mutableListOf(engine.absolutePath, "-L", firmware.parentFile!!.absolutePath)
-                if (hardware) {
+                if (legacyX86) {
+                    command += listOf("-machine", "pc", "-cpu", "max", "-accel", "tcg,thread=multi,tb-size=128")
+                } else if (hardware) {
                     command += listOf("-machine", "virt,gic-version=3", "-cpu", "host", "-accel", "kvm")
                 } else {
                     command += listOf("-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=256")
@@ -91,13 +96,28 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                     "-m",
                     instance.ramMb.coerceIn(1024, 4096).toString(),
                     "-smp",
-                    cores.toString(),
-                    "-drive",
-                    "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
-                    "-drive",
-                    "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
+                    (if (legacyX86) cores.coerceAtMost(2) else cores).toString(),
                 )
-                if (windows) {
+                if (!legacyX86) {
+                    command += listOf(
+                        "-drive",
+                        "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
+                        "-drive",
+                        "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
+                    )
+                }
+                if (legacyX86) {
+                    command += listOf(
+                        "-bios",
+                        firmware.absolutePath,
+                        "-drive",
+                        "file=vda.raw,format=raw,if=ide,index=0",
+                        "-drive",
+                        "file=installer.iso,format=raw,if=ide,index=2,media=cdrom,readonly=on",
+                        "-boot",
+                        "order=cd,menu=on",
+                    )
+                } else if (windows) {
                     command += listOf(
                         "-drive",
                         "file=vda.raw,if=none,id=vda,format=raw",
@@ -132,6 +152,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                     )
                 }
                 val gpuDevice = when {
+                    legacyX86 -> "VGA"
                     windows -> "ramfb"
                     gpu == "Venus" -> "virtio-gpu-gl-pci,hostmem=512M,blob=true,venus=true"
                     gpu == "VirGL" -> "virtio-gpu-gl-pci"
@@ -145,10 +166,14 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                     "-device", gpuDevice, "-device", "qemu-xhci,id=usb-bus",
                     "-device", "usb-tablet,bus=usb-bus.0", "-device", "usb-kbd,bus=usb-bus.0",
                     "-device", "usb-mouse,bus=usb-bus.0", "-device", "virtio-serial",
-                    "-device", "virtio-rng-pci", "-device", "virtio-net-pci,netdev=net0",
-                    "-netdev", "user,id=net0", "-display", displayMode,
+                    "-device", "virtio-rng-pci", "-display", displayMode,
                     "-vnc", "unix:${socketFile.absolutePath}", "-monitor", "none", "-serial", "file:serial.log",
                 )
+                command += if (legacyX86) {
+                    listOf("-nic", "none")
+                } else {
+                    listOf("-device", "virtio-net-pci,netdev=net0", "-netdev", "user,id=net0")
+                }
                 val builder = ProcessBuilder(command).directory(directory).redirectErrorStream(true).redirectOutput(log)
                 builder.environment()["LD_LIBRARY_PATH"] = libraries.absolutePath
                 builder.environment()["HOME"] = directory.absolutePath
@@ -249,7 +274,9 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
     fun diagnostics(): String = buildString {
         appendLine("Stage: $stage")
         appendLine("QEMU process alive: ${process?.isAlive == true}")
-        appendLine("Guest RAM: ${instance.ramMb.coerceIn(1024, 4096)} MiB; configured cores: ${instance.cpuCores}; actual vCPUs: $cores")
+        val actualCores = if (File(directory, "x86.flag").isFile) cores.coerceAtMost(2) else cores
+        val ram = instance.ramMb.coerceIn(1024, 4096)
+        appendLine("Guest RAM: $ram MiB; configured cores: ${instance.cpuCores}; actual vCPUs: $actualCores")
         appendLine("Selected acceleration: $backend; display cap: $fps FPS")
         appendLine(accelerationLog.toString())
         appendLine("QEMU output:")

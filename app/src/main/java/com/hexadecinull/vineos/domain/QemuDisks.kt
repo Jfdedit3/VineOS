@@ -31,7 +31,7 @@ internal object QemuDisks {
         }
         require(installer.length() == iso.length()) { "Incomplete installer ISO" }
         RandomAccessFile(File(directory, "vda.raw"), "rw").use {
-            it.setLength(storageMb.coerceIn(32768, 65536).toLong() * 1024 * 1024)
+            it.setLength(storageMb.coerceIn(8192, 65536).toLong() * 1024 * 1024)
         }
     }
 
