@@ -41,6 +41,15 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest
 
+      - name: Restore permanent APK signing key
+        env:
+          VINEOS_DEBUG_KEYSTORE: ${{ secrets.VINEOS_DEBUG_KEYSTORE }}
+        run: |
+          bash scripts/restore_debug_key.sh
+
+      - name: Bundle ARM64 QEMU and firmware
+        run: bash scripts/bundle_qemu.sh
+
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
 

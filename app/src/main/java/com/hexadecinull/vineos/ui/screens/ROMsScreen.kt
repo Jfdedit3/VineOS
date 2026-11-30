@@ -63,7 +63,7 @@ fun ROMsScreen(
                         Icon(Icons.Outlined.Refresh, contentDescription = "Refresh ROM catalog")
                     }
                     IconButton(onClick = { pickRomLauncher.launch(arrayOf("*/*")) }) {
-                        Icon(Icons.Outlined.FileOpen, contentDescription = "Import a .vrom file from storage")
+                        Icon(Icons.Outlined.FileOpen, contentDescription = "Import a VROM or verified catalog ZIP from storage")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -351,6 +351,6 @@ private fun ROMsEmptyState(modifier: Modifier = Modifier, error: String?, onRefr
         )
         Spacer(Modifier.height(16.dp))
         Button(onClick = onRefresh) { Text("Refresh catalog") }
-        OutlinedButton(onClick = onImport) { Text("Import VROM") }
+        OutlinedButton(onClick = onImport) { Text("Import ROM / ZIP") }
     }
 }

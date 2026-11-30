@@ -168,6 +168,20 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                 dest.outputStream().buffered(BUFFER_SIZE).use { output -> input.copyTo(output, BUFFER_SIZE) }
             } ?: error("Could not open the selected file")
 
+            val checksum = hashFile(dest)
+            val known = _manifestRoms.value.find {
+                it.sizeBytes == dest.length() && it.sha256.equals(checksum, ignoreCase = true)
+            }
+            if (known != null) {
+                val target = File(romsDir, "${known.id}.vrom")
+                if (!dest.renameTo(target)) {
+                    dest.delete()
+                    error("Could not restore catalog ROM")
+                }
+                refreshROM(known.id, target)
+                return@runCatching requireNotNull(getRom(known.id))
+            }
+
             val entry = runCatching { readVromManifest(dest) }.getOrNull()
                 ?: run {
                     dest.delete()
@@ -181,7 +195,7 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                 apiLevel = entry.apiLevel,
                 description = "Imported from device storage",
                 downloadUrl = "",
-                sha256 = hashFile(dest),
+                sha256 = checksum,
                 sizeBytes = dest.length(),
                 supportedAbis = entry.supportedAbis,
                 has32BitSupport = entry.has32BitSupport,

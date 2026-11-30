@@ -128,6 +128,12 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Restore permanent APK signing key
+        env:
+          VINEOS_DEBUG_KEYSTORE: ${{ secrets.VINEOS_DEBUG_KEYSTORE }}
+        run: |
+          bash scripts/restore_debug_key.sh
+
       - name: Bundle ARM64 QEMU and firmware
         run: bash scripts/bundle_qemu.sh
 
@@ -146,9 +152,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v0.3.3-alpha-${GITHUB_SHA:0:7}"
-          cp app/build/outputs/apk/debug/app-debug.apk VineOS-0.3.3-alpha-debug.apk
+          tag="v0.3.4-alpha-${GITHUB_SHA:0:7}"
+          cp app/build/outputs/apk/debug/app-debug.apk VineOS-0.3.4-alpha-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "$tag" --notes "Experimental embedded ARM64 QEMU. Boot on Android hardware is not yet validated."
           fi
-          gh release upload "$tag" VineOS-0.3.3-alpha-debug.apk --clobber
+          gh release upload "$tag" VineOS-0.3.4-alpha-debug.apk --clobber
