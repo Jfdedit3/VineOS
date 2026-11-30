@@ -143,7 +143,7 @@ fun CreateInstanceScreen(
             SliderSetting(
                 label = "CPU Cores",
                 value = cpuCores,
-                valueLabel = if (cpuCores == 0) "Unlimited" else "$cpuCores",
+                valueLabel = if (cpuCores == 0) "Auto" else "$cpuCores",
                 range = 0f..8f,
                 step = 1,
                 onChange = { vm.selectedCpuCores.value = it },

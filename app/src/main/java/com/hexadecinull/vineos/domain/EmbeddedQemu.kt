@@ -12,6 +12,8 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
     private val directory = File(instance.storagePath)
     private val socketFile = File(context.cacheDir, "q-${instance.id.take(12)}")
     private val log = File(directory, "qemu.log")
+    private val guestLog = File(directory, "serial.log")
+    private val cores = QemuBootConfig.cores(instance.cpuCores, Runtime.getRuntime().availableProcessors())
 
     @Volatile private var process: Process? = null
 
@@ -44,7 +46,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
             binary.absolutePath, "-L", firmware.parentFile!!.absolutePath,
             "-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=128",
             "-m", instance.ramMb.coerceIn(1024, 4096).toString(),
-            "-smp", instance.cpuCores.takeIf { it > 0 }?.coerceAtMost(8)?.toString() ?: "2",
+            "-smp", cores.toString(),
             "-drive", "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
             "-drive", "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
             "-device", "virtio-blk-pci,drive=vda,bootindex=0",
@@ -128,18 +130,21 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
     fun diagnostics(): String = buildString {
         appendLine("Stage: $stage")
         appendLine("QEMU process alive: ${process?.isAlive == true}")
-        appendLine("Guest RAM: ${instance.ramMb.coerceIn(1024, 4096)} MiB; configured cores: ${instance.cpuCores}")
+        appendLine("Guest RAM: ${instance.ramMb.coerceIn(1024, 4096)} MiB; configured cores: ${instance.cpuCores}; actual vCPUs: $cores")
         appendLine("QEMU output:")
         appendLine(tail(log))
+        val recent = tail(guestLog, 256 * 1024)
+        appendLine("Guest boot failure clues (last 256 KiB):")
+        appendLine(QemuBootConfig.failureClues(recent))
         appendLine("Guest serial output:")
-        append(tail(File(directory, "serial.log")))
+        append(recent.takeLast(12000))
     }
 
-    private fun tail(file: File): String {
+    private fun tail(file: File, maxBytes: Int = 8192): String {
         if (!file.isFile) return "(not available)"
         return runCatching {
             java.io.RandomAccessFile(file, "r").use { input ->
-                val size = input.length().coerceAtMost(8192).toInt()
+                val size = input.length().coerceAtMost(maxBytes.toLong()).toInt()
                 input.seek(input.length() - size)
                 val bytes = ByteArray(size)
                 input.readFully(bytes)
