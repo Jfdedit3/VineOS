@@ -1,0 +1,66 @@
+name: VineOS Rootless
+on:
+  push:
+    branches: [rootless]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: vineos-rootless-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: yoro1836/wayondroid
+          ref: 99f64b19a62500f03ee3b82175fe06ebcf54299c
+          path: rootless-engine
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - name: Configure separate application and ROM catalog
+        run: python3 rootless/configure.py rootless-engine
+      - name: Restore permanent APK signing key
+        env:
+          VINEOS_DEBUG_KEYSTORE: ${{ secrets.VINEOS_DEBUG_KEYSTORE }}
+        run: bash scripts/restore_debug_key.sh
+      - name: Build native rootless engine and APK
+        working-directory: rootless-engine
+        run: |
+          chmod +x gradlew tawcroot/build.sh
+          ./gradlew :app:assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vine-rootless-apk
+          path: rootless-engine/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="rootless-v0.1.0-${GITHUB_SHA:0:7}"
+          cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineRootless-0.1.0-debug.apk
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.0" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Experimental Android 13 ARM64 container, software rendering initially. No QEMU system emulation. Source and build configuration are on the rootless branch."
+          fi
+          gh release upload "$tag" VineRootless-0.1.0-debug.apk --clobber
+  rom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch and verify official Waydroid ROMs
+        run: python3 rootless/package_rom.py
+      - name: Publish verified Android 13 ROM and catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view rootless-roms >/dev/null 2>&1; then
+            gh release create rootless-roms --target "$GITHUB_SHA" --prerelease --title "Rootless Android ROM catalog" --notes "Waydroid LineageOS 20 ARM64-only VANILLA system and MAINLINE vendor images, verified against official Waydroid OTA checksums. Original URLs and licenses in source.json."
+          fi
+          gh release upload rootless-roms rootless/output/*.vrom rootless/output/source.json --clobber
+          gh release upload rootless-roms rootless/output/manifest.json --clobber
