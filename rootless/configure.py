@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.5-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.6-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 6")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 7")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -295,3 +295,99 @@ replace(display_vm, "        instance = null\n        hasFrame = false",
 settings_screen = "app/src/main/java/com/hexadecinull/vineos/ui/screens/SettingsScreen.kt"
 replace(settings_screen, "Screen fit and resolution apply the next time an instance starts.",
         "For games, select Landscape gaming, stop the instance completely, then start it again. Display size changes apply at the next start.")
+
+# Virtual reboot never invokes the host reboot syscall. Only the guest init
+# can end its own session. The keeper reaps the remaining guest descendants.
+sysnr = "tawcroot/include/sysnr.h"
+control = "tawcroot/src/syscalls_control.c"
+instance_cpp = "app/src/main/cpp/rootless/rootless_instance.cpp"
+replace(sysnr, "# define TAWC_SYS_exit_group     94",
+        "# define TAWC_SYS_exit_group     94\n# define TAWC_SYS_reboot         142")
+replace(sysnr, "# define TAWC_SYS_exit_group    231",
+        "# define TAWC_SYS_exit_group    231\n# define TAWC_SYS_reboot         169")
+replace(control, "void tawcroot_control_register(void)\n{", """/* Guest-only power operations. Never call the real reboot syscall.
+ * Exit statuses 80/81 are reserved for clean guest poweroff/restart;
+ * 82 denotes a special or fatal restart target (not a normal stop). */
+static long handle_guest_reboot(const tawcroot_syscall_args *args, ucontext_t *uc)
+{
+    (void)uc;
+    if (!(tawcroot_namespace.session & TAWC_NS_INIT_SESSION) ||
+        tawcroot_namespace.init_pid <= 0 ||
+        tawc_getpid() != tawcroot_namespace.init_pid)
+        return TAWC_EPERM;
+    const uint32_t magic1 = (uint32_t)args->a, magic2 = (uint32_t)args->b;
+    if (magic1 != 0xfee1deadU ||
+        (magic2 != 672274793U && magic2 != 85072278U &&
+         magic2 != 369367448U && magic2 != 537993216U))
+        return TAWC_EINVAL;
+    const uint32_t cmd = (uint32_t)args->c;
+    int status;
+    switch (cmd) {
+    case 0x4321fedcU: /* POWER_OFF */
+    case 0xcdef0123U: /* HALT */
+        status = 80;
+        break;
+    case 0x01234567U: /* RESTART */
+        status = 81;
+        break;
+    case 0xa1b2c3d4U: { /* RESTART2 */
+        char reason[128];
+        unsigned n = 0;
+        for (; n < sizeof reason; ++n) {
+            if (tawc_copy_from_guest(&reason[n], 1,
+                    (const void *)((uintptr_t)args->d + n)) < 0)
+                return TAWC_EFAULT;
+            if (!reason[n]) break;
+        }
+        if (n == sizeof reason) return TAWC_EINVAL;
+        /* Do not hide a fatal boot restart or claim that recovery/bootloader
+         * are implemented. The original guest kmsg retains the reason. */
+        const char* normal[] = {"", "userrequested", "reboot", "shell"};
+        status = 82;
+        for (unsigned i = 0; i < sizeof normal / sizeof normal[0]; ++i) {
+            unsigned j = 0;
+            while (reason[j] && reason[j] == normal[i][j]) ++j;
+            if (reason[j] == normal[i][j]) { status = 81; break; }
+        }
+        break;
+    }
+    default:
+        return TAWC_EINVAL;
+    }
+    tawc_io_str("vine: guest-only power request; exit status ");
+    tawc_io_dec(status);
+    tawc_io_str("\\n");
+    tawc_exit_group(status);
+    return TAWC_EIO;
+}
+
+void tawcroot_control_register(void)
+{
+    tawcroot_dispatch_install(TAWC_SYS_reboot, handle_guest_reboot);""")
+replace(instance_cpp, """        keeper_pid_ = -1;
+        return fail("Android stopped (init exited with " + std::to_string(code) + ")");""",
+        """        keeper_pid_ = -1;
+        if ((code == 80 || code == 81) &&
+            (booted_ || path_exists(layout_.run + "/boot_completed"))) {
+            // The guest finished its power sequence. The keeper has reaped
+            // the guest tree, and stop() tears down the remaining servers.
+            // A restart is a safe stop for now: the user can launch again.
+            stop();
+            return;
+        }
+        if (code == 82) return fail("Guest requested a special or fatal reboot; see guest logs");
+        return fail("Android stopped (init exited with " + std::to_string(code) + ")");""")
+
+# Regression: a clean guest exit after boot is STOPPED; boot failures and
+# the already existing init-crash test still produce ERROR.
+replace(native_test, '  echo 1 > "$run/boot_completed"\n  exec sleep 1000',
+        '  echo 1 > "$run/boot_completed"\n  if [ -e "$run/../init-poweroff" ]; then sleep 1; exit 80; fi\n  exec sleep 1000')
+replace(native_test, '    print("[64-bit audio HAL kept]")',
+        """    print("[guest poweroff is a normal stop]")
+    open(os.path.join(W, "init-poweroff"), "w").write("")
+    ok, text = h.call("start", name, inst)
+    check(ok, "poweroff test start: " + text)
+    check(h.wait_state(name, "stopped") is not None, "guest poweroff becomes stopped")
+    os.unlink(os.path.join(W, "init-poweroff"))
+
+    print("[64-bit audio HAL kept]")""")
