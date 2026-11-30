@@ -10,8 +10,12 @@ APK compilation and publication are separate jobs, so a failed publication can b
 
 GitHub may reject release creation when the tag targets a commit whose workflow files differ from the default branch. The built-in token cannot receive Workflows write permission. Either create the exact tag/release manually using an authorized account or supply a repository-scoped VINEOS_RELEASE_TOKEN with Contents and Workflows write access (a fine-grained token). Never change the release tag to point to unrelated source merely to make publication succeed. Do not share token values in chat.
 
-## Alternative runtime lab (0.1.22)
+## Alternative integrated engines: feasibility
 
-Settings → Virtualization engines keeps Wayondroid as the default integrated backend. Twoyi, VMOS and Virtual Master can be opened as separately installed applications, or downloaded from their official source. This is a comparison lab, not a native backend selector. Each alternative has its own ROM and data; no VineOS data is migrated. Twoyi upstream is discontinued and its ROM is not fully published in source form. VMOS and Virtual Master are proprietary. No external binaries are bundled, no automatic installs, and no broad package visibility permissions are requested.
+The requested feature is an alternative backend within the same APK, with Wayondroid remaining the default. External app launchers are not an implementation of this feature and have been removed.
 
-A true alternate integrated engine requires a separate lifecycle, guest image format, graphics and input transport, diagnostics and compatibility testing. Anbox/ReDroid rely on Linux container facilities unavailable to an ordinary Android app and are not directly interchangeable.
+- Twoyi (https://github.com/twoyi/twoyi): genuine Android-on-Android implementation, but upstream is discontinued, ROM source is incomplete, and its Rust renderer hardcodes /data/data/io.twoyi/rootfs and log.txt. The native loader is distributed as a prebuilt binary rather than buildable source in this repository. A port needs a relocatable loader, scoped process cleanup, separate guest storage, and modern Android compatibility tests. Do not copy its global orphan-kill command into VineOS.
+- RootlessAndroid15VM (https://github.com/Fiki-io/RootlessAndroid15VM): its virtual Binder handler currently consumes write buffers without delivering transactions, so the claimed Android boot cannot be assumed. No independent boot test is available here.
+- ReDroid/Anbox: Linux container implementations require host kernel facilities/privileges not available to the current unprivileged Android app. Their images may be porting candidates, not a drop-in alternate execution engine.
+
+No new runtime is enabled in 0.1.23. Existing instances, signatures, and working Waydroid display configuration are preserved. A native backend must independently implement or supply process lifecycle, guest Binder, filesystem, display, input and logging before it is offered as bootable.

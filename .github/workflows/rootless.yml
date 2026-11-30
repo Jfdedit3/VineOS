@@ -59,12 +59,12 @@ jobs:
           GH_TOKEN: ${{ secrets.VINEOS_RELEASE_TOKEN || github.token }}
           GH_REPO: Jfdedit3/VineOS
         run: |
-          tag="rootless-v0.1.22-${GITHUB_SHA:0:7}"
-          cp app-debug.apk VineRootless-0.1.22-debug.apk
+          tag="rootless-v0.1.23-${GITHUB_SHA:0:7}"
+          cp app-debug.apk VineRootless-0.1.23-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.22" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Adds an independent engine test lab for Twoyi, VMOS and Virtual Master using official external apps. Wayondroid remains the only integrated backend and the default; includes previous Android Q HAL fixes. No QEMU system emulation. Source and build configuration are on the rootless branch."
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.23" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Remove external application shortcuts; preserve the integrated Wayondroid backend and previous Android Q HAL fixes. No alternative runtime is advertised as integrated. No QEMU system emulation. Source and build configuration are on the rootless branch."
           fi
-          gh release upload "$tag" VineRootless-0.1.22-debug.apk --clobber
+          gh release upload "$tag" VineRootless-0.1.23-debug.apk --clobber
 
   native-abi-tests:
     runs-on: ubuntu-latest
