@@ -99,7 +99,11 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
                     renderedHeight = height
                     onStage("Guest display active: ${width}x$height. Guest OS may still be booting.")
                 }
-                val limit = if (surface() == null) 1 else if (idleFrames >= 3) min(5, fps()) else fps().coerceIn(1, 30)
+                val limit = when {
+                    surface() == null -> 1
+                    idleFrames >= 3 -> min(5, fps())
+                    else -> fps().coerceIn(1, 30)
+                }
                 Thread.sleep((1000 / limit).toLong())
             }
         } finally {
