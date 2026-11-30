@@ -1,0 +1,51 @@
+name: Rootless ROM Catalog
+on:
+  push:
+    branches: [rootless]
+    paths:
+      - 'rootless/catalog/**'
+      - '.github/workflows/rootless-catalog.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rootless-rom-catalog
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        rom: [a13-gapps, a13-archive-vanilla, a13-archive-gapps, a11-vanilla, a11-gapps]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package verified official image
+        run: python3 rootless/catalog/package.py "${{ matrix.rom }}"
+      - name: Upload ROM to existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload rootless-roms rootless/catalog/output/${{ matrix.rom }}/*.vrom --clobber
+      - uses: actions/upload-artifact@v7
+        with:
+          name: entry-${{ matrix.rom }}
+          path: rootless/catalog/output/${{ matrix.rom }}/entry.json
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: entry-*
+          path: rootless/catalog/entries
+      - name: Preserve installed Android 13 and assemble catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p rootless/catalog/previous
+          gh release download rootless-roms --pattern manifest.json --dir rootless/catalog/previous
+          python3 rootless/catalog/merge.py
+          gh release upload rootless-roms rootless/catalog/sources.json --clobber
+          gh release upload rootless-roms rootless/catalog/manifest.json --clobber
