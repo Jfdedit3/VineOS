@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.2-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.3-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 3")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 4")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -131,3 +131,37 @@ replace(roms_screen, """                    onClick = { onROMDetail(rom) },
         }
     }
 }""")
+
+# Restore the built-in Rootless-only updater from downstream source files.
+import shutil
+
+overlay = Path(__file__).parent / "overlay"
+shutil.copytree(overlay, root, dirs_exist_ok=True)
+replace("app/src/main/java/com/hexadecinull/vineos/ui/screens/SettingsScreen.kt",
+        '            SettingsSection(title = "Appearance") {',
+        '            MaintenanceSettings()\n            SettingsSection(title = "Appearance") {')
+replace("app/src/main/AndroidManifest.xml",
+        '    <uses-permission android:name="android.permission.INTERNET" />',
+        '    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />')
+replace("app/src/main/AndroidManifest.xml", "    </application>", """        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" />
+        </provider>
+    </application>""")
+
+# Keep the first init messages as well as the tail, since fatal reboot
+# recursion can otherwise overwrite the useful part of the diagnostic report.
+replace(manager, 'appendLine("Saved rootless logs (last 16 KiB per file):")',
+        'appendLine("Saved rootless logs (first 32 KiB of kmsg and last 16 KiB per file):")')
+replace(manager, '                            val count = input.length().coerceAtMost(16384L).toInt()',
+        """                            val first = if (relative == "rootfs/dev/kmsg" && input.length() > 16384L) {
+                                val head = ByteArray(input.length().coerceAtMost(32768L).toInt())
+                                input.readFully(head)
+                                String(head, Charsets.UTF_8) + "\\n--- tail ---\\n"
+                            } else ""
+                            val count = input.length().coerceAtMost(16384L).toInt()""")
+replace(manager, '                            String(bytes, Charsets.UTF_8)',
+        '                            first + String(bytes, Charsets.UTF_8)')
