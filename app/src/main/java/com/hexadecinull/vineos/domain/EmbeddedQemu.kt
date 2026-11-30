@@ -15,6 +15,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
     private val socketFile = File(context.cacheDir, "q-${instance.id.take(12)}")
     private val log = File(directory, "qemu.log")
     private val accelerationLog = StringBuffer()
+    private val startedAt = android.os.SystemClock.elapsedRealtime()
 
     @Volatile private var backend = "Not initialized"
     private val guestLog = File(directory, "serial.log")
@@ -86,7 +87,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                 accelerationLog.append("Trying $backend\n")
                 val command = mutableListOf(engine.absolutePath, "-L", firmware.parentFile!!.absolutePath)
                 if (legacyX86) {
-                    command += listOf("-machine", "pc", "-cpu", "max", "-accel", "tcg,thread=multi,tb-size=128")
+                    command += listOf("-machine", "pc", "-cpu", "max", "-accel", "tcg,thread=multi,tb-size=256")
                 } else if (hardware) {
                     command += listOf("-machine", "virt,gic-version=3", "-cpu", "host", "-accel", "kvm")
                 } else {
@@ -273,6 +274,12 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
 
     fun diagnostics(): String = buildString {
         appendLine("Stage: $stage")
+        appendLine("ROM: ${instance.androidVersionDisplay}; ID: ${instance.romId}")
+        val elapsed = (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000
+        appendLine("Session elapsed: $elapsed seconds")
+        client?.let {
+            appendLine("RFB updates: ${it.receivedFrames}; raw pixel bytes: ${it.receivedBytes}")
+        }
         appendLine("QEMU process alive: ${process?.isAlive == true}")
         val actualCores = if (File(directory, "x86.flag").isFile) cores.coerceAtMost(2) else cores
         val ram = instance.ramMb.coerceIn(1024, 4096)
@@ -289,7 +296,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
             appendLine("For framework crashes, select Settings > Serial console function > Logcat on next boot.")
         }
         appendLine("Guest serial output:")
-        append(recent.takeLast(12000))
+        append(recent.takeLast(12000).ifBlank { "(No serial data; guest console may not be enabled.)" })
     }
 
     private fun tail(file: File, maxBytes: Int = 8192): String {

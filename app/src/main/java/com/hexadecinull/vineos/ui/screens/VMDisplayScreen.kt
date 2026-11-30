@@ -242,6 +242,7 @@ private fun BootKeys(onKey: (Int) -> Unit) {
             BootKey("Esc", KeyEvent.KEYCODE_ESCAPE, onKey)
             BootKey("Tab", KeyEvent.KEYCODE_TAB, onKey)
             BootKey("C", KeyEvent.KEYCODE_C, onKey)
+            BootKey("E", KeyEvent.KEYCODE_E, onKey)
             BootKey("Enter ↵", KeyEvent.KEYCODE_ENTER, onKey)
         }
     }

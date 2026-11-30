@@ -10,7 +10,6 @@ import java.io.DataOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.zip.CRC32
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -19,8 +18,9 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     private val input = DataInputStream(socket.inputStream.buffered())
     private val output = DataOutputStream(socket.outputStream.buffered())
     private val events = ConcurrentLinkedQueue<ByteArray>()
-    private var width = 0
-    private var height = 0
+    @Volatile private var width = 0
+
+    @Volatile private var height = 0
     private var lastX = 0
     private var lastY = 0
 
@@ -31,10 +31,26 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     private data class Viewport(val left: Float, val top: Float, val width: Float, val height: Float)
 
     private var bitmap: Bitmap? = null
-    private var frameSignature = -1L
     private var frameSequence = 0L
     private var drawnSequence = -1L
     private var drawnSurface: Surface? = null
+    private val writeLock = Any()
+
+    @Volatile private var lastRequestAt = 0L
+
+    @Volatile private var pendingRequest = false
+
+    @Volatile private var closed = false
+
+    @Volatile private var fullFrame = true
+
+    @Volatile private var inputWorker: Thread? = null
+
+    @Volatile var receivedFrames = 0L
+        private set
+
+    @Volatile var receivedBytes = 0L
+        private set
     private val pixelBytes = ByteArray(4096 * 4 * 16)
     private val pixelBuffer = ByteBuffer.wrap(pixelBytes).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
     private val pixelColors = IntArray(4096 * 16)
@@ -69,16 +85,40 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
             output.writeInt(-223)
             output.flush()
             onStage("Display connected; waiting for first frame")
+            inputWorker = Thread({
+                try {
+                    while (!closed) {
+                        synchronized(writeLock) {
+                            sendEvents()
+                            val now = android.os.SystemClock.elapsedRealtime()
+                            if (pendingRequest && now - lastRequestAt >= 2000) {
+                                requestFrame(incremental = false)
+                            }
+                        }
+                        Thread.sleep(25)
+                    }
+                } catch (_: InterruptedException) {
+                    // Session closed.
+                } catch (_: Exception) {
+                    close()
+                }
+            }, "qemu-rfb-input").apply { start() }
             onReady()
             var renderedWidth = 0
             var renderedHeight = 0
             var idleFrames = 0
             while (true) {
-                sendEvents()
-                requestFrame()
+                synchronized(writeLock) {
+                    requestFrame(incremental = !fullFrame)
+                    fullFrame = false
+                }
                 val before = frameSequence
                 when (input.readUnsignedByte()) {
-                    0 -> readFrame()
+                    0 -> {
+                        readFrame()
+                        pendingRequest = false
+                        receivedFrames++
+                    }
                     2 -> Unit
                     3 -> {
                         input.readFully(ByteArray(3))
@@ -107,8 +147,9 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
                 Thread.sleep((1000 / limit).toLong())
             }
         } finally {
-            bitmap?.recycle()
             close()
+            inputWorker?.interrupt()
+            bitmap?.recycle()
         }
     }
 
@@ -118,13 +159,15 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
         height = h
         bitmap?.recycle()
         bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        frameSignature = -1L
+        fullFrame = true
         frameSequence++
     }
 
-    private fun requestFrame() {
+    private fun requestFrame(incremental: Boolean) {
+        pendingRequest = true
+        lastRequestAt = android.os.SystemClock.elapsedRealtime()
         output.writeByte(3)
-        output.writeByte(0)
+        output.writeByte(if (incremental) 1 else 0)
         output.writeShort(0)
         output.writeShort(0)
         output.writeShort(width)
@@ -135,7 +178,6 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     private fun readFrame() {
         input.readUnsignedByte()
         val count = input.readUnsignedShort()
-        val signature = CRC32()
         var hasPixels = false
         repeat(count) {
             val x = input.readUnsignedShort()
@@ -148,16 +190,12 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
                     check(x + w <= width && y + h <= height) { "Invalid RFB rectangle" }
                     check(w > 0 && h > 0) { "Empty RFB rectangle" }
                     hasPixels = true
-                    for (value in listOf(x, y, w, h)) {
-                        signature.update(value shr 8)
-                        signature.update(value)
-                    }
                     var row = 0
                     while (row < h) {
                         val rows = (h - row).coerceAtMost(16)
                         val size = w * rows
                         input.readFully(pixelBytes, 0, size * 4)
-                        signature.update(pixelBytes, 0, size * 4)
+                        receivedBytes += size.toLong() * 4
                         pixelBuffer.clear()
                         pixelBuffer.get(pixelColors, 0, size)
                         for (i in 0 until size) pixelColors[i] = pixelColors[i] or 0xff000000.toInt()
@@ -168,10 +206,7 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
                 else -> error("Unsupported RFB rectangle encoding")
             }
         }
-        if (hasPixels && signature.value != frameSignature) {
-            frameSignature = signature.value
-            frameSequence++
-        }
+        if (hasPixels) frameSequence++
     }
 
     private fun draw(): Boolean {
@@ -265,6 +300,7 @@ internal class QemuRfb(private val socket: LocalSocket, private val surface: () 
     }
 
     fun close() {
+        closed = true
         runCatching { socket.close() }
     }
 }
