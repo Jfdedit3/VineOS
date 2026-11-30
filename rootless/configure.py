@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.4-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.5-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 5")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 6")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -245,3 +245,48 @@ replace(native_test, '        "ro.system.product.cpu.abilist=arm64-v8a,armeabi-v
         '        "ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\\n"\n        "ro.product.cpu.abilist32=armeabi-v7a,armeabi\\n"\n        "ro.system.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\\n"')
 replace(native_test, '    check("ro.system.product.cpu.abilist=arm64-v8a\\n" in prop',
         '    check("ro.product.cpu.abilist=arm64-v8a\\n" in prop and "ro.product.cpu.abilist32=\\n" in prop, "global ABI props: " + prop)\n    check("ro.system.product.cpu.abilist=arm64-v8a\\n" in prop')
+
+# Provide a true landscape guest display from boot. Do not pretend to rotate
+# the fixed Wayland output dynamically; a guest restart applies the new mode.
+display_models = "app/src/main/java/com/hexadecinull/vineos/data/models/DisplaySettings.kt"
+planner = "app/src/main/java/com/hexadecinull/vineos/domain/DisplayPlanner.kt"
+display_screen = "app/src/main/java/com/hexadecinull/vineos/ui/screens/VMDisplayScreen.kt"
+display_vm = "app/src/main/java/com/hexadecinull/vineos/ui/viewmodel/VMDisplayViewModel.kt"
+settings_screen = "app/src/main/java/com/hexadecinull/vineos/ui/screens/SettingsScreen.kt"
+replace(display_models, '    KEEP_ASPECT("Keep 9:16 shape",',
+        '    LANDSCAPE("Landscape gaming (restart instance)", "Native horizontal guest display for games; stop and restart the instance after changing this."),\n    KEEP_ASPECT("Keep 9:16 shape",')
+replace(planner, "        return DisplayPlan(w, h, dpi)",
+        "        return if (fit == ScreenFit.LANDSCAPE) DisplayPlan(h, w, dpi) else DisplayPlan(w, h, dpi)")
+replace(display_screen, "    ImmersiveEffect(lockPortrait = screenFit == ScreenFit.FILL)",
+        """    // Follow actual framebuffer geometry, not a setting that may have
+    // changed since the current guest started.
+    val orientation = when {
+        vm.guestWidth > vm.guestHeight && vm.guestHeight > 0 -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        vm.guestHeight > 0 && screenFit == ScreenFit.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        screenFit == ScreenFit.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        screenFit == ScreenFit.FILL -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
+    ImmersiveEffect(orientation = orientation)""")
+replace(display_screen, "modifier = if (screenFit == ScreenFit.KEEP_ASPECT) Modifier.aspectRatio(guestAspect) else Modifier.fillMaxSize(),",
+        "modifier = if (screenFit == ScreenFit.KEEP_ASPECT || vm.guestWidth > vm.guestHeight) {\n                    Modifier.aspectRatio(guestAspect)\n                } else Modifier.fillMaxSize(),")
+replace(display_screen, "private fun ImmersiveEffect(lockPortrait: Boolean)", "private fun ImmersiveEffect(orientation: Int)")
+replace(display_screen, "DisposableEffect(lockPortrait)", "DisposableEffect(orientation)")
+replace(display_screen, "if (lockPortrait) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT",
+        "activity?.requestedOrientation = orientation")
+replace(display_vm, "        instance = null\n        hasFrame = false",
+        "        instance = null\n        guestWidth = 0\n        guestHeight = 0\n        hasFrame = false")
+replace(settings_screen, "Screen fit and resolution apply the next time an instance starts.",
+        "For games, select Landscape gaming, stop the instance completely, then start it again. Display size changes apply at the next start.")
+planner_test = "app/src/test/java/com/hexadecinull/vineos/domain/DisplayPlannerTest.kt"
+replace(planner_test, '    @Test\n    fun \x60small screens are not scaled up\x60()',
+        '''    @Test
+    fun ''' + "\x60landscape gaming creates a real horizontal display\x60" + '''() {
+        val plan = DisplayPlanner.plan(1080, 2400, ScreenFit.LANDSCAPE, GuestResolution.BALANCED)
+        assertThat(plan.width).isEqualTo(1280)
+        assertThat(plan.height).isLessThan(plan.width)
+        assertThat(ratio(plan)).isWithin(0.03).of(2400.0 / 1080.0)
+    }
+
+    @Test
+    fun ''' + "\x60small screens are not scaled up\x60" + '''()''')
