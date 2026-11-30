@@ -11,7 +11,73 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.0-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.1-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
+
+# Keep the package and signing key stable so this upgrades the working APK.
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 2")
+manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
+server = "app/src/main/cpp/helper/rootless_server.cpp"
+detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
+
+# Experimental Android 11 mixed-ABI images: select the existing upstream
+# 64-bit-only preparation path, leaving Android 13 exactly as before.
+replace(manager, '            "qemu32=', '            "force_64bit=${if (instance.romId.startsWith("rootless-a11-")) 1 else 0}",\n            "qemu32=')
+replace(server, '        else if (k == "graphics") cfg.gpu = v == "gfxstream";',
+        '        else if (k == "graphics") cfg.gpu = v == "gfxstream";\n        else if (k == "force_64bit" && v == "1") cfg.host_has_32bit = false;')
+
+# The helper retains diagnostics for failed instances. Read them even if the
+# instance is no longer active; also read bounded local tails if it has stopped.
+replace(manager, "if (engine.isReady && isActive(instanceId)) {\n            val reply = engine.request(\"diag\", instanceId)",
+        "if (engine.isReady && (isActive(instanceId) || isRootless(instanceId))) {\n            val reply = engine.request(\"diag\", instanceId)")
+replace(manager, "        return errorLine + deviceReport()\n    }",
+        """        return errorLine + deviceReport() + kotlinx.coroutines.withContext(Dispatchers.IO) {
+            if (!isRootless(instanceId)) return@withContext ""
+            val work = File(provisioner.instanceDir(instanceId), "rootless")
+            buildString {
+                appendLine()
+                appendLine("Saved rootless logs (last 16 KiB per file):")
+                for (relative in listOf(
+                    "logs/prepare.log",
+                    "logs/init.log",
+                    "logs/binderd.log",
+                    "logs/vine_wl.log",
+                    "logs/vine_pulse.log",
+                    "logs/vine_kumquat.log",
+                    "rootfs/dev/kmsg",
+                )) {
+                    val file = File(work, relative)
+                    if (!file.isFile || !file.canonicalPath.startsWith(work.canonicalPath + "/")) continue
+                    val tail = runCatching {
+                        java.io.RandomAccessFile(file, "r").use { input ->
+                            val count = input.length().coerceAtMost(16384L).toInt()
+                            input.seek(input.length() - count)
+                            val bytes = ByteArray(count)
+                            input.readFully(bytes)
+                            String(bytes, Charsets.UTF_8)
+                        }
+                    }.getOrDefault("(unavailable)")
+                    appendLine("--- $relative")
+                    appendLine(tail)
+                }
+            }
+        }
+    }""")
+# Even when helper diag succeeds, include the guest kernel log file tail.
+replace(manager, "if (reply.ok) return errorLine + reply.payload\n        }\n        return errorLine + deviceReport()",
+        "if (reply.ok && !isRootless(instanceId)) return errorLine + reply.payload\n        }\n        return errorLine + deviceReport()")
+replace(detail, "import androidx.compose.ui.platform.LocalContext",
+        "import androidx.compose.ui.platform.LocalClipboardManager\nimport androidx.compose.ui.platform.LocalContext\nimport androidx.compose.ui.text.AnnotatedString")
+replace(detail, "    val uiState by vm.uiState.collectAsStateWithLifecycle()",
+        "    val clipboard = LocalClipboardManager.current\n    val uiState by vm.uiState.collectAsStateWithLifecycle()")
+replace(detail, "            if (showDiagnostics) {\n                Surface(",
+        """            if (showDiagnostics) {
+                Row {
+                    TextButton(onClick = vm::refreshDiagnostics) { Text("Refresh logs") }
+                    TextButton(onClick = { clipboard.setText(AnnotatedString(uiState.diagnostics)) }) {
+                        Text("Copy logs")
+                    }
+                }
+                Surface(""")
