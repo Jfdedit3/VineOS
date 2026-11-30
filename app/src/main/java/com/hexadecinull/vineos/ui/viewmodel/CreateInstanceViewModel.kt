@@ -86,7 +86,11 @@ class CreateInstanceViewModel @Inject constructor(
         viewModelScope.launch {
             val name = instanceName.value.trim()
             val ram = selectedRamMb.value
-            val storage = if (selectedRom.backend == "qemu-iso") selectedStorageMb.value.coerceIn(32768, 65536) else selectedStorageMb.value
+            val storage = when (selectedRom.backend) {
+                "qemu-windows" -> 65536
+                "qemu-iso" -> selectedStorageMb.value.coerceIn(32768, 65536)
+                else -> selectedStorageMb.value
+            }
             val cpuCores = selectedCpuCores.value
             val isRooted = selectedRom.backend == "container" && allowRootInstances.value && selectedRoot.value
 
@@ -101,8 +105,11 @@ class CreateInstanceViewModel @Inject constructor(
                     createdPath = path
                     if (selectedRom.backend == "qemu-termux") {
                         QemuDisks.prepare(File(romPath), File(path))
-                    } else if (selectedRom.backend == "qemu-iso") {
-                        QemuDisks.prepareUbuntu(File(romPath), File(path), storage)
+                    } else if (selectedRom.backend in listOf("qemu-iso", "qemu-windows")) {
+                        QemuDisks.prepareIso(File(romPath), File(path), storage)
+                        if (selectedRom.backend == "qemu-windows") {
+                            File(path, "windows.flag").writeText("ARM64")
+                        }
                     } else {
                         RomInstaller.prepare(File(romPath), File(path))
                     }

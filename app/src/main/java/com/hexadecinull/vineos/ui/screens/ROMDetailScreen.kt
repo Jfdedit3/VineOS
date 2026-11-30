@@ -104,9 +104,9 @@ fun ROMDetailScreen(
         ) {
             Text(rom.description, style = MaterialTheme.typography.bodyLarge)
 
-            if (rom.backend == "qemu-iso") {
-                DetailRow("Linux version", rom.androidVersion)
-                Text("Ubuntu Desktop installer. A persistent virtual disk is created for each instance.")
+            if (rom.backend in listOf("qemu-iso", "qemu-windows")) {
+                DetailRow("System version", rom.androidVersion)
+                Text("ARM64 installer. A persistent virtual disk is created for each instance. Boot is experimental.")
             } else {
                 DetailRow("Android version", rom.androidVersion)
                 DetailRow("API level", rom.apiLevel.toString())

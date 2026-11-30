@@ -23,3 +23,7 @@ Ubuntu 26.04.1 Desktop ARM64 uses the official ISO with SHA-256 from Canonical. 
 ## 0.3.8-alpha: slow Android boot
 
 The display starts at 5 FPS (tap the FPS button for 15 or 30). TCG translation cache is 256 MiB. The GBM graphics engine is attempted only with an accessible DRM render node; Android native EGL requires a different port and is not included. For LineageOS 24 on slow TCG, select Settings > Low performance optimizations > Enable in the guest boot menu; disable boot animation and choose a low resolution. The upstream init script increases framework timeouts and reduces resource usage. Select Serial console function > Logcat for framework errors. These settings are user-selected, not forced on the guest. No changes are made to ROM files or host security policy.
+
+## Expanded ROM catalog (0.3.9-alpha)
+
+Archived LineageOS 22.2 (Android 15) and 23.0 (Android 16) use upstream UTM archives with pinned SHA-256. Ubuntu 24.04.5 Desktop/Server and 22.04.5 Server use Canonical's ISO checksums. Windows 11 ARM64 is offered as a local ISO import with an official Microsoft download page, not redistributed. The import checks the optical image signature and filename (not the actual CPU architecture); the Windows VM profile uses RAM framebuffer, NVMe storage and USB installation media. 64 GiB sparse disk; 4 GiB RAM. No TPM/Secure Boot integration, Windows installation/boot not validated, and licensing requirements apply. Older Windows ARM64 installer files may be imported if legitimately obtained and named with ARM64. No activation bypass is provided.

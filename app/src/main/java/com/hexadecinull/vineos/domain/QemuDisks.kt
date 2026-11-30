@@ -10,13 +10,13 @@ import kotlinx.coroutines.ensureActive
 internal object QemuDisks {
     private val required = listOf("vda.qcow2", "vdb.qcow2", "efi_vars.fd")
 
-    suspend fun prepareUbuntu(iso: File, directory: File, storageMb: Int) {
-        require(iso.isFile && iso.length() > 0) { "Ubuntu ISO is missing" }
+    suspend fun prepareIso(iso: File, directory: File, storageMb: Int) {
+        require(iso.isFile && iso.length() > 0) { "Installer ISO is missing" }
         val installer = File(directory, "installer.iso")
         try {
             Os.link(iso.absolutePath, installer.absolutePath)
         } catch (_: Exception) {
-            require(directory.usableSpace > iso.length()) { "Not enough space to copy Ubuntu ISO" }
+            require(directory.usableSpace > iso.length()) { "Not enough space to copy installer ISO" }
             iso.inputStream().use { input ->
                 installer.outputStream().buffered().use { output ->
                     val buffer = ByteArray(1024 * 1024)
@@ -29,7 +29,7 @@ internal object QemuDisks {
                 }
             }
         }
-        require(installer.length() == iso.length()) { "Incomplete Ubuntu ISO" }
+        require(installer.length() == iso.length()) { "Incomplete installer ISO" }
         RandomAccessFile(File(directory, "vda.raw"), "rw").use {
             it.setLength(storageMb.coerceIn(32768, 65536).toLong() * 1024 * 1024)
         }

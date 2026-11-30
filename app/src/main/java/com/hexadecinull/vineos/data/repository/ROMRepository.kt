@@ -2,12 +2,14 @@ package com.hexadecinull.vineos.data.repository
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import com.hexadecinull.vineos.data.models.DownloadProgress
 import com.hexadecinull.vineos.data.models.ROMDownloadState
 import com.hexadecinull.vineos.data.models.ROMImage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.zip.ZipFile
@@ -183,6 +185,38 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                 return@runCatching requireNotNull(getRom(known.id))
             }
 
+            val fileName = context.contentResolver.query(sourceUri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }.orEmpty()
+            if (fileName.endsWith(".iso", ignoreCase = true)) {
+                if (!isOpticalImage(dest) || !fileName.contains("arm64", ignoreCase = true)) {
+                    dest.delete()
+                    error("Select an ARM64 ISO with arm64 in its filename. x64 ISO images are not supported.")
+                }
+                val windows = fileName.startsWith("Win", ignoreCase = true) || fileName.contains("Windows", ignoreCase = true)
+                val rom = ROMImage(
+                    id = id,
+                    displayName = if (windows) "Windows ARM64 (imported)" else fileName.removeSuffix(".iso"),
+                    androidVersion = if (windows) "Windows" else "ARM64 ISO",
+                    apiLevel = 0,
+                    description = "User-supplied ARM64 installer. Architecture is inferred from the filename. Boot is experimental.",
+                    downloadUrl = "",
+                    sha256 = checksum,
+                    sizeBytes = dest.length(),
+                    supportedAbis = listOf("arm64-v8a"),
+                    has32BitSupport = false,
+                    releaseDate = "",
+                    isLocal = true,
+                    localPath = dest.absolutePath,
+                    isDownloaded = true,
+                    downloadState = ROMDownloadState.READY,
+                    backend = if (windows) "qemu-windows" else "qemu-iso",
+                )
+                _localRoms.value = _localRoms.value + rom
+                saveLocalRoms()
+                return@runCatching rom
+            }
+
             val entry = runCatching { readVromManifest(dest) }.getOrNull()
                 ?: run {
                     dest.delete()
@@ -212,6 +246,22 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
             rom
         }
     }
+
+    private fun isOpticalImage(file: File): Boolean = runCatching {
+        RandomAccessFile(file, "r").use { input ->
+            val signature = ByteArray(5)
+            (16..31).any { sector ->
+                val offset = sector * 2048L + 1
+                if (offset + signature.size > input.length()) {
+                    false
+                } else {
+                    input.seek(offset)
+                    input.readFully(signature)
+                    String(signature, Charsets.US_ASCII) in listOf("CD001", "NSR02", "NSR03")
+                }
+            }
+        }
+    }.getOrDefault(false)
 
     private fun readVromManifest(vromFile: File): VromManifestEntry {
         ZipFile(vromFile).use { zip ->

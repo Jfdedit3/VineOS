@@ -32,6 +32,86 @@
       "has32BitSupport": false,
       "releaseDate": "2026-08-27",
       "backend": "qemu-iso"
+    },
+    {
+      "supportedAbis": [
+        "arm64-v8a"
+      ],
+      "has32BitSupport": false,
+      "id": "lineage-22-2-arm64-qemu-20251011",
+      "displayName": "LineageOS 22.2 ARM64 (QEMU)",
+      "androidVersion": "15",
+      "apiLevel": 35,
+      "description": "Archived full-machine Android VM. Experimental on Android hosts; older release may have missing security updates.",
+      "downloadUrl": "https://github.com/jqssun/android-lineage-qemu/releases/download/v2025.10.11/UTM-VM-lineage-22.2-20251011-jqssun-virtio_arm64only.zip",
+      "sha256": "2c25663c63f634f1cc2033ce41b14de87976652c59a1c2a786df9b3dac459f78",
+      "sizeBytes": 959333126,
+      "releaseDate": "2025-10-11",
+      "backend": "qemu-termux"
+    },
+    {
+      "supportedAbis": [
+        "arm64-v8a"
+      ],
+      "has32BitSupport": false,
+      "id": "lineage-23-arm64-qemu-20251014",
+      "displayName": "LineageOS 23.0 ARM64 (QEMU)",
+      "androidVersion": "16",
+      "apiLevel": 36,
+      "description": "Archived full-machine Android VM. Experimental on Android hosts; older release may have missing security updates.",
+      "downloadUrl": "https://github.com/jqssun/android-lineage-qemu/releases/download/v2025.10.14/UTM-VM-lineage-23.0-20251014-jqssun-virtio_arm64only.zip",
+      "sha256": "8ae5547fbb93f250187ed05f92a54c609837a11a0ff3103521f1fc55faac6920",
+      "sizeBytes": 1004217012,
+      "releaseDate": "2025-10-14",
+      "backend": "qemu-termux"
+    },
+    {
+      "supportedAbis": [
+        "arm64-v8a"
+      ],
+      "has32BitSupport": false,
+      "id": "ubuntu-24045-desktop-arm64",
+      "displayName": "Ubuntu 24.04.5 LTS Desktop ARM64",
+      "androidVersion": "24.04.5 LTS",
+      "apiLevel": 0,
+      "description": "Official Ubuntu Desktop ARM64 installer ISO. Experimental UEFI boot and persistent virtual disk.",
+      "downloadUrl": "https://cdimage.ubuntu.com/ubuntu/releases/24.04/release/ubuntu-24.04.5-desktop-arm64.iso",
+      "sha256": "2be09ca883921bff6d8e6b0bfbafd13e32436553b7086f33bce3a4c5bad8bd14",
+      "sizeBytes": 0,
+      "releaseDate": "2026-09-10",
+      "backend": "qemu-iso"
+    },
+    {
+      "supportedAbis": [
+        "arm64-v8a"
+      ],
+      "has32BitSupport": false,
+      "id": "ubuntu-24045-server-arm64",
+      "displayName": "Ubuntu 24.04.5 LTS Server ARM64",
+      "androidVersion": "24.04.5 LTS",
+      "apiLevel": 0,
+      "description": "Official Ubuntu Server ARM64 installer ISO. Experimental UEFI boot and persistent virtual disk. Text-mode installer; no desktop by default.",
+      "downloadUrl": "https://cdimage.ubuntu.com/ubuntu/releases/24.04/release/ubuntu-24.04.5-live-server-arm64.iso",
+      "sha256": "f12484464c7d4d73e2167e0a7dbda1e669f8fae9bcf778dc0944937034b320cb",
+      "sizeBytes": 0,
+      "releaseDate": "2026-09-10",
+      "backend": "qemu-iso"
+    },
+    {
+      "supportedAbis": [
+        "arm64-v8a"
+      ],
+      "has32BitSupport": false,
+      "id": "ubuntu-22045-server-arm64",
+      "displayName": "Ubuntu 22.04.5 LTS Server ARM64",
+      "androidVersion": "22.04.5 LTS",
+      "apiLevel": 0,
+      "description": "Official Ubuntu Server ARM64 installer ISO. Experimental UEFI boot and persistent virtual disk. Text-mode installer; no desktop by default.",
+      "downloadUrl": "https://cdimage.ubuntu.com/ubuntu/releases/22.04/release/ubuntu-22.04.5-live-server-arm64.iso",
+      "sha256": "eafec62cfe760c30cac43f446463e628fada468c2de2f14e0e2bc27295187505",
+      "sizeBytes": 0,
+      "releaseDate": "2024-09-12",
+      "backend": "qemu-iso"
     }
   ]
 }

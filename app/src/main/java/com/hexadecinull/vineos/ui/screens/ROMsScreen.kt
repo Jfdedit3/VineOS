@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hexadecinull.vineos.data.models.AbiCompat
@@ -41,6 +42,7 @@ fun ROMsScreen(
     catalogError: String? = null,
     onRefresh: () -> Unit = {},
 ) {
+    val uriHandler = LocalUriHandler.current
     val hostAbis = remember { Build.SUPPORTED_ABIS.toList() }
     val snackbarHostState = remember { SnackbarHostState() }
     val pickRomLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -63,7 +65,7 @@ fun ROMsScreen(
                         Icon(Icons.Outlined.Refresh, contentDescription = "Refresh ROM catalog")
                     }
                     IconButton(onClick = { pickRomLauncher.launch(arrayOf("*/*")) }) {
-                        Icon(Icons.Outlined.FileOpen, contentDescription = "Import a VROM or verified catalog ZIP from storage")
+                        Icon(Icons.Outlined.FileOpen, contentDescription = "Import VROM, catalog ZIP or ARM64 ISO")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -81,7 +83,7 @@ fun ROMsScreen(
             return@Scaffold
         }
 
-        if (roms.isEmpty()) {
+        if (roms.isEmpty() && "arm64-v8a" !in hostAbis) {
             ROMsEmptyState(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 error = catalogError,
@@ -104,6 +106,20 @@ fun ROMsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 4.dp)
                 )
+            }
+            if ("arm64-v8a" in hostAbis) {
+                item {
+                    ElevatedCard {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Windows 11 ARM64", style = MaterialTheme.typography.titleMedium)
+                            Text("Experimental installer. Download the official ISO and import it. A license may be required.")
+                            TextButton(onClick = {
+                                uriHandler.openUri("https://www.microsoft.com/software-download/windows11arm64")
+                            }) { Text("Download official ISO") }
+                            Button(onClick = { pickRomLauncher.launch(arrayOf("*/*")) }) { Text("Import ARM64 ISO") }
+                        }
+                    }
+                }
             }
             items(roms, key = { it.id }) { rom ->
                 ROMCard(
@@ -154,7 +170,11 @@ private fun ROMCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (rom.backend == "qemu-iso") "Linux" else rom.apiLevel.toString(),
+                            text = when (rom.backend) {
+                                "qemu-windows" -> "Win"
+                                "qemu-iso" -> "ISO"
+                                else -> rom.apiLevel.toString()
+                            },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (unavailable) {
@@ -177,8 +197,8 @@ private fun ROMCard(
                         },
                     )
                     Text(
-                        text = if (rom.backend == "qemu-iso") {
-                            "Ubuntu ${rom.androidVersion}"
+                        text = if (rom.backend in listOf("qemu-iso", "qemu-windows")) {
+                            "ARM64 installer · ${rom.androidVersion}"
                         } else {
                             "Android ${rom.androidVersion} · API ${rom.apiLevel}"
                         },

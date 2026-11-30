@@ -129,6 +129,8 @@ fun CreateInstanceScreen(
 
             if (currentRom.backend == "qemu-termux") {
                 Text("QEMU uses the original virtual disks. RAM and CPU are configurable.")
+            } else if (currentRom.backend == "qemu-windows") {
+                Text("Windows: 64 GiB virtual disk. Select 4096 MB RAM. Installation is experimental.")
             } else {
                 SliderSetting(
                     label = "Storage",

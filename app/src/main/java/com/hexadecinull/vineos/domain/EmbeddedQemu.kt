@@ -45,9 +45,10 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         val firmware = firmwareDir.walkTopDown().firstOrNull { it.name == "edk2-aarch64-code.fd" && it.isFile }
         checkNotNull(firmware) { "ARM64 UEFI firmware is missing" }
         stage = "Checking EFI variable disk format"
-        val ubuntu = File(directory, "vda.raw").isFile
+        val isoGuest = File(directory, "vda.raw").isFile
+        val windows = File(directory, "windows.flag").isFile
         val vars = File(directory, "efi_vars.fd")
-        if (ubuntu && !vars.exists()) {
+        if (isoGuest && !vars.exists()) {
             val template = firmwareDir.walkTopDown().firstOrNull { it.name == "edk2-arm-vars.fd" && it.isFile }
             checkNotNull(template) { "ARM UEFI variable firmware is missing" }
             template.copyTo(vars)
@@ -64,7 +65,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         accelerationLog.append("KVM node accessible: $canKvm; Android Vulkan feature: $vulkan; graphics engine: ${graphics.isFile}\n")
         val modes = buildList {
             for (hardware in if (canKvm) listOf(true, false) else listOf(false)) {
-                if (graphics.canExecute() && renderNode != null) {
+                if (!windows && graphics.canExecute() && renderNode != null) {
                     add(Triple(graphics, hardware, "Venus"))
                     add(Triple(graphics, hardware, "VirGL"))
                 }
@@ -96,7 +97,16 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                     "-drive",
                     "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
                 )
-                if (ubuntu) {
+                if (windows) {
+                    command += listOf(
+                        "-drive",
+                        "file=vda.raw,if=none,id=vda,format=raw",
+                        "-device",
+                        "nvme,drive=vda,serial=vineos,bootindex=0",
+                        "-drive",
+                        "file=installer.iso,if=none,id=installer,format=raw,media=cdrom,readonly=on",
+                    )
+                } else if (isoGuest) {
                     command += listOf(
                         "-device",
                         "virtio-blk-pci,drive=vda,bootindex=0",
@@ -121,10 +131,14 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                         "file=vdb.qcow2,if=none,id=vdb,format=qcow2",
                     )
                 }
-                val gpuDevice = when (gpu) {
-                    "Venus" -> "virtio-gpu-gl-pci,hostmem=512M,blob=true,venus=true"
-                    "VirGL" -> "virtio-gpu-gl-pci"
+                val gpuDevice = when {
+                    windows -> "ramfb"
+                    gpu == "Venus" -> "virtio-gpu-gl-pci,hostmem=512M,blob=true,venus=true"
+                    gpu == "VirGL" -> "virtio-gpu-gl-pci"
                     else -> "virtio-gpu-pci"
+                }
+                if (windows) {
+                    command += listOf("-device", "qemu-xhci,id=win-usb", "-device", "usb-storage,bus=win-usb.0,drive=installer,bootindex=1")
                 }
                 val displayMode = if (gpu == "2D") "none" else "egl-headless,rendernode=${renderNode?.absolutePath}"
                 command += listOf(
