@@ -13,3 +13,9 @@ device compatibility are not validated. No Xclipse GPU passthrough.
 QEMU and its dependencies are from Termux, not recompiled by VineOS.
 Source/package recipes: https://github.com/termux/termux-packages
 QEMU upstream: https://www.qemu.org/
+
+## 0.3.6-alpha: acceleration and Ubuntu
+
+VineOS attempts KVM only when its app UID can read and write /dev/kvm; QEMU must still successfully initialize it. Otherwise it uses TCG. An optional separate QEMU graphics binary is packaged from the signed Termux X11 repository. When available, the launcher tries Venus, VirGL and finally 2D. EGL/driver and guest compatibility remain unverified, and a successful process launch does not prove physical GPU acceleration. Android Vulkan feature detection is informational only. The stable 2D engine is always packaged. Startup failures are retained in Logs. This is not GPU passthrough; no root or Termux app is required.
+
+Ubuntu 26.04.1 Desktop ARM64 uses the official ISO with SHA-256 from Canonical. Download from ROMs, create an instance with 32–64 GiB sparse virtual storage and preferably 4 GiB guest RAM. Start it and select Try or Install Ubuntu in the guest. The installer ISO stays attached read-only; UEFI prefers the installed disk once bootable. The ISO size is learned from the HTTP response rather than guessing an exact byte count. The ISO can be hard-linked in private storage; deleting the catalog entry does not remove an instance's installer. Guest boot and installation have not been validated on a phone. Quick Boot is not included yet.

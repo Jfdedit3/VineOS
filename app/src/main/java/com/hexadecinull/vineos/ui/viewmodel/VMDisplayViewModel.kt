@@ -61,7 +61,7 @@ class VMDisplayViewModel @Inject constructor(private val vmManager: VineVMManage
                 displayError = "Instance not found"
                 return@launch
             }
-            isQemu = java.io.File(instance.storagePath, "vda.qcow2").isFile
+            isQemu = java.io.File(instance.storagePath, "vda.qcow2").isFile || java.io.File(instance.storagePath, "vda.raw").isFile
             if (vmManager.statusFlow(id).value == VMStatus.STOPPED) {
                 instanceRepo.updateStatus(id, VMStatus.BOOTING)
                 instanceRepo.touchLastUsed(id)

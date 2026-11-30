@@ -16,6 +16,22 @@
       "has32BitSupport": false,
       "releaseDate": "2026-11-29",
       "backend": "qemu-termux"
+    },
+    {
+      "id": "ubuntu-26041-desktop-arm64",
+      "displayName": "Ubuntu 26.04.1 LTS Desktop ARM64",
+      "androidVersion": "26.04.1 LTS",
+      "apiLevel": 0,
+      "description": "Official Ubuntu Desktop ARM64 installer ISO. Boots via UEFI in embedded QEMU with a persistent virtual disk. Experimental; select Try or Install Ubuntu.",
+      "downloadUrl": "https://cdimage.ubuntu.com/ubuntu/releases/26.04.1/release/ubuntu-26.04.1-desktop-arm64.iso",
+      "sha256": "c54d196489d3c867975fb3bbb72ca52ec2e137456e305481f81096304e4d2517",
+      "sizeBytes": 0,
+      "supportedAbis": [
+        "arm64-v8a"
+      ],
+      "has32BitSupport": false,
+      "releaseDate": "2026-08-27",
+      "backend": "qemu-iso"
     }
   ]
 }

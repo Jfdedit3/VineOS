@@ -137,6 +137,12 @@ jobs:
       - name: Bundle ARM64 QEMU and firmware
         run: bash scripts/bundle_qemu.sh
 
+      - name: Bundle experimental VirGL and Venus engine
+        run: |
+          if ! bash scripts/bundle_qemu.sh graphics; then
+            echo "::warning::Graphics engine unavailable; APK retains the stable 2D engine"
+          fi
+
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
 
@@ -152,9 +158,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v0.3.5-alpha-${GITHUB_SHA:0:7}"
-          cp app/build/outputs/apk/debug/app-debug.apk VineOS-0.3.5-alpha-debug.apk
+          tag="v0.3.6-alpha-${GITHUB_SHA:0:7}"
+          cp app/build/outputs/apk/debug/app-debug.apk VineOS-0.3.6-alpha-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "$tag" --notes "Experimental embedded ARM64 QEMU. Boot on Android hardware is not yet validated."
           fi
-          gh release upload "$tag" VineOS-0.3.5-alpha-debug.apk --clobber
+          gh release upload "$tag" VineOS-0.3.6-alpha-debug.apk --clobber

@@ -3,15 +3,20 @@ package com.hexadecinull.vineos.domain
 import android.content.Context
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
+import android.content.pm.PackageManager
 import android.view.KeyEvent
 import android.view.Surface
 import com.hexadecinull.vineos.data.models.VMInstance
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 internal class EmbeddedQemu(private val context: Context, private val instance: VMInstance) {
     private val directory = File(instance.storagePath)
     private val socketFile = File(context.cacheDir, "q-${instance.id.take(12)}")
     private val log = File(directory, "qemu.log")
+    private val accelerationLog = StringBuffer()
+
+    @Volatile private var backend = "Not initialized"
     private val guestLog = File(directory, "serial.log")
     private val cores = QemuBootConfig.cores(instance.cpuCores, Runtime.getRuntime().availableProcessors())
 
@@ -40,51 +45,122 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         val firmware = firmwareDir.walkTopDown().firstOrNull { it.name == "edk2-aarch64-code.fd" && it.isFile }
         checkNotNull(firmware) { "ARM64 UEFI firmware is missing" }
         stage = "Checking EFI variable disk format"
-        val efiFormat = QemuEfi.flashFormat(File(directory, "efi_vars.fd"))
-        socketFile.delete()
-        val command = listOf(
-            binary.absolutePath, "-L", firmware.parentFile!!.absolutePath,
-            "-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=128",
-            "-m", instance.ramMb.coerceIn(1024, 4096).toString(),
-            "-smp", cores.toString(),
-            "-drive", "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
-            "-drive", "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
-            "-device", "virtio-blk-pci,drive=vda,bootindex=0",
-            "-drive", "file=vda.qcow2,if=none,id=vda,format=qcow2",
-            "-device", "virtio-blk-pci,drive=vdb,bootindex=1",
-            "-drive", "file=vdb.qcow2,if=none,id=vdb,format=qcow2",
-            "-device", "virtio-gpu-pci", "-device", "qemu-xhci,id=usb-bus",
-            "-device", "usb-tablet,bus=usb-bus.0", "-device", "usb-kbd,bus=usb-bus.0",
-            "-device", "usb-mouse,bus=usb-bus.0", "-device", "virtio-serial",
-            "-device", "virtio-rng-pci", "-device", "virtio-net-pci,netdev=net0",
-            "-netdev", "user,id=net0", "-display", "none", "-vnc", "unix:${socketFile.absolutePath}",
-            "-monitor", "none", "-serial", "file:serial.log",
-        )
-        val builder = ProcessBuilder(command).directory(directory).redirectErrorStream(true).redirectOutput(log)
-        builder.environment()["LD_LIBRARY_PATH"] = libraries.absolutePath
-        builder.environment()["HOME"] = directory.absolutePath
-        builder.environment()["TMPDIR"] = context.cacheDir.absolutePath
-        stage = "Starting QEMU process"
-        check(!stopping) { "Instance stopped" }
-        val running = builder.start()
-        process = running
-        stage = "Waiting for display socket"
+        val ubuntu = File(directory, "vda.raw").isFile
+        val vars = File(directory, "efi_vars.fd")
+        if (ubuntu && !vars.exists()) {
+            val template = firmwareDir.walkTopDown().firstOrNull { it.name == "edk2-arm-vars.fd" && it.isFile }
+            checkNotNull(template) { "ARM UEFI variable firmware is missing" }
+            template.copyTo(vars)
+        }
+        val efiFormat = QemuEfi.flashFormat(vars)
+        val graphics = File(libraries, "libqemu_graphics_aarch64.so")
+        val kvm = File("/dev/kvm")
+        val canKvm = kvm.canRead() && kvm.canWrite()
+        val vulkan = context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
+        accelerationLog.append("KVM node accessible: $canKvm; Android Vulkan feature: $vulkan; graphics engine: ${graphics.isFile}\n")
+        val modes = buildList {
+            for (hardware in if (canKvm) listOf(true, false) else listOf(false)) {
+                if (graphics.canExecute()) {
+                    add(Triple(graphics, hardware, "Venus"))
+                    add(Triple(graphics, hardware, "VirGL"))
+                }
+                add(Triple(binary, hardware, "2D"))
+            }
+        }
+        var connection: LocalSocket? = null
+        var running: Process? = null
         try {
-            var connection: LocalSocket? = null
-            repeat(300) {
-                if (connection == null && !stopping) {
-                    check(running.isAlive) { "QEMU exited: ${running.exitValue()}" }
-                    val candidate = LocalSocket()
-                    try {
-                        candidate.connect(LocalSocketAddress(socketFile.absolutePath, LocalSocketAddress.Namespace.FILESYSTEM))
-                        connection = candidate
-                    } catch (_: Exception) {
-                        candidate.close()
-                        Thread.sleep(100)
+            for ((engine, hardware, gpu) in modes) {
+                check(!stopping) { "Instance stopped" }
+                socketFile.delete()
+                backend = "${if (hardware) "KVM" else "TCG"} / $gpu"
+                stage = "Starting $backend"
+                accelerationLog.append("Trying $backend\n")
+                val command = mutableListOf(engine.absolutePath, "-L", firmware.parentFile!!.absolutePath)
+                if (hardware) {
+                    command += listOf("-machine", "virt,gic-version=3", "-cpu", "host", "-accel", "kvm")
+                } else {
+                    command += listOf("-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=128")
+                }
+                command += listOf(
+                    "-m", instance.ramMb.coerceIn(1024, 4096).toString(),
+                    "-smp", cores.toString(),
+                    "-drive", "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
+                    "-drive", "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
+                )
+                if (ubuntu) {
+                    command += listOf(
+                        "-device", "virtio-blk-pci,drive=vda,bootindex=0",
+                        "-drive", "file=vda.raw,if=none,id=vda,format=raw",
+                        "-device", "virtio-scsi-pci,id=scsi0",
+                        "-device", "scsi-cd,bus=scsi0.0,drive=installer,bootindex=1",
+                        "-drive", "file=installer.iso,if=none,id=installer,format=raw,media=cdrom,readonly=on",
+                    )
+                } else {
+                    command += listOf(
+                        "-device", "virtio-blk-pci,drive=vda,bootindex=0",
+                        "-drive", "file=vda.qcow2,if=none,id=vda,format=qcow2",
+                        "-device", "virtio-blk-pci,drive=vdb,bootindex=1",
+                        "-drive", "file=vdb.qcow2,if=none,id=vdb,format=qcow2",
+                    )
+                }
+                val gpuDevice = when (gpu) {
+                    "Venus" -> "virtio-gpu-gl-pci,hostmem=512M,blob=true,venus=true"
+                    "VirGL" -> "virtio-gpu-gl-pci"
+                    else -> "virtio-gpu-pci"
+                }
+                command += listOf(
+                    "-device", gpuDevice, "-device", "qemu-xhci,id=usb-bus",
+                    "-device", "usb-tablet,bus=usb-bus.0", "-device", "usb-kbd,bus=usb-bus.0",
+                    "-device", "usb-mouse,bus=usb-bus.0", "-device", "virtio-serial",
+                    "-device", "virtio-rng-pci", "-device", "virtio-net-pci,netdev=net0",
+                    "-netdev", "user,id=net0", "-display", if (gpu == "2D") "none" else "egl-headless",
+                    "-vnc", "unix:${socketFile.absolutePath}", "-monitor", "none", "-serial", "file:serial.log",
+                )
+                val builder = ProcessBuilder(command).directory(directory).redirectErrorStream(true).redirectOutput(log)
+                builder.environment()["LD_LIBRARY_PATH"] = libraries.absolutePath
+                builder.environment()["HOME"] = directory.absolutePath
+                builder.environment()["TMPDIR"] = context.cacheDir.absolutePath
+                try {
+                    val candidateProcess = builder.start()
+                    process = candidateProcess
+                    running = candidateProcess
+                    for (attempt in 0 until 300) {
+                        if (stopping || !candidateProcess.isAlive) break
+                        val candidate = LocalSocket()
+                        try {
+                            candidate.connect(LocalSocketAddress(socketFile.absolutePath, LocalSocketAddress.Namespace.FILESYSTEM))
+                            connection = candidate
+                            break
+                        } catch (_: Exception) {
+                            candidate.close()
+                            Thread.sleep(100)
+                        }
+                    }
+                    if (connection != null && candidateProcess.isAlive && !stopping) {
+                        accelerationLog.append("Started $backend; GPU hardware rendering not independently verified\n")
+                        break
+                    }
+                } catch (e: Exception) {
+                    accelerationLog.append("Launch error: ${e.message}\n")
+                }
+                connection?.close()
+                connection = null
+                running?.let {
+                    if (it.isAlive) {
+                        it.destroy()
+                        if (!it.waitFor(2, TimeUnit.SECONDS)) {
+                            it.destroyForcibly()
+                            check(it.waitFor(5, TimeUnit.SECONDS)) { "QEMU did not exit; refusing to reopen disks" }
+                        }
                     }
                 }
+                accelerationLog.append("Failed $backend: ${tail(log, 4096)}\n")
+                process = null
+                running = null
             }
             check(!stopping) { "Instance stopped" }
+            val active = checkNotNull(running) { "No QEMU backend could start" }
             val socket = checkNotNull(connection) { "QEMU display socket did not start" }
             socket.soTimeout = 15000
             val display = QemuRfb(socket, { surface }, { fps })
@@ -92,7 +168,7 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
             stage = "Connecting guest display"
             display.run(onReady) { stage = it }
             if (!stopping) {
-                if (!running.isAlive && running.exitValue() == 0) return
+                if (!active.isAlive && active.exitValue() == 0) return
                 error("QEMU display disconnected")
             }
         } finally {
@@ -110,6 +186,16 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
             KeyEvent.KEYCODE_BACK -> 0xff1b
             KeyEvent.KEYCODE_HOME -> 0xff50
             KeyEvent.KEYCODE_APP_SWITCH -> 0xff09
+            KeyEvent.KEYCODE_ENTER -> 0xff0d
+            KeyEvent.KEYCODE_DEL -> 0xff08
+            KeyEvent.KEYCODE_ESCAPE -> 0xff1b
+            KeyEvent.KEYCODE_DPAD_UP -> 0xff52
+            KeyEvent.KEYCODE_DPAD_DOWN -> 0xff54
+            KeyEvent.KEYCODE_DPAD_LEFT -> 0xff51
+            KeyEvent.KEYCODE_DPAD_RIGHT -> 0xff53
+            KeyEvent.KEYCODE_SPACE -> 0x20
+            in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> 0x61 + keycode - KeyEvent.KEYCODE_A
+            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> 0x30 + keycode - KeyEvent.KEYCODE_0
             else -> return
         }
         client?.key(symbol, down)
@@ -131,6 +217,8 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
         appendLine("Stage: $stage")
         appendLine("QEMU process alive: ${process?.isAlive == true}")
         appendLine("Guest RAM: ${instance.ramMb.coerceIn(1024, 4096)} MiB; configured cores: ${instance.cpuCores}; actual vCPUs: $cores")
+        appendLine("Selected acceleration: $backend")
+        appendLine(accelerationLog.toString())
         appendLine("QEMU output:")
         appendLine(tail(log))
         val recent = tail(guestLog, 256 * 1024)

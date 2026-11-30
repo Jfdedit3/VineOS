@@ -122,7 +122,7 @@ fun CreateInstanceScreen(
                 label = "RAM",
                 value = ram,
                 valueLabel = "$ram MB",
-                range = if (currentRom.backend == "qemu-termux") 1024f..4096f else 512f..4096f,
+                range = if (currentRom.backend != "container") 1024f..4096f else 512f..4096f,
                 step = 512,
                 onChange = { vm.selectedRamMb.value = it },
             )
@@ -132,9 +132,9 @@ fun CreateInstanceScreen(
             } else {
                 SliderSetting(
                     label = "Storage",
-                    value = storage,
-                    valueLabel = "$storage MB",
-                    range = 2048f..16384f,
+                    value = if (currentRom.backend == "qemu-iso") storage.coerceIn(32768, 65536) else storage,
+                    valueLabel = if (currentRom.backend == "qemu-iso") "${storage.coerceIn(32768, 65536) / 1024} GiB" else "$storage MB",
+                    range = if (currentRom.backend == "qemu-iso") 32768f..65536f else 2048f..16384f,
                     step = 1024,
                     onChange = { vm.selectedStorageMb.value = it },
                 )

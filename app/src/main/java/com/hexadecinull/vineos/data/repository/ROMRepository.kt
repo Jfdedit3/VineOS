@@ -55,12 +55,13 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                 isSafeRomId(rom.id) &&
                     rom.downloadUrl.startsWith("https://") &&
                     rom.sha256.matches(Regex("[a-fA-F0-9]{64}")) &&
-                    rom.sizeBytes > 0 &&
-                    rom.backend in listOf("container", "qemu-termux")
+                    (rom.sizeBytes > 0 || (rom.backend == "qemu-iso" && rom.sizeBytes == 0L)) &&
+                    rom.backend in listOf("container", "qemu-termux", "qemu-iso")
             }.distinctBy { it.id }.map { rom ->
                 val localFile = File(romsDir, "${rom.id}.vrom")
                 val verified = localFile.exists() && verifyFile(localFile, rom.sha256)
                 rom.copy(
+                    sizeBytes = if (verified) localFile.length() else rom.sizeBytes,
                     localPath = if (verified) localFile.absolutePath else null,
                     isDownloaded = verified,
                     downloadState = when {
@@ -170,7 +171,7 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
 
             val checksum = hashFile(dest)
             val known = _manifestRoms.value.find {
-                it.sizeBytes == dest.length() && it.sha256.equals(checksum, ignoreCase = true)
+                (it.sizeBytes == 0L || it.sizeBytes == dest.length()) && it.sha256.equals(checksum, ignoreCase = true)
             }
             if (known != null) {
                 val target = File(romsDir, "${known.id}.vrom")
@@ -262,6 +263,7 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
         _manifestRoms.value = _manifestRoms.value.map { rom ->
             if (rom.id == romId) {
                 rom.copy(
+                    sizeBytes = localFile?.length() ?: rom.sizeBytes,
                     localPath = localFile?.absolutePath,
                     isDownloaded = localFile != null,
                     downloadState = if (localFile != null) ROMDownloadState.READY else ROMDownloadState.NOT_DOWNLOADED,

@@ -1,12 +1,39 @@
 package com.hexadecinull.vineos.domain
 
+import android.system.Os
 import java.io.File
+import java.io.RandomAccessFile
 import java.util.zip.ZipFile
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 internal object QemuDisks {
     private val required = listOf("vda.qcow2", "vdb.qcow2", "efi_vars.fd")
+
+    suspend fun prepareUbuntu(iso: File, directory: File, storageMb: Int) {
+        require(iso.isFile && iso.length() > 0) { "Ubuntu ISO is missing" }
+        val installer = File(directory, "installer.iso")
+        try {
+            Os.link(iso.absolutePath, installer.absolutePath)
+        } catch (_: Exception) {
+            require(directory.usableSpace > iso.length()) { "Not enough space to copy Ubuntu ISO" }
+            iso.inputStream().use { input ->
+                installer.outputStream().buffered().use { output ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                    }
+                }
+            }
+        }
+        require(installer.length() == iso.length()) { "Incomplete Ubuntu ISO" }
+        RandomAccessFile(File(directory, "vda.raw"), "rw").use {
+            it.setLength(storageMb.coerceIn(32768, 65536).toLong() * 1024 * 1024)
+        }
+    }
 
     suspend fun prepare(archive: File, directory: File) {
         ZipFile(archive).use { zip ->

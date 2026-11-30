@@ -154,7 +154,7 @@ private fun ROMCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = rom.apiLevel.toString(),
+                            text = if (rom.backend == "qemu-iso") "Linux" else rom.apiLevel.toString(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (unavailable) {
@@ -177,16 +177,16 @@ private fun ROMCard(
                         },
                     )
                     Text(
-                        text = "Android ${rom.androidVersion} · API ${rom.apiLevel}",
+                        text = if (rom.backend == "qemu-iso") "Ubuntu ${rom.androidVersion}" else "Android ${rom.androidVersion} · API ${rom.apiLevel}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         rom.supportedAbis.forEach { abi -> ROMFeatureChip(label = abi) }
-                        ROMSizeChip(bytes = rom.sizeBytes)
+                        if (rom.sizeBytes > 0) ROMSizeChip(bytes = rom.sizeBytes)
                         if (rom.isLocal) ROMLocalChip()
-                        if (rom.backend == "qemu-termux") ROMFeatureChip(label = "QEMU TCG")
+                        if (rom.backend != "container") ROMFeatureChip(label = "QEMU Auto")
                         when (runMode) {
                             AbiCompat.RunMode.QEMU        -> ROMQemuChip()
                             AbiCompat.RunMode.UNAVAILABLE -> ROMUnavailableChip()

@@ -55,7 +55,7 @@ class VineVMManager @Inject constructor(@ApplicationContext private val context:
 
     fun startInstance(instance: VMInstance) {
         if (statusFlow(instance.id).value in listOf(VMStatus.BOOTING, VMStatus.RUNNING)) return
-        if (File(instance.storagePath, "vda.qcow2").isFile) {
+        if (File(instance.storagePath, "vda.qcow2").isFile || File(instance.storagePath, "vda.raw").isFile) {
             startQemu(instance)
             return
         }
