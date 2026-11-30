@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.19-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.20-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 20")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 21")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -1151,3 +1151,40 @@ replace(native_test, '    qrc = read(os.path.join(rq, "system/product/etc/init/v
     check(not os.path.exists(os.path.join(rq, "system/etc/init/cameraserver.rc")),
           "Q ELF32 camera service not launched")
     qrc = read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc"))""")
+
+
+# The July 2022 Waydroid HWC defaults waydroid.active_apps to "none",
+# closes all windows and returns without presenting a frame. Unlike
+# newer HWC it does not open the full UI from background_start=false.
+# Source: waydroid/android_hardware_waydroid@8a278c1 hwcomposer.cpp.
+replace(prep, '        const auto camera = read_file_prefix(R + "/system/bin/cameraserver", 5);',
+        """        generated_rc += "\\non boot\\n"
+                        "    setprop persist.waydroid.multi_windows false\\n"
+                        "    setprop waydroid.active_apps Waydroid\\n"
+                        "\\non property:sys.boot_completed=1\\n"
+                        "    setprop waydroid.active_apps Waydroid\\n";
+        const auto camera = read_file_prefix(R + "/system/bin/cameraserver", 5);""")
+replace(prep, '    if (android_q && !o.gpu) {',
+        """    if (android_q) {
+        guest_props += "waydroid.active_apps=Waydroid\\n"
+                       "persist.waydroid.multi_windows=false\\n"
+                       "waydroid.xdg_runtime_dir=/run/user/1000\\n"
+                       "waydroid.wayland_display=wayland-0\\n";
+    }
+    if (android_q && !o.gpu) {""")
+# Retain the first actual Wayland frame in the host engine logs.
+wl_server = "app/src/main/cpp/display/wayland/wl_server.cpp"
+replace(wl_server, '    void count_frame() { server_->frames_++; }',
+        """    void count_frame() {
+        if (server_->frames_++ == 0) server_->log("Wayland first frame received");
+    }""")
+# Distinguish a booted guest waiting for pixels from a boot in progress.
+replace(display_screen, '                    else -> "Starting ${name.ifBlank { "instance" }}…"',
+        '''                    status == VMStatus.RUNNING -> "Android started — waiting for guest display"
+                    else -> "Starting ${name.ifBlank { "instance" }}…"''')
+replace(native_test, '    qrc = read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc"))',
+        """    qrc = read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc"))
+    check("setprop waydroid.active_apps Waydroid" in qrc,
+          "Q legacy HWC full-screen activation")
+    check("waydroid.active_apps=Waydroid" in qprop,
+          "Q full-screen activation also set in vendor properties")""")
