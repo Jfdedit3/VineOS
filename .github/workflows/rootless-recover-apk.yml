@@ -1,0 +1,37 @@
+name: Recover Rootless 0.1.6 APK
+on:
+  push:
+    branches: [rootless]
+    paths:
+      - '.github/workflows/rootless-recover-apk.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46468839722
+          name: vine-rootless-apk
+      - name: Publish original compiled APK without recompiling
+        env:
+          GH_TOKEN: ${{ secrets.VINEOS_RELEASE_TOKEN || github.token }}
+          GH_REPO: Jfdedit3/VineOS
+        run: |
+          set -euo pipefail
+          test -s app-debug.apk
+          tag=rootless-v0.1.6-767cd58
+          source=767cd58db2cc38e9156f05c8ab690953070ae542
+          cp app-debug.apk VineRootless-0.1.6-debug.apk
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$source" --prerelease --title "VineOS Rootless 0.1.6" --notes "Original signed APK from successful compilation in Actions run 46468839722, source commit $source. Native tests passed. Guest-only shutdown fix." || {
+              echo "::error::Release creation refused. Create the tag/release at the source commit with an authorized account, or configure VINEOS_RELEASE_TOKEN with Contents and Workflows write permission. Then rerun this job."
+              exit 1
+            }
+          fi
+          gh release upload "$tag" VineRootless-0.1.6-debug.apk --clobber

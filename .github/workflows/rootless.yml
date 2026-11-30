@@ -6,6 +6,7 @@ on:
       - 'rootless/catalog/**'
       - '.github/workflows/rootless-catalog.yml'
       - '.github/workflows/rootless-ready.yml'
+      - '.github/workflows/rootless-recover-apk.yml'
       - 'rootless/README.md'
   workflow_dispatch:
 permissions:
@@ -44,12 +45,22 @@ jobs:
         with:
           name: vine-rootless-apk
           path: rootless-engine/app/build/outputs/apk/debug/app-debug.apk
+  publish-apk:
+    needs: [apk, native-abi-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vine-rootless-apk
+      - name: Check APK artifact
+        run: test -s app-debug.apk
       - name: Publish APK
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.VINEOS_RELEASE_TOKEN || github.token }}
+          GH_REPO: Jfdedit3/VineOS
         run: |
           tag="rootless-v0.1.6-${GITHUB_SHA:0:7}"
-          cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineRootless-0.1.6-debug.apk
+          cp app-debug.apk VineRootless-0.1.6-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.6" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Implements guest-only shutdown handling and retains landscape, signed updates and legacy Android ABI fixes. No QEMU system emulation. Source and build configuration are on the rootless branch."
           fi
