@@ -1273,7 +1273,7 @@ replace(manager, """    // Stops the guest, then removes its files. Files made b
         """    // Owned by the manager's IO scope, not the screen's lifecycle.
     // The native helper checks active guests and unlinks symlinks without
     // descending into them. Never use File.deleteRecursively on a guest rootfs.
-    suspend fun deleteInstance(instance: VMInstance): Unit = scope.async {
+    suspend fun deleteInstance(instance: VMInstance): Unit = scope.async<Unit> {
         startLocks.getOrPut(instance.id) { Mutex() }.withLock {
             if (instanceRepo.getById(instance.id) == null) return@withLock
             val base = provisioner.instancesDir.canonicalFile
@@ -1298,6 +1298,7 @@ replace(manager, """    // Stops the guest, then removes its files. Files made b
             instanceRepo.delete(instance)
             statusFlows.remove(instance.id)
             errorFlows.remove(instance.id)
+            Unit
         }
     }.await()""")
 
