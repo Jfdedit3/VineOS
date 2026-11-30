@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.20-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.21-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 21")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 22")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -1188,3 +1188,68 @@ replace(native_test, '    qrc = read(os.path.join(rq, "system/product/etc/init/v
           "Q legacy HWC full-screen activation")
     check("waydroid.active_apps=Waydroid" in qprop,
           "Q full-screen activation also set in vendor properties")""")
+
+
+# Q's mixed init.waydroid.rc overrides multiple vendor services. The
+# all-ELF32-file filter cannot drop it, because its HWC is 64-bit.
+# Remove only the two confirmed incompatible service stanzas, leaving
+# the working composer and all triggers intact. Source: Waydroid Q
+# vendor/waydroid/rootdir/etc/init.waydroid.rc.
+replace(prep, '        generated_rc = with_service_option(generated_rc, "vendor.audio-hal", "stdio_to_kmsg");',
+        '        // Android Q init does not support stdio_to_kmsg; dedicated audio log is retained.')
+replace(prep, '        const auto camera = read_file_prefix(R + "/system/bin/cameraserver", 5);',
+        """        const std::string legacy_rc = R + "/system/etc/init/init.waydroid.rc";
+        if (const auto original = read_file(legacy_rc)) {
+            std::string edited = *original;
+            auto remove_service = [&edited](const std::string& name, const std::string& binary) {
+                const std::string header = "service " + name + " " + binary;
+                size_t start = edited.compare(0, header.size(), header) == 0 ? 0 : edited.find("\\n" + header);
+                if (start == std::string::npos) return;
+                if (start) ++start;
+                size_t end = edited.find('\\n', start);
+                if (end == std::string::npos) { edited.erase(start); return; }
+                ++end;
+                while (end < edited.size()) {
+                    if (edited[end] != ' ' && edited[end] != '\\t' && edited[end] != '\\n' && edited[end] != '#') break;
+                    const size_t nl = edited.find('\\n', end);
+                    end = nl == std::string::npos ? edited.size() : nl + 1;
+                }
+                edited.erase(start, end - start);
+            };
+            if (own_audio_hal && is_elf32(R + "/vendor/bin/hw/android.hardware.audio@2.0-service"))
+                remove_service("vendor.audio-hal-2-0", "/vendor/bin/hw/android.hardware.audio@2.0-service");
+            if (is_elf32(R + "/vendor/bin/hw/android.hardware.camera.provider@2.4-service"))
+                remove_service("vendor.camera-provider-2-4", "/vendor/bin/hw/android.hardware.camera.provider@2.4-service");
+            if (edited != *original) {
+                if (write_mode(legacy_rc, edited, 0644, error))
+                    fprintf(stderr, "Android Q: removed incompatible legacy HAL stanzas; HWC retained\\n");
+                else {
+                    fprintf(stderr, "Android Q: legacy HAL cleanup unavailable\\n");
+                    if (error) error->clear();
+                }
+            }
+        }
+        const auto camera = read_file_prefix(R + "/system/bin/cameraserver", 5);""")
+# Exercise a mixed rc rather than deleting the working composer file.
+replace(native_test, '        with open(os.path.join(sysd, "system/bin/cameraserver"), "wb") as f:',
+        """        with open(os.path.join(sysd, "system/etc/init/init.waydroid.rc"), "w") as f:
+            f.write("on boot\\n    setprop test.example 1\\n\\n"
+                    "service vendor.audio-hal-2-0 /vendor/bin/hw/android.hardware.audio@2.0-service\\n    class hal\\n\\n"
+                    "service vendor.hwcomposer-2-1 /vendor/bin/hw/android.hardware.graphics.composer@2.1-service\\n    class hal\\n\\n"
+                    "service vendor.camera-provider-2-4 /vendor/bin/hw/android.hardware.camera.provider@2.4-service\\n    class hal\\n\\n"
+                    "on property:sys.boot_completed=1\\n    setprop test.example 2\\n")
+        with open(os.path.join(sysd, "system/bin/cameraserver"), "wb") as f:""")
+replace(native_test, '        os.makedirs(os.path.join(vend, "lib64/egl"), exist_ok=True)',
+        """        os.makedirs(os.path.join(vend, "bin/hw"), exist_ok=True)
+        for binary in ("android.hardware.audio@2.0-service", "android.hardware.camera.provider@2.4-service"):
+            with open(os.path.join(vend, "bin/hw", binary), "wb") as f:
+                f.write(elf(1))
+        os.makedirs(os.path.join(vend, "lib64/egl"), exist_ok=True)""")
+replace(native_test, '    check("setprop waydroid.active_apps Waydroid" in qrc,',
+        """    mixed_rc = read(os.path.join(rq, "system/etc/init/init.waydroid.rc"))
+    check("service vendor.hwcomposer-2-1" in mixed_rc and
+          "on property:sys.boot_completed=1" in mixed_rc and
+          "service vendor.camera-provider-2-4" not in mixed_rc,
+          "Q mixed rc preserves working HWC and triggers, removes incompatible camera provider")
+    check("stdio_to_kmsg" not in qrc, "Q compatible init syntax")
+    check("setprop waydroid.active_apps Waydroid" in qrc,""")

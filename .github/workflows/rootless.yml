@@ -59,12 +59,12 @@ jobs:
           GH_TOKEN: ${{ secrets.VINEOS_RELEASE_TOKEN || github.token }}
           GH_REPO: Jfdedit3/VineOS
         run: |
-          tag="rootless-v0.1.20-${GITHUB_SHA:0:7}"
-          cp app-debug.apk VineRootless-0.1.20-debug.apk
+          tag="rootless-v0.1.21-${GITHUB_SHA:0:7}"
+          cp app-debug.apk VineRootless-0.1.21-debug.apk
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.20" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Activate legacy Android Q Waydroid full-screen HWC mode, distinguish boot from missing display frames, and log the first Wayland frame. Keep existing camera and audio changes. No QEMU system emulation. Source and build configuration are on the rootless branch."
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.21" --notes "Based on Wayondroid GPL-3.0 at 99f64b19a62500f03ee3b82175fe06ebcf54299c. Preserve the working Android Q compositor while removing incompatible legacy ELF32 audio/camera service stanzas from mixed init config. Remove unsupported init syntax; retain boot and frame diagnostics. No QEMU system emulation. Source and build configuration are on the rootless branch."
           fi
-          gh release upload "$tag" VineRootless-0.1.20-debug.apk --clobber
+          gh release upload "$tag" VineRootless-0.1.21-debug.apk --clobber
 
   native-abi-tests:
     runs-on: ubuntu-latest
