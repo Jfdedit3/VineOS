@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.10-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.11-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 11")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 12")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -603,3 +603,118 @@ replace(native_test, '    print("[quit]")', """    print("[Android Q root-level 
     h.call("stop", nameq)
 
     print("[quit]")""")
+
+# Android Q does not ship the same EGL/Vulkan stack as LineageOS 20.
+# Select only drivers actually present in the extracted image.
+replace(prep, '    const std::string& R = l.rootfs;\n\n    // Flattened APEXes',
+        """    const std::string& R = l.rootfs;
+    const auto q_props = read_file(R + "/system/build.prop").value_or("") + "\\n";
+    const bool android_q = q_props.find("ro.build.version.sdk=29\\n") != std::string::npos ||
+                           q_props.find("ro.system.build.version.sdk=29\\n") != std::string::npos;
+
+    // Flattened APEXes""")
+replace(prep, '    if (!write_mode(R + "/vendor/waydroid.prop", waydroid_prop(o.dpi, o.gpu), 0644, error)) return false;',
+        """    std::string guest_props = waydroid_prop(o.dpi, o.gpu);
+    if (android_q && !o.gpu) {
+        auto erase_prop = [&guest_props](const std::string& key) {
+            const size_t at = guest_props.find(key + "=");
+            if (at == std::string::npos) return;
+            const size_t end = guest_props.find('\\n', at);
+            guest_props.erase(at, end == std::string::npos ? std::string::npos : end - at + 1);
+        };
+        erase_prop("ro.hardware.egl");
+        erase_prop("ro.hardware.vulkan");
+        erase_prop("ro.opengles.version");
+        std::string egl;
+        for (const char* name : {"mesa", "angle", "swiftshader", "android"}) {
+            for (const char* dir : {"/vendor/lib64/egl/", "/system/lib64/egl/"}) {
+                const std::string prefix = R + dir;
+                if (is_regular_file(prefix + "libGLES_" + name + ".so") ||
+                    (is_regular_file(prefix + "libEGL_" + name + ".so") &&
+                     is_regular_file(prefix + "libGLESv2_" + name + ".so"))) {
+                    egl = name;
+                    break;
+                }
+            }
+            if (!egl.empty()) break;
+        }
+        if (!egl.empty()) guest_props += "ro.hardware.egl=" + egl + "\\n";
+        // Do not advertise Vulkan or a specific GLES version without a
+        // corresponding guest implementation. Preserve the ROM defaults.
+        if (is_regular_file(R + "/vendor/lib64/hw/vulkan.lvp.so"))
+            guest_props += "ro.hardware.vulkan=lvp\\n";
+        fprintf(stderr, "Android Q EGL selection: %s\\n", egl.empty() ? "ROM default" : egl.c_str());
+    }
+    if (!write_mode(R + "/vendor/waydroid.prop", guest_props, 0644, error)) return false;""")
+# Q's legacy audio service is named differently. Use the existing ARM64
+# passthrough wrapper only when both guest 64-bit implementations exist.
+replace(prep, """    const bool own_audio_hal = guest_64_only && is_regular_file(hal_service) &&
+                               is_elf32(R + "/vendor/bin/hw/android.hardware.audio.service");""",
+        """    const bool q_audio = android_q && guest_64_only &&
+        is_elf32(R + "/vendor/bin/hw/android.hardware.audio@2.0-service") &&
+        is_regular_file(R + "/vendor/lib64/hw/android.hardware.audio@4.0-impl.so") &&
+        is_regular_file(R + "/vendor/lib64/hw/android.hardware.audio.effect@4.0-impl.so");
+    const bool own_audio_hal = guest_64_only && is_regular_file(hal_service) &&
+        (is_elf32(R + "/vendor/bin/hw/android.hardware.audio.service") || q_audio);
+    if (android_q) fprintf(stderr, "Android Q audio: %s\\n", own_audio_hal ? "64-bit passthrough candidate" : "no verified replacement");""")
+# Keep the original rc removal path for Q: do not preserve a 32-bit
+# executable, and retain audio manifest entries if providing a replacement.
+replace(prep, 'bool drop_32bit_services(const std::string& R, const std::string& keep, std::string* error) {',
+        'bool drop_32bit_services(const std::string& R, const std::string& keep, std::string* error, bool q_audio = false) {')
+replace(prep, '                else rc_hals.push_back(hal);',
+        '                else if (!(q_audio && hal == "android.hardware.audio")) rc_hals.push_back(hal);')
+replace(prep, '        if (!drop_32bit_services(R, own_audio_hal ? "android.hardware.audio.service" : "", error)) return false;',
+        '        if (!drop_32bit_services(R, own_audio_hal ? "android.hardware.audio.service" : "", error, q_audio && own_audio_hal)) return false;')
+replace(prep, '    if (!mkdirs_or_fail(product_init, error) || !write_mode(product_init + "/vine-rootless.rc", generated_rc, 0644, error)) return false;',
+        """    if (android_q && own_audio_hal) {
+        generated_rc = with_service_option(generated_rc, "vendor.audio-hal",
+            "interface android.hardware.audio@4.0::IDevicesFactory default");
+        generated_rc = with_service_option(generated_rc, "vendor.audio-hal",
+            "interface android.hardware.audio.effect@4.0::IEffectsFactory default");
+        // Earlier builds may have removed the declaration for this HAL.
+        // Do not fabricate its manifest: registration is tested by the guest.
+    }
+    // Start bounded local log capture when logd is available, even if the
+    // guest never reaches boot_completed. Never mark a crash as success.
+    generated_rc += "\\nservice vine_bootlog /system/bin/logcat -b main -b system -b crash -v threadtime -f /run/user/1000/guest-boot.log -r 256 -n 2\\n"
+                    "    class core\\n"
+                    "    user root\\n"
+                    "    group root log readproc\\n"
+                    "    disabled\\n"
+                    "    oneshot\\n"
+                    "\\non property:init.svc.logd=running\\n"
+                    "    start vine_bootlog\\n";
+    if (!mkdirs_or_fail(product_init, error) || !write_mode(product_init + "/vine-rootless.rc", generated_rc, 0644, error)) return false;""")
+replace(prep, '    return mkdirs_or_fail(l.run + "/pulse", error);',
+        """    if (android_q) {
+        for (const char* dir : {"/dev/socket/pdx/system/vr/display", "/product_services"}) {
+            if (!mkdirs_or_fail(R + dir, error)) return false;
+        }
+    }
+    return mkdirs_or_fail(l.run + "/pulse", error);""")
+# The runtime log directory is bound into the guest as /run/user/1000.
+# Remove old guest logs at the start of each boot, not the user's data.
+replace(instance_cpp, '    unlink((layout_.logs + "/boot-logcat.log").c_str());',
+        """    unlink((layout_.logs + "/boot-logcat.log").c_str());
+    for (const char* name : {"guest-boot.log", "guest-boot.log.1", "guest-boot.log.2"})
+        unlink((layout_.run + "/" + name).c_str());""")
+replace(instance_cpp, 'write_file(layout_.logs + "/boot-logcat.log", r.output.substr(from));',
+        'write_file(layout_.logs + "/boot-logcat.log", "exit=" + std::to_string(r.exit_code) + " timeout=" + std::to_string(r.timed_out) + " " + r.error + "\\n" + r.output.substr(from));')
+# Both timeout and explicit stop capture the command result, not an empty file.
+replace(instance_cpp, 'write_file(layout_.logs + "/boot-logcat.log", r.output.substr(from));',
+        'write_file(layout_.logs + "/boot-logcat.log", "exit=" + std::to_string(r.exit_code) + " timeout=" + std::to_string(r.timed_out) + " " + r.error + "\\n" + r.output.substr(from));')
+replace(manager, '                    "logs/boot-logcat.log",',
+        '                    "logs/boot-logcat.log",\n                    "run/guest-boot.log.2",\n                    "run/guest-boot.log.1",\n                    "run/guest-boot.log",')
+# Exercise the legacy EGL selection with a synthetic Mesa installation.
+replace(native_test, '    make_image(vend, os.path.join(inst, "vendor.img"), 8)',
+        """    if legacy_layout:
+        os.makedirs(os.path.join(vend, "lib64/egl"), exist_ok=True)
+        open(os.path.join(vend, "lib64/egl/libGLES_mesa.so"), "wb").write(elf(2))
+    make_image(vend, os.path.join(inst, "vendor.img"), 8)""")
+replace(native_test, '    h.call("stop", nameq)',
+        """    qprop = read(os.path.join(rq, "vendor/waydroid.prop"))
+    check("ro.hardware.egl=mesa" in qprop and "ro.hardware.vulkan=lvp" not in qprop,
+          "Q selects available Mesa driver rather than absent ANGLE/lavapipe")
+    check("service vine_bootlog" in read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc")),
+          "early guest boot log service")
+    h.call("stop", nameq)""")
