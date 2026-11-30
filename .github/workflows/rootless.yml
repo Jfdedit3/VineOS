@@ -5,6 +5,7 @@ on:
     paths-ignore:
       - 'rootless/catalog/**'
       - '.github/workflows/rootless-catalog.yml'
+      - '.github/workflows/rootless-ready.yml'
       - 'rootless/README.md'
   workflow_dispatch:
 permissions:

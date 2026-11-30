@@ -1,0 +1,20 @@
+name: Publish available Rootless ROMs
+on:
+  push:
+    branches: [rootless]
+    paths:
+      - '.github/workflows/rootless-ready.yml'
+      - 'rootless/catalog/publish_ready.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish only already verified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 rootless/catalog/publish_ready.py
