@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.11-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.12-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 12")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 13")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -718,3 +718,100 @@ replace(native_test, '    h.call("stop", nameq)',
     check("service vine_bootlog" in read(os.path.join(rq, "system/product/etc/init/vine-rootless.rc")),
           "early guest boot log service")
     h.call("stop", nameq)""")
+
+# Android Q's apexd performs real (here emulated) bind mounts of flattened
+# APEX directories, first versioned then canonical. The convenience symlink
+# used for newer images causes guest_target() to resolve the mount destination
+# to /system/apex instead of /apex. Both Bionic namespace checks and Zygote's
+# FD allowlist then reject the resulting canonical path. Keep the bootstrap
+# runtime/tzdata links intact, but give apexd real mountpoints for its late
+# packages. Never weaken the FD allowlist or linker namespace policy.
+replace(prep, """            const std::string link = R + "/apex/" + n;
+            if (lstat(link.c_str(), &st) != 0 && symlink(("/system/apex/" + n).c_str(), link.c_str()) != 0) {""",
+        """            const std::string link = R + "/apex/" + n;
+            if (android_q && (n == "com.android.conscrypt" ||
+                              n == "com.android.media" ||
+                              n == "com.android.media.swcodec" ||
+                              n == "com.android.resolv")) {
+                const std::string expected = "/system/apex/" + n;
+                if (lstat(link.c_str(), &st) == 0 && S_ISLNK(st.st_mode)) {
+                    char target[512];
+                    const ssize_t len = readlink(link.c_str(), target, sizeof target);
+                    if (len >= 0 && std::string(target, static_cast<size_t>(len)) == expected) {
+                        if (unlink(link.c_str()) != 0) {
+                            closedir(d);
+                            return fail_errno(error, "replace stale APEX alias " + link);
+                        }
+                    }
+                }
+                if (lstat(link.c_str(), &st) != 0) {
+                    if (mkdir(link.c_str(), 0755) != 0) {
+                        closedir(d);
+                        return fail_errno(error, "create APEX mountpoint " + link);
+                    }
+                }
+                if (lstat(link.c_str(), &st) != 0 || !S_ISDIR(st.st_mode)) {
+                    closedir(d);
+                    return fail(error, "Unexpected legacy APEX mountpoint: " + link);
+                }
+                fprintf(stderr, "Android Q APEX mountpoint: /apex/%s\\n", n.c_str());
+                continue;
+            }
+            if (lstat(link.c_str(), &st) != 0 && symlink(("/system/apex/" + n).c_str(), link.c_str()) != 0) {""")
+# Q scans /product/apex even on products that ship no APEX modules there.
+replace(prep, 'for (const char* dir : {"/dev/socket/pdx/system/vr/display", "/product_services"})',
+        'for (const char* dir : {"/dev/socket/pdx/system/vr/display", "/product_services", "/system/product/apex"})')
+# Q does not have the newer context_hub Android group.
+replace(prep, '    if (android_q && own_audio_hal) {\n        generated_rc = with_service_option',
+        """    if (android_q && own_audio_hal) {
+        const size_t group = generated_rc.find(" wakelock context_hub\\n");
+        if (group != std::string::npos)
+            generated_rc.replace(group, strlen(" wakelock context_hub\\n"), " wakelock\\n");
+        generated_rc = with_service_option""")
+# Record failures from the guest itself. A definite repeated system_server
+# abort is not a slow first boot. Do not shorten normal dexopt startup.
+instance_header = "app/src/main/cpp/rootless/rootless_instance.h"
+replace(instance_header, '    int64_t phase_since_ms_ = 0;',
+        '    int64_t phase_since_ms_ = 0;\n    int64_t next_crash_check_ms_ = 0;')
+replace(instance_cpp, '    booted_ = false;\n    unlink((layout_.logs + "/boot-logcat.log").c_str());',
+        '    booted_ = false;\n    next_crash_check_ms_ = 0;\n    unlink((layout_.logs + "/boot-logcat.log").c_str());')
+replace(instance_cpp, '        } else if (monotonic_ms() - phase_since_ms_ > (int64_t)cfg_.boot_timeout_s * 1000) {',
+        """        } else if (monotonic_ms() - phase_since_ms_ > (int64_t)cfg_.boot_timeout_s * 1000) {""")
+# Check just after the normal timeout handling, guarded against teardown.
+replace(instance_cpp, """            fail("Android did not finish booting in " + std::to_string(cfg_.boot_timeout_s) + " s");
+        }
+    }
+}""",
+        """            fail("Android did not finish booting in " + std::to_string(cfg_.boot_timeout_s) + " s");
+        } else if (monotonic_ms() - phase_since_ms_ > 60000 &&
+                   monotonic_ms() >= next_crash_check_ms_) {
+            next_crash_check_ms_ = monotonic_ms() + 10000;
+            const auto props = read_file(layout_.rootfs + "/system/build.prop").value_or("") + "\\n";
+            if (props.find("ro.build.version.sdk=29\\n") != std::string::npos ||
+                props.find("ro.system.build.version.sdk=29\\n") != std::string::npos) {
+                unsigned crashes = 0;
+                for (const char* name : {"guest-boot.log.2", "guest-boot.log.1", "guest-boot.log"}) {
+                    const auto log = tail_file(layout_.run + "/" + name, 20000, 262144);
+                    for (const auto& line : split_lines(log)) {
+                        if (line.find("Abort message:") != std::string::npos &&
+                            line.find("(system_server) Not whitelisted") != std::string::npos)
+                            ++crashes;
+                    }
+                }
+                if (crashes >= 3)
+                    return fail("Android 10 boot failed: repeated Zygote APEX path abort; see guest logs");
+            }
+        }
+    }
+}""")
+# A previous installation can already contain the generated symlink.
+# Test that migration, not merely a fresh rootfs.
+replace(native_test, '    if legacy_layout:\n        os.rename(os.path.join(sysd, "system/etc/init/hw/init.zygote64_32.rc"),',
+        """    if legacy_layout:
+        os.makedirs(os.path.join(sysd, "system/apex/com.android.conscrypt"), exist_ok=True)
+        os.symlink("/system/apex/com.android.conscrypt", os.path.join(sysd, "apex/com.android.conscrypt"))
+        os.rename(os.path.join(sysd, "system/etc/init/hw/init.zygote64_32.rc"),""")
+replace(native_test, '    qprop = read(os.path.join(rq, "vendor/waydroid.prop"))',
+        """    qapex = os.path.join(rq, "apex/com.android.conscrypt")
+    check(os.path.isdir(qapex) and not os.path.islink(qapex), "Q stale APEX symlink migrated to bind mountpoint")
+    qprop = read(os.path.join(rq, "vendor/waydroid.prop"))""")
