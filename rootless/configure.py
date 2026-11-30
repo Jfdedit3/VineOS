@@ -11,13 +11,13 @@ def replace(path, old, new):
     p.write_text(text.replace(old, new, 1))
 
 replace("app/build.gradle.kts", 'applicationId = "com.hexadecinull.vineos"', 'applicationId = "com.hexadecinull.vineos.rootless"')
-replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.23-rootless"')
+replace("app/build.gradle.kts", 'versionName = "0.1.0-alpha"', 'versionName = "0.1.24-rootless"')
 replace("app/build.gradle.kts", 'abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")', 'abiFilters += listOf("arm64-v8a")')
 replace("app/src/main/res/values/strings.xml", '<string name="app_name">Wayondroid</string>', '<string name="app_name">VineOS Rootless</string>')
 replace("app/src/main/java/com/hexadecinull/vineos/data/repository/ROMRepository.kt", "https://vineos.hexadecinull.dpdns.org/roms/manifest.json", "https://github.com/Jfdedit3/VineOS/releases/download/rootless-roms/manifest.json")
 
 # Keep the package and signing key stable so this upgrades the working APK.
-replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 24")
+replace("app/build.gradle.kts", "versionCode = 1", "versionCode = 25")
 manager = "app/src/main/java/com/hexadecinull/vineos/domain/VineVMManager.kt"
 server = "app/src/main/cpp/helper/rootless_server.cpp"
 detail = "app/src/main/java/com/hexadecinull/vineos/ui/screens/InstanceDetailScreen.kt"
@@ -1253,3 +1253,205 @@ replace(native_test, '    check("setprop waydroid.active_apps Waydroid" in qrc,'
           "Q mixed rc preserves working HWC and triggers, removes incompatible camera provider")
     check("stdio_to_kmsg" not in qrc, "Q compatible init syntax")
     check("setprop waydroid.active_apps Waydroid" in qrc,""")
+
+
+# Deletion must not walk a guest filesystem on the Compose main thread,
+# follow guest symlinks, or navigate away before the result is known.
+replace(manager, "import kotlinx.coroutines.launch\n", "import kotlinx.coroutines.launch\nimport kotlinx.coroutines.async\n")
+replace(manager, "        if (isActive(instance.id)) return@withLock",
+        "        if (instanceRepo.getById(instance.id) == null || isActive(instance.id)) return@withLock")
+replace(manager, """    // Stops the guest, then removes its files. Files made by the root helper need the helper to delete them.
+    suspend fun deleteInstanceFiles(instance: VMInstance) {
+        halt(instance.id, force = true)
+        val dir = File(instance.storagePath)
+        if (dir.exists()) dir.deleteRecursively()
+        if (dir.exists() && connectFor(instance.id) == null) helperFor(instance.id).request("rmtree", dir.path, timeoutMs = 120_000)
+        shortcutStore.forgetInstance(instance.id)
+        statusFlows.remove(instance.id)
+        errorFlows.remove(instance.id)
+    }""",
+        """    // Owned by the manager's IO scope, not the screen's lifecycle.
+    // The native helper checks active guests and unlinks symlinks without
+    // descending into them. Never use File.deleteRecursively on a guest rootfs.
+    suspend fun deleteInstance(instance: VMInstance): Unit = scope.async {
+        startLocks.getOrPut(instance.id) { Mutex() }.withLock {
+            if (instanceRepo.getById(instance.id) == null) return@withLock
+            val base = provisioner.instancesDir.canonicalFile
+            val dir = File(instance.storagePath).absoluteFile
+            val expected = File(base, instance.id)
+            if (expected.parentFile != base || dir.canonicalFile != expected ||
+                java.nio.file.Files.isSymbolicLink(dir.toPath())) {
+                throw IOException("Refusing to delete an unexpected instance path")
+            }
+            pendingLaunch.remove(instance.id)
+            val engine = helperFor(instance.id)
+            val up = engine.connect()
+            if (up is HelperState.Failed) throw IOException(up.reason)
+            val stopped = engine.request("kill", instance.id, timeoutMs = 30_000)
+            if (!stopped.ok) throw IOException(stopped.payload.ifBlank { "Could not stop the instance" })
+            setStatus(instance.id, VMStatus.STOPPED)
+            val removed = engine.request("rmtree", dir.path, timeoutMs = 180_000)
+            if (!removed.ok || java.nio.file.Files.exists(dir.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                throw IOException(removed.payload.ifBlank { "Instance storage could not be fully removed. Retry deletion." })
+            }
+            runCatching { shortcutStore.forgetInstance(instance.id) }
+            instanceRepo.delete(instance)
+            statusFlows.remove(instance.id)
+            errorFlows.remove(instance.id)
+        }
+    }.await()""")
+
+home_vm = "app/src/main/java/com/hexadecinull/vineos/ui/viewmodel/HomeViewModel.kt"
+detail_vm = "app/src/main/java/com/hexadecinull/vineos/ui/viewmodel/InstanceDetailViewModel.kt"
+replace(home_vm, "    private val errorFlow = MutableStateFlow<String?>(null)",
+        """    private val errorFlow = MutableStateFlow<String?>(null)
+    private val deletingFlow = MutableStateFlow<String?>(null)
+    val deleting: StateFlow<String?> = deletingFlow""")
+replace(home_vm, """    fun deleteInstance(instance: VMInstance) {
+        viewModelScope.launch {
+            if (instance.status != VMStatus.STOPPED) {
+                vmManager.killInstance(instance.id)
+            }
+            vmManager.deleteInstanceFiles(instance)
+            instanceRepo.delete(instance)
+        }
+    }""",
+        """    fun deleteInstance(instance: VMInstance) {
+        if (deletingFlow.value != null) return
+        deletingFlow.value = instance.name
+        errorFlow.value = null
+        viewModelScope.launch {
+            try {
+                vmManager.deleteInstance(instance)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errorFlow.value = e.message ?: "Instance deletion failed"
+            } finally {
+                deletingFlow.value = null
+            }
+        }
+    }""")
+replace(detail_vm, '    private val diagnosticsFlow = MutableStateFlow("")',
+        """    private val diagnosticsFlow = MutableStateFlow("")
+    data class DeleteState(val busy: Boolean = false, val done: Boolean = false, val error: String? = null)
+    private val deletionFlow = MutableStateFlow(DeleteState())
+    val deletion: StateFlow<DeleteState> = deletionFlow.asStateFlow()
+    fun clearDeleteError() { deletionFlow.update { it.copy(error = null) } }""")
+replace(detail_vm, """    fun delete(instance: VMInstance) {
+        viewModelScope.launch {
+            if (instance.status != VMStatus.STOPPED) vmManager.killInstance(instance.id)
+            vmManager.deleteInstanceFiles(instance)
+            instanceRepo.delete(instance)
+        }
+    }""",
+        """    fun delete(instance: VMInstance) {
+        if (deletionFlow.value.busy || deletionFlow.value.done) return
+        deletionFlow.value = DeleteState(busy = true)
+        viewModelScope.launch {
+            try {
+                vmManager.deleteInstance(instance)
+                deletionFlow.value = DeleteState(done = true)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                deletionFlow.value = DeleteState(error = e.message ?: "Instance deletion failed")
+            }
+        }
+    }""")
+replace(detail, "    val snapshots by vm.snapshots.collectAsStateWithLifecycle()",
+        """    val snapshots by vm.snapshots.collectAsStateWithLifecycle()
+    val deletion by vm.deletion.collectAsStateWithLifecycle()
+    androidx.activity.compose.BackHandler(enabled = deletion.busy) {}
+    LaunchedEffect(deletion.done) { if (deletion.done) onDeleted() }""")
+replace(detail, "                    onDeleted()\n", "")
+replace(detail, "    val dialogInstance = uiState.instance",
+        """    if (deletion.busy) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Deleting instance…") },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text("Stopping the guest and removing its files. Large ROMs may take a while.")
+            } },
+            confirmButton = {},
+        )
+    }
+    deletion.error?.let { message ->
+        AlertDialog(
+            onDismissRequest = vm::clearDeleteError,
+            title = { Text("Deletion failed") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = vm::clearDeleteError) { Text("OK") } },
+        )
+    }
+    val dialogInstance = uiState.instance""")
+
+replace(main_activity, "                HomeScreen(\n                    instances = uiState.instances,",
+        """                val deleting by vm.deleting.collectAsStateWithLifecycle()
+                var deleteTarget by androidx.compose.runtime.remember {
+                    mutableStateOf<com.hexadecinull.vineos.data.models.VMInstance?>(null)
+                }
+                androidx.activity.compose.BackHandler(enabled = deleting != null) {}
+                deleteTarget?.let { target ->
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { deleteTarget = null },
+                        title = { Text("Delete ${target.name}?") },
+                        text = { Text("This permanently removes the selected instance and its storage.") },
+                        confirmButton = {
+                            androidx.compose.material3.TextButton(onClick = {
+                                deleteTarget = null
+                                vm.deleteInstance(target)
+                            }) { Text("Delete") }
+                        },
+                        dismissButton = {
+                            androidx.compose.material3.TextButton(onClick = { deleteTarget = null }) { Text("Cancel") }
+                        },
+                    )
+                }
+                deleting?.let { name ->
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = {},
+                        title = { Text("Deleting $name…") },
+                        text = { androidx.compose.material3.LinearProgressIndicator() },
+                        confirmButton = {},
+                    )
+                }
+                uiState.error?.let { message ->
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = vm::clearError,
+                        title = { Text("Deletion failed") },
+                        text = { Text(message) },
+                        confirmButton = { androidx.compose.material3.TextButton(onClick = vm::clearError) { Text("OK") } },
+                    )
+                }
+                HomeScreen(
+                    instances = uiState.instances,""")
+replace(main_activity, "                    onDeleteInstance = vm::deleteInstance,",
+        "                    onDeleteInstance = { deleteTarget = it },")
+
+# The view models delegate exactly one operation; the manager owns stop,
+# safe native removal and the DB transaction. A failed operation is surfaced.
+home_test = "app/src/test/java/com/hexadecinull/vineos/domain/HomeViewModelTest.kt"
+detail_test = "app/src/test/java/com/hexadecinull/vineos/ui/viewmodel/InstanceDetailViewModelTest.kt"
+replace(home_test, '        coVerify { instanceRepo.delete(instance) }',
+        '        coVerify { vmManager.deleteInstance(instance) }\n        coVerify(exactly = 0) { instanceRepo.delete(instance) }')
+replace(home_test, '        coVerify { vmManager.killInstance("del-run-id") }\n        coVerify { instanceRepo.delete(instance) }',
+        '        coVerify(exactly = 0) { vmManager.killInstance(any()) }\n        coVerify { vmManager.deleteInstance(instance) }')
+replace(detail_test, '        coVerify { instanceRepo.delete(instance) }',
+        '        coVerify { vmManager.deleteInstance(instance) }\n        assertThat(viewModel.deletion.value.done).isTrue()')
+replace(detail_test, '        coVerify { vmManager.killInstance("del-running-id") }\n        coVerify { instanceRepo.delete(instance) }',
+        '        coVerify(exactly = 0) { vmManager.killInstance(any()) }\n        coVerify { vmManager.deleteInstance(instance) }')
+replace(detail_test, '    @Test\n    fun \x60refreshDiagnostics surfaces vmManager diagnostics text\x60()',
+        """    @Test
+    fun \x60deletion failure remains visible and does not navigate away\x60() = runTest(testDispatcher) {
+        val instance = buildInstance("del-fail")
+        coEvery { vmManager.deleteInstance(instance) } throws java.io.IOException("storage busy")
+        viewModel.delete(instance)
+        assertThat(viewModel.deletion.value.error).isEqualTo("storage busy")
+        assertThat(viewModel.deletion.value.done).isFalse()
+        assertThat(viewModel.deletion.value.busy).isFalse()
+    }
+
+    @Test
+    fun \x60refreshDiagnostics surfaces vmManager diagnostics text\x60()""")
