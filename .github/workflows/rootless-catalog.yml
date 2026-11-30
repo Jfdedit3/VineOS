@@ -22,11 +22,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Package verified official image
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 rootless/catalog/package.py "${{ matrix.rom }}"
       - name: Upload ROM to existing release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload rootless-roms rootless/catalog/output/${{ matrix.rom }}/*.vrom --clobber
+        run: |
+          shopt -s nullglob
+          files=(rootless/catalog/output/${{ matrix.rom }}/*.vrom)
+          if (( ${#files[@]} )); then
+            gh release upload rootless-roms "${files[@]}" --clobber
+          else
+            echo "Already published; reusing verified asset."
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: entry-${{ matrix.rom }}
