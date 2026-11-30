@@ -290,3 +290,46 @@ replace(planner_test, '    @Test\n    fun \x60small screens are not scaled up\x6
 
     @Test
     fun ''' + "\x60small screens are not scaled up\x60" + '''()''')
+
+# Fixed landscape output: configure a genuinely landscape guest at boot.
+display_models = "app/src/main/java/com/hexadecinull/vineos/data/models/DisplaySettings.kt"
+planner = "app/src/main/java/com/hexadecinull/vineos/domain/DisplayPlanner.kt"
+display_screen = "app/src/main/java/com/hexadecinull/vineos/ui/screens/VMDisplayScreen.kt"
+display_test = "app/src/test/java/com/hexadecinull/vineos/domain/DisplayPlannerTest.kt"
+replace(display_models,
+        '    KEEP_ASPECT("Keep 9:16 shape", "The guest keeps a classic 9:16 shape, with black bars when your phone is taller."),',
+        '    KEEP_ASPECT("Keep 9:16 shape", "The guest keeps a classic 9:16 shape, with black bars when your phone is taller."),\n'
+        '    LANDSCAPE("Landscape gaming (16:9)", "Creates a wide guest display and rotates the phone screen. Stop and restart the instance to apply."),')
+replace(planner, 'if (fit == ScreenFit.KEEP_ASPECT) {',
+        'if (fit == ScreenFit.KEEP_ASPECT || fit == ScreenFit.LANDSCAPE) {')
+replace(planner, '        return DisplayPlan(w, h, dpi)',
+        '        return if (fit == ScreenFit.LANDSCAPE) DisplayPlan(h, w, dpi) else DisplayPlan(w, h, dpi)')
+replace(display_screen, '    ImmersiveEffect(lockPortrait = screenFit == ScreenFit.FILL)',
+        """    val orientation = when (screenFit) {
+        ScreenFit.FILL -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        ScreenFit.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        ScreenFit.KEEP_ASPECT -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
+    ImmersiveEffect(orientation = orientation)""")
+replace(display_screen, 'else 9f / 16f',
+        'else if (screenFit == ScreenFit.LANDSCAPE) 16f / 9f else 9f / 16f')
+replace(display_screen,
+        'modifier = if (screenFit == ScreenFit.KEEP_ASPECT) Modifier.aspectRatio(guestAspect) else Modifier.fillMaxSize(),',
+        'modifier = if (screenFit != ScreenFit.FILL) Modifier.aspectRatio(guestAspect) else Modifier.fillMaxSize(),')
+replace(display_screen, 'private fun ImmersiveEffect(lockPortrait: Boolean) {',
+        'private fun ImmersiveEffect(orientation: Int) {')
+replace(display_screen, '    DisposableEffect(lockPortrait) {', '    DisposableEffect(orientation) {')
+replace(display_screen, '        if (lockPortrait) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT',
+        '        activity?.requestedOrientation = orientation')
+replace(display_test, '    private fun ratio(p: DisplayPlan) = p.width.toDouble() / p.height',
+        """    private fun ratio(p: DisplayPlan) = p.width.toDouble() / p.height
+
+    @Test
+    fun landscapeGamingUsesRealWideGuest() {
+        for ((w, h) in listOf(1080 to 2400, 2400 to 1080)) {
+            val plan = DisplayPlanner.plan(w, h, ScreenFit.LANDSCAPE, GuestResolution.BALANCED)
+            assertThat(plan.width).isEqualTo(1280)
+            assertThat(plan.height).isEqualTo(720)
+            assertThat(ratio(plan)).isWithin(0.01).of(16.0 / 9.0)
+        }
+    }""")

@@ -39,7 +39,7 @@ jobs:
         working-directory: rootless-engine
         run: |
           chmod +x gradlew tawcroot/build.sh
-          ./gradlew :app:assembleDebug
+          ./gradlew :app:testDebugUnitTest --tests '*DisplayPlannerTest' :app:assembleDebug
       - uses: actions/upload-artifact@v7
         with:
           name: vine-rootless-apk
