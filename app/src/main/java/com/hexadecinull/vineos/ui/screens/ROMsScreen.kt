@@ -177,7 +177,11 @@ private fun ROMCard(
                         },
                     )
                     Text(
-                        text = if (rom.backend == "qemu-iso") "Ubuntu ${rom.androidVersion}" else "Android ${rom.androidVersion} · API ${rom.apiLevel}",
+                        text = if (rom.backend == "qemu-iso") {
+                            "Ubuntu ${rom.androidVersion}"
+                        } else {
+                            "Android ${rom.androidVersion} · API ${rom.apiLevel}"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

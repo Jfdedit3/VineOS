@@ -1,9 +1,9 @@
 package com.hexadecinull.vineos.domain
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
-import android.content.pm.PackageManager
 import android.view.KeyEvent
 import android.view.Surface
 import com.hexadecinull.vineos.data.models.VMInstance
@@ -83,25 +83,38 @@ internal class EmbeddedQemu(private val context: Context, private val instance: 
                     command += listOf("-machine", "virt", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=128")
                 }
                 command += listOf(
-                    "-m", instance.ramMb.coerceIn(1024, 4096).toString(),
-                    "-smp", cores.toString(),
-                    "-drive", "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
-                    "-drive", "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
+                    "-m",
+                    instance.ramMb.coerceIn(1024, 4096).toString(),
+                    "-smp",
+                    cores.toString(),
+                    "-drive",
+                    "if=pflash,unit=0,file=${firmware.absolutePath},format=raw,readonly=on",
+                    "-drive",
+                    "if=pflash,unit=1,file=efi_vars.fd,format=$efiFormat",
                 )
                 if (ubuntu) {
                     command += listOf(
-                        "-device", "virtio-blk-pci,drive=vda,bootindex=0",
-                        "-drive", "file=vda.raw,if=none,id=vda,format=raw",
-                        "-device", "virtio-scsi-pci,id=scsi0",
-                        "-device", "scsi-cd,bus=scsi0.0,drive=installer,bootindex=1",
-                        "-drive", "file=installer.iso,if=none,id=installer,format=raw,media=cdrom,readonly=on",
+                        "-device",
+                        "virtio-blk-pci,drive=vda,bootindex=0",
+                        "-drive",
+                        "file=vda.raw,if=none,id=vda,format=raw",
+                        "-device",
+                        "virtio-scsi-pci,id=scsi0",
+                        "-device",
+                        "scsi-cd,bus=scsi0.0,drive=installer,bootindex=1",
+                        "-drive",
+                        "file=installer.iso,if=none,id=installer,format=raw,media=cdrom,readonly=on",
                     )
                 } else {
                     command += listOf(
-                        "-device", "virtio-blk-pci,drive=vda,bootindex=0",
-                        "-drive", "file=vda.qcow2,if=none,id=vda,format=qcow2",
-                        "-device", "virtio-blk-pci,drive=vdb,bootindex=1",
-                        "-drive", "file=vdb.qcow2,if=none,id=vdb,format=qcow2",
+                        "-device",
+                        "virtio-blk-pci,drive=vda,bootindex=0",
+                        "-drive",
+                        "file=vda.qcow2,if=none,id=vda,format=qcow2",
+                        "-device",
+                        "virtio-blk-pci,drive=vdb,bootindex=1",
+                        "-drive",
+                        "file=vdb.qcow2,if=none,id=vdb,format=qcow2",
                     )
                 }
                 val gpuDevice = when (gpu) {
