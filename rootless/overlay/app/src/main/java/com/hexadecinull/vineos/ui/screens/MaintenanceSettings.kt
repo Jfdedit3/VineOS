@@ -29,12 +29,6 @@ import kotlinx.coroutines.launch
 internal fun MaintenanceSettings() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val prefs = remember { context.getSharedPreferences("update_channel", 0) }
-    var channel by remember { mutableStateOf(
-        runCatching { Maintenance.Channel.valueOf(prefs.getString("channel", "") ?: "") }
-            .getOrElse { if (com.hexadecinull.vineos.BuildConfig.VERSION_NAME.endsWith("-ananbox-experimental"))
-                Maintenance.Channel.EXPERIMENTAL else Maintenance.Channel.ROOTLESS }
-    ) }
     var build by remember { mutableStateOf<Maintenance.BuildArtifact?>(null) }
     var release by remember { mutableStateOf<Maintenance.Release?>(null) }
     var apk by remember { mutableStateOf<File?>(null) }
@@ -63,15 +57,13 @@ internal fun MaintenanceSettings() {
             build = null
             apk = null
             var releaseError: String? = null
-            if (channel == Maintenance.Channel.ROOTLESS) {
-                try { release = Maintenance.checkUpdate() }
-                catch (e: Exception) {
-                    if (e is CancellationException) throw e
-                    releaseError = e.message
-                }
+            try { release = Maintenance.checkUpdate() }
+            catch (e: Exception) {
+                if (e is CancellationException) throw e
+                releaseError = e.message
             }
             if (release == null) {
-                build = Maintenance.checkBuild(channel)
+                build = Maintenance.checkBuild()
             }
             status = release?.let { "Release available: " + it.tag }
                 ?: build?.let { "Build available: " + it.version + " (code " + it.code + ")" }
@@ -84,20 +76,11 @@ internal fun MaintenanceSettings() {
             busy = false
         }
     }
-    LaunchedEffect(channel) { check() }
+    LaunchedEffect(Unit) { check() }
     SettingsSection(title = "Updates") {
         Column(Modifier.padding(16.dp)) {
             Text("Installed: ${com.hexadecinull.vineos.BuildConfig.VERSION_NAME}")
-            Text("Update channel: " + channel.title)
-            for (choice in Maintenance.Channel.entries) {
-                Button(enabled = !busy && choice != channel, onClick = {
-                    release = null
-                    build = null
-                    apk = null
-                    channel = choice
-                    prefs.edit().putString("channel", choice.name).apply()
-                }) { Text(choice.title) }
-            }
+            Text("Includes Waydroid and Ananbox in one APK.")
             Text(status)
             Button(onClick = { scope.launch { check() } }, enabled = !busy) { Text("Check for updates") }
             val available = release

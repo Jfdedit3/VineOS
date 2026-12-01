@@ -55,7 +55,7 @@ internal object Maintenance {
             for (j in 0 until assets.length()) {
                 val asset = assets.getJSONObject(j)
                 if (asset.optString("state") != "uploaded") continue
-                if (asset.getString("name") != "VineRootless-$major.$minor.$patch-debug.apk") continue
+                if (asset.getString("name") != "VineOS-$major.$minor.$patch.apk") continue
                 val url = asset.getString("browser_download_url")
                 if (!url.startsWith("https://github.com/Jfdedit3/VineOS/releases/download/$tag/")) continue
                 val size = asset.optLong("size")
@@ -67,12 +67,7 @@ internal object Maintenance {
         best
     }
 
-    enum class Channel(val title: String, val workflow: String, val prefix: String, val suffix: String) {
-        ROOTLESS("Waydroid / Rootless", "rootless.yml", "vine-rootless-apk", "-rootless"),
-        EXPERIMENTAL("Ananbox experimental", "rootless-ananbox.yml", "vine-ananbox-apk", "-ananbox-experimental")
-    }
-
-    data class BuildArtifact(val version: String, val code: Long, val url: String, val name: String, val entry: String, val channel: Channel)
+    data class BuildArtifact(val version: String, val code: Long, val url: String, val name: String, val entry: String)
 
     private fun getObject(path: String): JSONObject {
         val request = Request.Builder()
@@ -84,14 +79,14 @@ internal object Maintenance {
         }
     }
 
-    suspend fun checkBuild(channel: Channel): BuildArtifact? = withContext(Dispatchers.IO) {
-        val runs = getObject("actions/workflows/" + channel.workflow + "/runs?branch=rootless&status=completed&per_page=8").getJSONArray("workflow_runs")
-        val pattern = Regex(Regex.escape(channel.prefix) + """-v(\d+\.\d+\.\d+)-c(\d+)""")
+    suspend fun checkBuild(): BuildArtifact? = withContext(Dispatchers.IO) {
+        val runs = getObject("actions/workflows/rootless.yml/runs?branch=rootless&status=completed&per_page=8").getJSONArray("workflow_runs")
+        val pattern = Regex(Regex.escape("vine-unified-apk") + """-v(\d+\.\d+\.\d+)-c(\d+)""")
         var best: BuildArtifact? = null
         for (i in 0 until runs.length()) {
             val run = runs.getJSONObject(i)
             val conclusion = run.optString("conclusion")
-            if (conclusion != "success" && !(channel == Channel.ROOTLESS && conclusion == "failure")) continue
+            if (conclusion != "success" && conclusion != "failure") continue
             if (run.optString("head_branch") != "rootless") continue
             val runId = run.optLong("id")
             if (runId <= 0) continue
@@ -100,7 +95,7 @@ internal object Maintenance {
                 val jobs = getObject("actions/runs/" + runId + "/jobs?per_page=50").getJSONArray("jobs")
                 val passed = (0 until jobs.length()).map { jobs.getJSONObject(it) }
                     .filter { it.optString("conclusion") == "success" }.map { it.optString("name") }.toSet()
-                if (!passed.containsAll(setOf("apk", "native-abi-tests"))) continue
+                if (!passed.containsAll(setOf("apk", "native-abi-tests", "ananbox-native"))) continue
             }
             val artifacts = getObject("actions/runs/" + runId + "/artifacts?per_page=30").getJSONArray("artifacts")
             for (j in 0 until artifacts.length()) {
@@ -115,7 +110,7 @@ internal object Maintenance {
                 if (id <= 0 || asset.optLong("size_in_bytes") !in 1..MAX_APK_SIZE) continue
                 best = BuildArtifact(version, code,
                     "https://github.com/Jfdedit3/VineOS/actions/runs/" + runId + "/artifacts/" + id,
-                    name, if (channel == Channel.ROOTLESS) "app-debug.apk" else "VineOS-Ananbox-experimental.apk", channel)
+                    name, "VineOS-" + version + ".apk")
             }
         }
         best
@@ -189,7 +184,7 @@ internal object Maintenance {
             val currentCode = if (Build.VERSION.SDK_INT >= 28) installed.longVersionCode else installed.versionCode.toLong()
             val newCode = if (Build.VERSION.SDK_INT >= 28) candidate.longVersionCode else candidate.versionCode.toLong()
             check(newCode == build.code && newCode > currentCode) { "Incorrect or older APK version" }
-            check(candidate.versionName == build.version + build.channel.suffix) { "APK update channel does not match" }
+            check(candidate.versionName == build.version + "-rootless") { "APK version name does not match" }
             if (apk.exists()) check(apk.delete()) { "Cannot replace previous update" }
             check(partial.renameTo(apk)) { "Cannot finalize APK" }
             apk
@@ -254,6 +249,7 @@ internal object Maintenance {
             val currentCode = if (Build.VERSION.SDK_INT >= 28) installed.longVersionCode else installed.versionCode.toLong()
             val newCode = if (Build.VERSION.SDK_INT >= 28) candidate.longVersionCode else candidate.versionCode.toLong()
             check(newCode > currentCode) { "APK is not newer than installed version" }
+            check(candidate.versionName == release.tag.substringAfter("rootless-v").substringBefore("-") + "-rootless") { "APK version name does not match release" }
             if (apk.exists()) check(apk.delete()) { "Cannot replace previous update" }
             check(partial.renameTo(apk)) { "Cannot finalize APK" }
             apk
