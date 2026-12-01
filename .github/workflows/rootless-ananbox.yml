@@ -4,6 +4,7 @@ on:
     branches: [rootless]
     paths:
       - 'rootless/engines/ananbox/**'
+      - 'rootless/configure.py'
       - '.github/workflows/rootless-ananbox.yml'
   workflow_dispatch:
 permissions:
