@@ -141,7 +141,7 @@ jobs:
         working-directory: rootless-engine
         run: |
           chmod +x gradlew tawcroot/build.sh
-          ./gradlew :app:testDebugUnitTest --tests '*DisplayPlannerTest' --tests '*HomeViewModelTest' --tests '*InstanceDetailViewModelTest' :app:assembleDebug
+          ./gradlew :app:testDebugUnitTest --tests '*DisplayPlannerTest' --tests '*HomeViewModelTest' --tests '*InstanceDetailViewModelTest' --tests '*BroadcastSchemaResolverTest' :app:assembleDebug
       - name: Verify native libraries in APK
         run: |
           python3 - <<'PY'
@@ -150,11 +150,11 @@ jobs:
               for name in ('libanbox.so','libproot.so','libtawcroot.so','libbinderd.so'):
                   assert z.getinfo('lib/arm64-v8a/'+name).file_size > 0, name
           PY
-          cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineOS-0.1.29.apk
+          cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineOS-0.1.30.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: vine-unified-apk-v0.1.29-c31
-          path: VineOS-0.1.29.apk
+          name: vine-unified-apk-v0.1.30-c32
+          path: VineOS-0.1.30.apk
           if-no-files-found: error
 
   native-abi-tests:
@@ -179,17 +179,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: vine-unified-apk-v0.1.29-c31
+          name: vine-unified-apk-v0.1.30-c32
       - name: Check APK artifact
-        run: test -s VineOS-0.1.29.apk
+        run: test -s VineOS-0.1.30.apk
       - name: Publish APK
         env:
           GH_TOKEN: ${{ secrets.VINEOS_RELEASE_TOKEN || github.token }}
           GH_REPO: Jfdedit3/VineOS
         run: |
-          tag="rootless-v0.1.29-${GITHUB_SHA:0:7}"
+          tag="rootless-v0.1.30-${GITHUB_SHA:0:7}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.29" --notes "One signed APK with Waydroid (default) and the experimental Ananbox / PRoot engine. Source and pinned upstream references on rootless."
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VineOS Rootless 0.1.30" --notes "One signed APK with Waydroid (default) and the experimental Ananbox / PRoot engine. Source and pinned upstream references on rootless."
           fi
-          gh release upload "$tag" VineOS-0.1.29.apk --clobber
+          gh release upload "$tag" VineOS-0.1.30.apk --clobber
 

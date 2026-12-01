@@ -66,8 +66,21 @@ class VineAnanboxActivity: Activity() {
                 if(p.exitValue()!=0) error("PRoot probe exit "+p.exitValue())
                 note("PRoot verified: "+output.readText().take(500))
                 // Check ordinary host API access before downloading the ROM.
-                val schema=LegacyBridge.schema()
+                val schema=LegacyBridge.schema(::note)
                 note("Host Binder schema found: "+schema.code)
+                // Exercise the real parcel writer before the large ROM download.
+                val probe=File(base,"bridge-preflight").apply { mkdirs() }
+                try {
+                    LegacyBridge.prepare(this,probe,schema)
+                    if(listOf("localBroadcastIntent","binderBroadcastIntent","trans_code").any { !File(probe,it).isFile || File(probe,it).length()==0L })
+                        error("Incomplete Binder preflight")
+                    note("Binder template serialization verified (guest exchange not tested)")
+                } finally {
+                    VineBinderReceiver.closeSession()
+                    for(name in listOf("localBroadcastIntent","binderBroadcastIntent","trans_code","localBroadcastIntent.part","binderBroadcastIntent.part"))
+                        File(probe,name).delete()
+                    probe.delete()
+                }
                 AnanboxRom.install(base,::note)
                 if(closing) return@Thread
                 File(base,"tmp").mkdirs()

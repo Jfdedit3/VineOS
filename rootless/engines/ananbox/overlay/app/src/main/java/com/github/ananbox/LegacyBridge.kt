@@ -8,29 +8,24 @@ import android.os.IBinder
 import android.os.Parcel
 import java.io.File
 import java.io.IOException
-import java.lang.reflect.Method
 
 /** Do not relax hidden API policy or mutate ActivityManager. */
 object LegacyBridge {
     private const val IFACE="android.app.IActivityManager"
-    data class Schema(val code: Int,val method: Method)
     private val strings=Array<String>::class.java.name
-    private fun supported(t: String)=t in setOf("android.app.IApplicationThread","android.content.IIntentReceiver",
-        IBinder::class.java.name,Intent::class.java.name,Bundle::class.java.name,String::class.java.name,
-        strings,"int","boolean","long","float","double","byte")
-    fun schema(): Schema {
+    internal fun schema(report: (String) -> Unit): BroadcastSchemaResolver.Schema {
+        report("Android API " + android.os.Build.VERSION.SDK_INT + ", target API metadata lookup")
+        val iface=Class.forName(IFACE)
         val stub=Class.forName(IFACE+"\$Stub")
-        val field=stub.getDeclaredField("TRANSACTION_broadcastIntent")
-        field.isAccessible=true
-        val code=field.getInt(null)
-        val method=stub.methods.singleOrNull { it.name=="broadcastIntent" }
-            ?:throw IOException("Host has no unique broadcastIntent schema")
-        if(code<=0||method.parameterTypes.count { it==Intent::class.java }!=1||
-            method.parameterTypes.any { !supported(it.name) }) throw IOException("Unsupported Binder schema")
-        Parcel::class.java.getDeclaredField("mNativePtr").also { it.isAccessible=true }
-        return Schema(code,method)
+        val schema=BroadcastSchemaResolver.resolve(stub,iface,report)
+            ?:throw IOException("Android hides or changes the legacy Ananbox Binder interface. No compatible transaction metadata is accessible.")
+        // Check before downloading the ROM, without changing Android's hidden API policy.
+        runCatching { Parcel::class.java.getDeclaredField("mNativePtr").also { it.isAccessible=true } }
+            .getOrElse { throw IOException("Host Parcel native layout is inaccessible; legacy Binder bridge cannot run",it) }
+        report("Binder variant: "+schema.method.name+"; code="+schema.code+"; source="+schema.source)
+        return schema
     }
-    fun prepare(context: Context,guest: File,schema: Schema) {
+    internal fun prepare(context: Context,guest: File,schema: BroadcastSchemaResolver.Schema) {
         val action=VineBinderReceiver.newSession()
         for(key in listOf("local","binder")) {
             val intent=Intent(action).apply {
@@ -40,13 +35,13 @@ object LegacyBridge {
             val p=Parcel.obtain()
             try {
                 p.writeInterfaceToken(IFACE)
-                for(type in schema.method.parameterTypes) when(type.name) {
+                for((index,type) in schema.method.parameterTypes.withIndex()) when(type.name) {
                     Intent::class.java.name -> p.writeTypedObject(intent,0)
                     "android.app.IApplicationThread","android.content.IIntentReceiver",IBinder::class.java.name -> p.writeStrongBinder(null)
                     Bundle::class.java.name -> p.writeTypedObject(null as Bundle?,0)
                     String::class.java.name -> p.writeString(null)
                     strings -> p.writeStringArray(null)
-                    "int" -> p.writeInt(0)
+                    "int" -> p.writeInt(if(index==schema.appOpIndex) -1 else 0)
                     "boolean" -> p.writeBoolean(false)
                     "long" -> p.writeLong(0L)
                     "float" -> p.writeFloat(0f)
