@@ -56,20 +56,52 @@ jobs:
           if [ -n "$swig_path" ]; then sudo rm -f "$swig_path"; fi
           sed -i "s/abiFilters 'x86_64', 'arm64-v8a'/abiFilters 'arm64-v8a'/" app/build.gradle
           chmod +x gradlew
-          ./gradlew :app:externalNativeBuildDebug --stacktrace
+          ./gradlew :app:assembleDebug --stacktrace
       - name: Stage native libraries
         run: |
           set -euo pipefail
-          lib="$(find ananbox-source/app/build -type f -path '*/arm64-v8a/libanbox.so' -print -quit)"
-          test -n "$lib"
-          dir="$(dirname "$lib")"
-          test -s "$dir/libproot.so"
           mkdir -p native-stage
-          cp "$dir"/*.so native-stage/
-          readelf -h native-stage/libanbox.so
-          readelf -h native-stage/libproot.so
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          app = Path("ananbox-source/app")
+          output = Path("native-stage")
+          apks = sorted((app / "build/outputs/apk/debug").glob("*.apk"))
+          if len(apks) != 1:
+              raise SystemExit(f"Expected exactly one upstream debug APK; got {apks}")
+          with zipfile.ZipFile(apks[0]) as apk:
+              prefix = "lib/arm64-v8a/"
+              for entry in apk.infolist():
+                  if entry.filename.startswith(prefix) and entry.filename.endswith(".so"):
+                      name = entry.filename[len(prefix):]
+                      if "/" in name:
+                          raise SystemExit("Unexpected native library path: " + name)
+                      (output / name).write_bytes(apk.read(entry))
+                      print(f"Extracted {name}: {entry.file_size} bytes")
+          # Some AGP versions omit custom CMake outputs (e.g. ExternalProject PRoot).
+          # Recover each missing required library separately, including .cxx and
+          # build/intermediates rather than assuming both are in the same folder.
+          for name in ("libanbox.so", "libproot.so"):
+              dest = output / name
+              if not dest.is_file() or dest.stat().st_size == 0:
+                  matches = sorted(p for p in app.rglob(name) if p.is_file()
+                      and "arm64-v8a" in p.parts and p.stat().st_size > 0
+                      and ("build" in p.parts or ".cxx" in p.parts))
+                  if not matches:
+                      raise SystemExit(f"Missing ARM64 output: {name}")
+                  src = matches[0]
+                  dest.write_bytes(src.read_bytes())
+                  print(f"Recovered {name} from {src}")
+          PY
+          for lib in native-stage/*.so; do
+            echo "Validating $lib"
+            readelf -h "$lib" > "$RUNNER_TEMP/elf-header.txt"
+            cat "$RUNNER_TEMP/elf-header.txt"
+            grep -q 'AArch64' "$RUNNER_TEMP/elf-header.txt"
+          done
           readelf -d native-stage/libanbox.so
-          readelf -Ws native-stage/libanbox.so | grep -F Java_com_github_ananbox_Anbox_dumpLegacyParcel
+          readelf -Ws native-stage/libanbox.so > "$RUNNER_TEMP/ananbox-symbols.txt"
+          grep -F Java_com_github_ananbox_Anbox_dumpLegacyParcel "$RUNNER_TEMP/ananbox-symbols.txt"
       - uses: actions/upload-artifact@v7
         with:
           name: ananbox-native-arm64
