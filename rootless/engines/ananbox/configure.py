@@ -17,7 +17,8 @@ for f in native.glob("*.so"):
     if target.exists() and target.read_bytes()!=f.read_bytes(): raise SystemExit("Library collision: "+f.name)
     shutil.copy2(f,target)
 shutil.copytree(overlay,root,dirs_exist_ok=True)
-replace("app/build.gradle.kts",'versionName = "0.1.27-rootless"','versionName = "0.1.27-ananbox-experimental"')
+replace("app/build.gradle.kts",'versionName = "0.1.28-rootless"','versionName = "0.1.28-ananbox-experimental"')
+replace("app/build.gradle.kts","versionCode = 29","versionCode = 30")
 replace("app/build.gradle.kts","    implementation(libs.okhttp)",'    implementation(libs.okhttp)\n    implementation("org.apache.commons:commons-compress:1.27.1")\n    implementation("org.tukaani:xz:1.10")')
 replace("app/src/main/AndroidManifest.xml","        <!-- Main activity -->",'''        <activity android:name="com.github.ananbox.VineAnanboxActivity"
             android:exported="false" android:process=":ananbox"

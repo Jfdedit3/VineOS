@@ -16,6 +16,9 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import org.json.JSONObject
+import java.util.zip.ZipInputStream
+import java.io.InputStream
 
 internal object Maintenance {
     private val client = OkHttpClient()
@@ -62,6 +65,135 @@ internal object Maintenance {
             }
         }
         best
+    }
+
+    enum class Channel(val title: String, val workflow: String, val prefix: String, val suffix: String) {
+        ROOTLESS("Waydroid / Rootless", "rootless.yml", "vine-rootless-apk", "-rootless"),
+        EXPERIMENTAL("Ananbox experimental", "rootless-ananbox.yml", "vine-ananbox-apk", "-ananbox-experimental")
+    }
+
+    data class BuildArtifact(val version: String, val code: Long, val url: String, val name: String, val entry: String, val channel: Channel)
+
+    private fun getObject(path: String): JSONObject {
+        val request = Request.Builder()
+            .url("https://api.github.com/repos/Jfdedit3/VineOS/" + path)
+            .header("Accept", "application/vnd.github+json").build()
+        return client.newCall(request).execute().use {
+            check(it.isSuccessful) { "GitHub Actions HTTP " + it.code }
+            JSONObject(it.body.string())
+        }
+    }
+
+    suspend fun checkBuild(channel: Channel): BuildArtifact? = withContext(Dispatchers.IO) {
+        val runs = getObject("actions/workflows/" + channel.workflow + "/runs?branch=rootless&status=completed&per_page=8").getJSONArray("workflow_runs")
+        val pattern = Regex(Regex.escape(channel.prefix) + """-v(\d+\.\d+\.\d+)-c(\d+)""")
+        var best: BuildArtifact? = null
+        for (i in 0 until runs.length()) {
+            val run = runs.getJSONObject(i)
+            val conclusion = run.optString("conclusion")
+            if (conclusion != "success" && !(channel == Channel.ROOTLESS && conclusion == "failure")) continue
+            if (run.optString("head_branch") != "rootless") continue
+            val runId = run.optLong("id")
+            if (runId <= 0) continue
+            // A stable build can be usable even if only release publication failed.
+            if (conclusion == "failure") {
+                val jobs = getObject("actions/runs/" + runId + "/jobs?per_page=50").getJSONArray("jobs")
+                val passed = (0 until jobs.length()).map { jobs.getJSONObject(it) }
+                    .filter { it.optString("conclusion") == "success" }.map { it.optString("name") }.toSet()
+                if (!passed.containsAll(setOf("apk", "native-abi-tests"))) continue
+            }
+            val artifacts = getObject("actions/runs/" + runId + "/artifacts?per_page=30").getJSONArray("artifacts")
+            for (j in 0 until artifacts.length()) {
+                val asset = artifacts.getJSONObject(j)
+                if (asset.optBoolean("expired", true)) continue
+                val name = asset.optString("name")
+                val match = pattern.matchEntire(name) ?: continue
+                val version = match.groupValues[1]
+                val code = match.groupValues[2].toLongOrNull() ?: continue
+                if (code <= BuildConfig.VERSION_CODE || code <= (best?.code ?: 0L)) continue
+                val id = asset.optLong("id")
+                if (id <= 0 || asset.optLong("size_in_bytes") !in 1..MAX_APK_SIZE) continue
+                best = BuildArtifact(version, code,
+                    "https://github.com/Jfdedit3/VineOS/actions/runs/" + runId + "/artifacts/" + id,
+                    name, if (channel == Channel.ROOTLESS) "app-debug.apk" else "VineOS-Ananbox-experimental.apk", channel)
+            }
+        }
+        best
+    }
+
+    private suspend fun copyBounded(input: InputStream, target: File) {
+        target.outputStream().buffered(256 * 1024).use { output ->
+            val buf = ByteArray(256 * 1024)
+            var size = 0L
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val count = input.read(buf)
+                if (count < 0) break
+                size += count
+                check(size <= MAX_APK_SIZE) { "APK too large" }
+                output.write(buf, 0, count)
+            }
+            check(size > 0) { "Empty APK" }
+        }
+    }
+
+    // Artifacts may require a GitHub login; the system document picker imports
+    // the downloaded ZIP or APK without requiring any GitHub token in VineOS.
+    @Suppress("DEPRECATION")
+    suspend fun importBuild(context: Context, uri: Uri, build: BuildArtifact): File = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, "updates").also { it.mkdirs() }
+        val partial = File(dir, "import.part.apk")
+        val apk = File(dir, "update.apk")
+        try {
+            val input = requireNotNull(context.contentResolver.openInputStream(uri)) { "Cannot read file" }
+            input.buffered().use { source ->
+                // Both APK and ZIP are ZIP archives. Inspect only the selected entry.
+                // APK is recognized by a top-level AndroidManifest.xml entry.
+                source.mark(4)
+                val header = ByteArray(4)
+                val count = source.read(header)
+                source.reset()
+                check(count == 4 && header[0] == 80.toByte() && header[1] == 75.toByte()) { "Select an APK or Actions ZIP" }
+                var extracted = false
+                ZipInputStream(source).use { zip ->
+                    var entries = 0
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val entry = zip.nextEntry ?: break
+                        check(++entries <= 10000) { "Too many archive entries" }
+                        if (entry.name == "AndroidManifest.xml") break
+                        if (entry.name == build.entry && !entry.isDirectory) {
+                            check(!extracted) { "Duplicate APK in ZIP" }
+                            copyBounded(zip, partial)
+                            extracted = true
+                            break
+                        }
+                        // Artifact contains one file. Avoid inflating arbitrary entries.
+                        if (entries == 1) break
+                    }
+                }
+                if (!extracted) {
+                    // A direct APK may start with a different entry; package
+                    // parsing below rejects anything that is not a signed APK.
+                    requireNotNull(context.contentResolver.openInputStream(uri)).use { copyBounded(it, partial) }
+                }
+            }
+            val pm = context.packageManager
+            val flags = PackageManager.GET_SIGNATURES
+            val installed = pm.getPackageInfo(context.packageName, flags)
+            val candidate = requireNotNull(pm.getPackageArchiveInfo(partial.path, flags)) { "Invalid APK or incorrect Actions ZIP" }
+            check(candidate.packageName == context.packageName) { "APK package does not match" }
+            check(candidate.signatures?.isNotEmpty() == true && candidate.signatures!!.toSet() == installed.signatures?.toSet()) {
+                "APK signature does not match installed app"
+            }
+            val currentCode = if (Build.VERSION.SDK_INT >= 28) installed.longVersionCode else installed.versionCode.toLong()
+            val newCode = if (Build.VERSION.SDK_INT >= 28) candidate.longVersionCode else candidate.versionCode.toLong()
+            check(newCode == build.code && newCode > currentCode) { "Incorrect or older APK version" }
+            check(candidate.versionName == build.version + build.channel.suffix) { "APK update channel does not match" }
+            if (apk.exists()) check(apk.delete()) { "Cannot replace previous update" }
+            check(partial.renameTo(apk)) { "Cannot finalize APK" }
+            apk
+        } finally { partial.delete() }
     }
 
     @Suppress("DEPRECATION")

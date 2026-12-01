@@ -151,6 +151,6 @@ jobs:
           cp rootless-engine/app/build/outputs/apk/debug/app-debug.apk VineOS-Ananbox-experimental.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: VineOS-Ananbox-experimental
+          name: vine-ananbox-apk-v0.1.28-c30
           path: VineOS-Ananbox-experimental.apk
           if-no-files-found: error
