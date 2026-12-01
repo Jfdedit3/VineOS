@@ -4,6 +4,8 @@ on:
     branches: [rootless]
     paths-ignore:
       - 'rootless/catalog/**'
+      - 'rootless/engines/**'
+      - '.github/workflows/rootless-ananbox.yml'
       - '.github/workflows/rootless-catalog.yml'
       - '.github/workflows/rootless-ready.yml'
       - '.github/workflows/rootless-recover-apk.yml'
