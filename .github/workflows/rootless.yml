@@ -171,6 +171,17 @@ jobs:
         run: python3 rootless/configure.py rootless-engine
       - name: Native rootless tests
         run: bash rootless-engine/app/src/main/cpp/tests/native/run_rootless_tests.sh
+      - uses: actions/checkout@v7
+        with:
+          repository: Ananbox/platform_frameworks_native
+          ref: 11a019367623fa831bc6aba3d601a7a845bc01a5
+          path: ananbox-guest-native
+          sparse-checkout: |
+            libs/binder
+            cmds/servicemanager
+          persist-credentials: false
+      - name: Validate private Binder guest source port
+        run: python3 rootless/engines/ananbox/private-binder/prepare_guest.py ananbox-guest-native --check
 
   publish-apk:
     needs: apk
